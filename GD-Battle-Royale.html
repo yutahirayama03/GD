@@ -2167,6 +2167,34 @@ body:has(.film15) header{visibility:hidden}
 .with12 .stamp12 h2{font-size:clamp(20px,6.6vw,46px);word-break:keep-all}
 /* iPhone: the big blurred glow behind 内定 rendered as a solid light-blue block over the first letter. Phones keep only the hard shadows. */
 @media(pointer:coarse){.grand9 span{text-shadow:0 .09em #b11b02,0 .13em #4c0820}}
+/* Final screen: the table's HR ratings and the national ranking. */
+.table23,.ranking23{margin-top:12px;padding:12px 12px 10px;text-align:left}
+.table23 h3,.ranking23 h3{margin:0 0 8px;font:400 17px var(--display);color:var(--yellow);text-align:center}
+.row23{display:grid;grid-template-columns:22px 40px minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #ffffff1c}
+.row23.me23{background:linear-gradient(90deg,#ffd84a33,transparent);border-radius:8px}
+.place23{font:400 16px var(--display);color:#fff;text-align:center}
+.face23 img{display:block;width:40px;height:52px;object-fit:contain}
+.who23{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.who23 small{font-size:11px;color:#b9b2ee}
+.who23 b{font-size:14px;color:#fff}
+.who23 em{font-style:normal;font-size:11.5px;color:#ffe36b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meter23{position:relative;height:22px;border-radius:11px;background:#120c33;border:1px solid #6d63c4;overflow:hidden}
+.meter23 i{position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,#5c40ff,#56eaff);animation:meter23 1s .3s both cubic-bezier(.2,.8,.2,1)}
+.me23 .meter23 i{background:linear-gradient(90deg,#ff8a00,#ffe24a)}
+.meter23 b{position:relative;display:block;text-align:right;padding-right:8px;font:400 14px/22px var(--display);color:#fff;text-shadow:0 1px 2px #000}
+@keyframes meter23{from{width:0}}
+.entry23{display:flex;gap:8px}
+.entry23 input{flex:1;min-width:0;font:16px Zen,sans-serif;padding:8px 10px;border-radius:8px;border:2px solid #6d63c4;background:#120c33;color:#fff}
+.entry23 .btn{white-space:nowrap;padding-inline:14px}
+.note23{margin:6px 0 0;font-size:11px;color:#b9b2ee}
+.board23{margin-top:8px;font-size:13px}
+.mine23{margin:0 0 6px;text-align:center}
+.mine23 b{color:var(--yellow);font-size:1.3em}
+.board23 ol{margin:0;padding:0 0 0 1.6em}
+.board23 li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:3px 0;border-bottom:1px solid #ffffff14}
+.board23 li small{grid-row:2;color:#b9b2ee;font-size:11px}
+.board23 li b{grid-row:1/3;align-self:center;color:var(--yellow);font-family:var(--display);font-weight:400}
+.entry23 .btn{width:auto;flex:none;margin:0;min-width:0}
 
 </style></head>
 <body>
@@ -2942,7 +2970,8 @@ const lightshow=(()=>{
 function hr(score){
  const s=Math.max(0,score);
  const v=s<=1020?300+s*500/1020:s<=1250?800+(s-1020)*200/230:1000+(s-1250)*300/250;
- return (Math.min(1300,Math.floor(v+1e-7))/10).toFixed(1)
+ // No ceiling: past 130.0 (1500 points) the rating keeps climbing at the same pace.
+ return (Math.floor(v+1e-7)/10).toFixed(1)
 }
 const bestHR=s=>s?hr(s):'—';
 const sectors9=[["コンサル", "戦略立案", "マッキンゼー・アンド・カンパニー", "ボストン コンサルティング グループ", "ベイン・アンド・カンパニー", "A.T. カーニー", "アーサー・ディ・リトル", "ローランド・ベルガー", "ドリームインキュベータ", "経営共創基盤", "野村総合研究所", "アクセンチュア", "PwCコンサルティング", "KPMGコンサルティング", "ベイカレント", "日本総合研究所", "三菱総合研究所", "三菱UFJリサーチ＆コンサルティング", "アビームコンサルティング", "クニエ", "シグマクシス", "フロンティア・マネジメント", "タナベコンサルティング", "リブ・コンサルティング", "船井総合研究所", "山田コンサルティンググループ", "日本M&Aセンター"], ["銀行・証券", "投資分析", "ゴールドマン・サックス", "モルガン・スタンレー", "J.P.モルガン", "バンク・オブ・アメリカ", "UBS", "シティグループ", "バークレイズ", "ドイツ銀行", "日本政策投資銀行", "あおぞら銀行", "野村證券", "大和証券", "三菱UFJ銀行", "三井住友銀行", "みずほ銀行", "三菱UFJ信託銀行", "三井住友信託銀行", "SMBC日興証券", "りそな銀行", "SBI証券", "楽天証券", "千葉銀行", "横浜銀行", "静岡銀行", "福岡銀行"], ["商社・卸売", "事業投資", "三菱商事", "伊藤忠商事", "三井物産", "住友商事", "丸紅", "豊田通商", "双日", "兼松", "阪和興業", "長瀬産業", "岩谷産業", "稲畑産業", "日鉄物産", "メタルワン", "岡谷鋼機", "蝶理", "伊藤忠丸紅鉄鋼", "豊島", "ユアサ商事", "国分グループ本社", "三菱食品", "日本アクセス", "山善", "加賀電子", "トラスコ中山"], ["テクノロジー", "プロダクト企画", "Google", "Apple", "Microsoft", "NVIDIA", "Amazon", "Meta", "OpenAI", "Netflix", "Adobe", "Salesforce", "Oracle", "SAP", "IBM", "シスコシステムズ", "インテル", "デル・テクノロジーズ", "日本ヒューレット・パッカード", "ServiceNow", "Datadog", "Snowflake", "パロアルトネットワークス", "フォーティネット", "Red Hat", "アトラシアン", "Cloudflare"], ["ネット・アプリ", "サービス開発", "Preferred Networks", "メルカリ", "LINEヤフー", "サイバーエージェント", "楽天グループ", "ディー・エヌ・エー", "SmartHR", "マネーフォワード", "freee", "Sansan", "ビズリーチ", "エムスリー", "MIXI", "カカクコム", "ZOZO", "GMOインターネットグループ", "サイボウズ", "BASE", "ココナラ", "ラクス", "ユーザベース", "クックパッド", "ウェルスナビ", "タイミー", "note"], ["広告・メディア", "企画制作", "電通", "博報堂", "フジテレビジョン", "日本テレビ放送網", "TBSテレビ", "テレビ朝日", "テレビ東京", "集英社", "講談社", "小学館", "日本経済新聞社", "KADOKAWA", "朝日新聞社", "読売新聞東京本社", "毎日新聞社", "ADKマーケティング・ソリューションズ", "東急エージェンシー", "ジェイアール東日本企画", "電通デジタル", "博報堂DY ONE", "オプト", "セプテーニ", "ベクトル", "PR TIMES", "サニーサイドアップ"], ["不動産・住宅", "都市開発", "三井不動産", "三菱地所", "森ビル", "東急不動産", "住友不動産", "東京建物", "野村不動産", "ヒューリック", "森トラスト", "NTT都市開発", "日鉄興和不動産", "三菱地所レジデンス", "三井不動産レジデンシャル", "東急リバブル", "三井不動産リアルティ", "大和ハウス工業", "積水ハウス", "住友林業", "旭化成ホームズ", "一条工務店", "ミサワホーム", "オープンハウスグループ", "大東建託", "飯田グループホールディングス", "タマホーム"], ["食品・飲料", "商品企画", "サントリーホールディングス", "味の素", "アサヒビール", "キリンビール", "日清食品", "明治", "サッポロビール", "江崎グリコ", "カゴメ", "キッコーマン", "ヤクルト本社", "森永製菓", "ロッテ", "カルビー", "ハウス食品", "キユーピー", "森永乳業", "雪印メグミルク", "日清製粉グループ本社", "ニチレイフーズ", "日本ハム", "日清オイリオグループ", "ニッスイ", "伊藤園", "山崎製パン"], ["自動車・輸送機器", "新規事業", "トヨタ自動車", "本田技研工業", "デンソー", "日産自動車", "ヤマハ発動機", "豊田自動織機", "アイシン", "スズキ", "マツダ", "SUBARU", "ブリヂストン", "いすゞ自動車", "三菱自動車工業", "川崎重工業", "日野自動車", "ダイハツ工業", "ジェイテクト", "豊田合成", "トヨタ紡織", "住友ゴム工業", "横浜ゴム", "Astemo", "日本精工", "NTN", "エフ・シー・シー"], ["電機・半導体", "技術戦略", "キーエンス", "ソニーグループ", "東京エレクトロン", "レーザーテック", "ディスコ", "日立製作所", "アドバンテスト", "村田製作所", "パナソニック ホールディングス", "三菱電機", "キヤノン", "富士フイルム", "ルネサス エレクトロニクス", "キオクシア", "ローム", "京セラ", "TDK", "オムロン", "ニコン", "リコー", "セイコーエプソン", "ブラザー工業", "シャープ", "ミネベアミツミ", "アルプスアルパイン"], ["ゲーム・エンタメ", "コンテンツ企画", "任天堂", "ソニー・インタラクティブエンタテインメント", "オリエンタルランド", "バンダイナムコエンターテインメント", "ポケモン", "スクウェア・エニックス", "カプコン", "コナミデジタルエンタテインメント", "セガ", "Cygames", "東宝", "ソニー・ミュージックエンタテインメント", "サンリオ", "タカラトミー", "コーエーテクモゲームス", "東映", "松竹", "エイベックス", "ホリプロ", "アミューズ", "バンダイ", "ブシロード", "コロプラ", "ガンホー・オンライン・エンターテイメント", "カバー"], ["航空・鉄道・物流", "輸送計画", "日本郵船", "商船三井", "川崎汽船", "全日本空輸", "日本航空", "JR東海", "JR東日本", "JR西日本", "東京メトロ", "東急", "阪急阪神ホールディングス", "小田急電鉄", "京王電鉄", "東武鉄道", "西武鉄道", "京浜急行電鉄", "京成電鉄", "JR九州", "近畿日本鉄道", "名古屋鉄道", "日本通運", "ヤマト運輸", "佐川急便", "日本郵便", "セイノーホールディングス"], ["化粧品・日用品", "ブランド戦略", "P&Gジャパン", "日本ロレアル", "資生堂", "花王", "ユニリーバ・ジャパン", "コーセー", "ライオン", "ユニ・チャーム", "ポーラ", "カネボウ化粧品", "ファンケル", "ロート製薬", "アース製薬", "小林製薬", "エステー", "マンダム", "牛乳石鹸共進社", "クラシエ", "ミルボン", "アルビオン", "オルビス", "ピジョン", "大王製紙", "王子ネピア", "サラヤ"], ["医薬・医療", "研究企画", "中外製薬", "武田薬品工業", "第一三共", "アステラス製薬", "エーザイ", "大塚製薬", "ファイザー", "アストラゼネカ", "ノバルティス ファーマ", "日本イーライリリー", "MSD", "塩野義製薬", "小野薬品工業", "協和キリン", "参天製薬", "テルモ", "オリンパス", "シスメックス", "島津製作所", "日本光電工業", "沢井製薬", "ツムラ", "ゼリア新薬工業", "久光製薬", "ニプロ"], ["通信・システム", "DX推進", "NTTデータ", "NTTドコモ", "KDDI", "ソフトバンク", "日本電気", "富士通", "電通総研", "伊藤忠テクノソリューションズ", "日鉄ソリューションズ", "SCSK", "TIS", "BIPROGY", "日立ソリューションズ", "NTT東日本", "NTT西日本", "大塚商会", "オービック", "富士ソフト", "ネットワンシステムズ", "IIJ", "NECソリューションイノベータ", "日立システムズ", "トランスコスモス", "さくらインターネット", "GMOペイメントゲートウェイ"], ["保険・決済", "リスク分析", "東京海上日動火災保険", "日本生命保険", "三井住友海上火災保険", "損害保険ジャパン", "第一生命保険", "明治安田生命保険", "住友生命保険", "プルデンシャル生命保険", "アフラック生命保険", "オリックス", "三井住友カード", "ジェーシービー", "Visa", "Mastercard", "PayPay", "三菱HCキャピタル", "東京センチュリー", "クレディセゾン", "楽天カード", "オリコ", "ソニー生命保険", "太陽生命保険", "ライフネット生命保険", "イオンフィナンシャルサービス", "ジャックス"], ["エネルギー・建設", "事業開発", "INPEX", "JERA", "東京ガス", "大阪ガス", "関西電力", "東京電力ホールディングス", "中部電力", "ENEOS", "出光興産", "電源開発", "鹿島建設", "大林組", "清水建設", "大成建設", "竹中工務店", "日揮グローバル", "千代田化工建設", "九州電力", "東北電力", "中国電力", "東邦ガス", "コスモ石油", "戸田建設", "西松建設", "五洋建設"], ["機械・素材", "生産企画", "三菱重工業", "ファナック", "信越化学工業", "AGC", "日本製鉄", "ダイキン工業", "小松製作所", "クボタ", "旭化成", "住友化学", "三井化学", "東レ", "住友電気工業", "日本ガイシ", "JFEスチール", "神戸製鋼所", "安川電機", "IHI", "荏原製作所", "DMG森精機", "SMC", "THK", "日東電工", "帝人", "レンゴー"], ["小売・アパレル", "店舗戦略", "ファーストリテイリング", "良品計画", "三越伊勢丹ホールディングス", "ニトリ", "セブン‐イレブン・ジャパン", "イオン", "髙島屋", "アシックス", "ミズノ", "ゴールドウイン", "ワコール", "ローソン", "ファミリーマート", "ヨドバシカメラ", "ビックカメラ", "ワークマン", "しまむら", "パルコ", "パルグループホールディングス", "青山商事", "ドン・キホーテ", "カインズ", "ウエルシア薬局", "スギ薬局", "エービーシー・マート"], ["人材・教育・旅行", "顧客体験設計", "リクルート", "パーソルキャリア", "JTB", "ベネッセコーポレーション", "星野リゾート", "帝国ホテル", "ホテルオークラ", "マイナビ", "パソナ", "リクルートスタッフィング", "レバレジーズ", "エス・エム・エス", "ディップ", "ジェイエイシーリクルートメント", "ワンキャリア", "リンクアンドモチベーション", "グロービス", "学研ホールディングス", "ナガセ", "明光ネットワークジャパン", "エイチ・アイ・エス", "近畿日本ツーリスト", "日本旅行", "共立メンテナンス", "アパホテル"]];
@@ -6066,7 +6095,7 @@ function help(){
  主人公は地蔵ちゃんか男主人公を毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況と合意を確認できます。回すだけで自動回答！ リールは毎回最後まで回ります。全６題からランダムで１題。
  <p><b>02</b>人事の注目ポイント</p>６リールの論理（IQ）と協働（EQ）を担当人事の比率で評価し、15発言用に得点を換算します。IQ・EQの表示は重み付け前の値です。
  <p><b>03</b>突然の全員投票！</p>15発言の途中で平均１回、ランダムに暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ１点。５〜６連打ごとに回答が進化して１人が賛成。17連打から回答が名発言集に残ります。28連打で全員賛成。さらに12点！ スペースキーでも遊べます。
- <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で最高の130.0。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選び、結果をシェアできます。${offerNote}
+ <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で130.0。その先も上限なしで上がり、全国ランキングで競えます。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選び、結果をシェアできます。${offerNote}
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
  <div>${symbols[0]}<span>６発言目以降、直近５発言の合計が150点以下なら一度だけ地蔵覚醒！ 全０が全８に変わり、次の発言は２倍。連打点は判定外。</span></div></div>
@@ -6521,7 +6550,7 @@ function finish(){
  mix.result(r.pass);if(r.pass)useSiren(20,.71,.13);
  screen('result',`<canvas class="finalSky10"></canvas><section class="stage result ${r.pass?"won10":""} ${r.rank==='SSS'?'legend':''}">
  <div class="kicker">${game.offerPreview?"演出デモ　":""}${game.info?.title||'GD'}　#${r.code}</div><h1 class="${r.pass?'gold':'pink'}">${r.pass?'６社内定！':'選考敗退…'}</h1>
- <div class="offerBar9">${r.pass?`<small>★　あなたの入社先　★　${firms9[r.firm].industry}</small><h2>${pretty9(firmName9(r.firm))}</h2><div class="peak10">人事評価 <b>${r.rating}</b> ${+r.rating===130?'MAX':r.rank+'ランク'}</div><div class="more9">ほか５社　${r.offers.filter(id=>id!==r.firm).map(id=>safeCompany(firmName9(id))).join(' ・ ')}</div>`:`<small>内定まであと ${(+hr(game.target)-Number(r.rating)).toFixed(1)}</small><h2>人事評価 ${r.rating}</h2><div class="more9">今回の突破ライン　${hr(game.target)}</div>`}
+ <div class="offerBar9">${r.pass?`<small>★　あなたの入社先　★　${firms9[r.firm].industry}</small><h2>${pretty9(firmName9(r.firm))}</h2><div class="peak10">人事評価 <b>${r.rating}</b> ${+r.rating>=130?'MAX突破':r.rank+'ランク'}</div><div class="more9">ほか５社　${r.offers.filter(id=>id!==r.firm).map(id=>safeCompany(firmName9(id))).join(' ・ ')}</div>`:`<small>内定まであと ${(+hr(game.target)-Number(r.rating)).toFixed(1)}</small><h2>人事評価 ${r.rating}</h2><div class="more9">今回の突破ライン　${hr(game.target)}</div>`}
  <button data-act="book9">内定図鑑　${read('offerBook9',[]).length} / 500 ▶</button></div>
  <div class="panel report"><div class="row hero-score"><div class="hero-wrap">${sprite(0)}</div><div><small>${fresh?'<span class="gold">NEW！ </span>':''}あなたの称号</small><h2>${r.title}</h2></div><div class="grade"><small>RANK</small><b class="${r.pass?'gold':'pink'}">${r.rank}</b></div></div>
  <div class="final-score">GD合計 <b>${r.score}点</b> <i></i> 好回答 <b>${r.combo?r.combo+'連続':'なし'}</b></div>
@@ -6529,17 +6558,69 @@ function finish(){
  <div class="attributes fiveSkills">${skillNames.slice(0,game.width).map((name,j)=>`<span class="s${j}">${skillIcons[j]}${name} <b>${game.stats[j]}</b></span>`).join('')}</div>
  <div class="summaryTour">${game.reports.map((s,j)=>`<div>${game.info?.title||stageName(j)} <b>${s.earned}点</b><small>EX＋${s.ex||0}　連打＋${s.bonus}</small></div>`).join('')}</div>
  <div class="best-line"><span>${r.name}「${r.question}」</span><strong>あなた「${r.quote}」</strong></div>
- <p><span>人事のひとこと</span>${r.comment}</p></div><small class="fiction9">${offerNote}</small>
+ <p><span>人事のひとこと</span>${r.comment}</p></div>${table23(game,r)}${ranking23(game,r)}<small class="fiction9">${offerNote}</small>
  <div class="sharing"><button class="btn x" data-act="x"><svg width="17" height="17" viewBox="0 0 20 20"><path fill="currentColor" d="M1 1h5.8L19 19h-5.8zM3.7 2.5l10.4 15h2.2l-10.4-15z" fill-rule="evenodd"/><path stroke="currentColor" stroke-width="1.8" d="M2 19L9 11M11 9L18 1"/></svg>でシェア</button><button class="btn" data-act="image">結果画像を保存</button></div>
  <button class="textlink" data-act="invite">同じ卓に友達を招待　#${r.code}</button>
  <div class="sharing"><button class="btn" data-act="again">同じ卓で再戦</button><button class="btn primary" data-act="${game.difficulty?'hard':'start'}">別の卓で挑戦</button></div>
  ${journalNav}<div class="row footlinks"><button class="textlink" data-act="titles">称号図鑑 ${learned.length}/${titles.length}</button><button class="textlink" data-act="home">タイトルへ戻る</button></div></section>`);
- final10(game,r);
+ final10(game,r);loadRanking23();
  if(game.offerPreview){
   $('.result .sharing').innerHTML='<button class="btn primary" data-act="backGallery">演出一覧へ</button>';
   $('.result [data-act=invite]').remove()
  }
  if(r.pass){confetti();fx.finale(true)}
+}
+// Final screen: everyone at the last table side by side, with their 二つ名 and HR rating.
+// Rivals' ratings are fixed per table code, so a rematch on the same table meets the same rivals.
+function rivalScore23(g,id,k){
+ let h=Number(g.code||0)*131+id*977+k*71;
+ for(let i=0;i<3;i++)h=(h*1103515245+12345)%2147483648;
+ const smart=analysts.includes(id)?140:0;
+ return 640+h%620+smart+(g.difficulty?120:0)
+}
+function table23(g,r){
+ if(!g.ids?.length)return '';
+ const names=names11[idx11(g)%3];
+ const people=[{me:true,face:0,name:'あなた',type:lead22(g).name,alias:r.title,score:r.score},
+  ...g.ids.slice(0,5).map((id,k)=>({face:id,name:names[k],type:cast[id][0],alias:cast[id][2],score:rivalScore23(g,id,k)}))]
+  .map(p=>({...p,rating:+hr(p.score)})).sort((a,b)=>b.rating-a.rating);
+ const top=Math.max(...people.map(p=>p.rating),130);
+ return `<div class="panel table23"><h3>このGDの人事評価</h3>${people.map((p,i)=>`<div class="row23${p.me?' me23':''}">
+ <span class="place23">${i+1}</span><span class="face23">${sprite(p.face)}</span>
+ <span class="who23"><small>${p.type}</small><b>${p.name}</b><em>「${p.alias}」</em></span>
+ <span class="meter23"><i style="--w:${(p.rating/top*100).toFixed(1)}%"></i><b>${p.rating.toFixed(1)}</b></span></div>`).join('')}</div>`
+}
+// National ranking (Cloudflare D1 behind /api/ranking). Practice and demo games are not sent.
+function ranking23(g,r){
+ const can=!g.offerPreview&&!g.demo&&!g.practice;
+ const name=read('nick23','');
+ return `<div class="panel ranking23"><h3>全国ランキング</h3>
+ ${can?`<div class="entry23"><input maxlength="12" placeholder="ニックネーム（12文字まで）" value="${name.replace(/"/g,'')}" aria-label="ニックネーム"><button class="btn primary" data-act="submit23">登録する</button></div><p class="note23">名前・スコア・称号が全国ランキングに公開されます。</p>`:''}
+ <div class="board23">読み込み中…</div></div>`
+}
+async function loadRanking23(mine){
+ const box=$('.board23');if(!box)return;
+ try{
+  const res=await fetch('/api/ranking',{cache:'no-store'});
+  if(!res.ok)throw 0;
+  const {top,total}=await res.json();
+  if(!box.isConnected)return;
+  box.innerHTML=(mine?`<p class="mine23">あなたは <b>${mine.rank}位</b> ／ ${mine.total}人中</p>`:`<p class="mine23">登録 ${total}人</p>`)+
+   (top.length?`<ol>${top.slice(0,10).map(e=>`<li><span>${e.name.replace(/[<>&]/g,'')}</span><small>${e.title.replace(/[<>&]/g,'')}</small><b>${Number(e.rating).toFixed(1)}</b></li>`).join('')}</ol>`:'<p>まだ誰も登録していません。一番乗りを狙おう！</p>')
+ }catch{if(box.isConnected)box.textContent='ランキングを読み込めませんでした。'}
+}
+async function submit23(){
+ const g=game,r=g?.result,input=$('.entry23 input'),button=$('[data-act=submit23]');
+ if(!r||!input||g.ranked23)return;
+ const name=input.value.normalize('NFKC').trim().slice(0,12);
+ if(!name){input.focus();return}
+ save('nick23',name);button.disabled=true;button.textContent='送信中…';
+ try{
+  const res=await fetch('/api/ranking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,score:r.score,title:r.title,code:r.code,lead:g.lead22})});
+  if(!res.ok)throw 0;
+  g.ranked23=true;button.textContent='登録済み';input.disabled=true;
+  loadRanking23(await res.json())
+ }catch{button.disabled=false;button.textContent='もう一度送る'}
 }
 function confetti(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -6613,7 +6694,7 @@ function leave(){
  else{home()}
 }
 function post9(){return shareText()}
-const actions={wakeList21,tryWake21,topicsList18,tryTopic18,winList17,testWin17,list16,preview16,exList11,tryEx11,details11,exTap11,quotes,medals,boards,volleyList:()=>repertoire(false),voteList:()=>repertoire(true),
+const actions={submit23,wakeList21,tryWake21,topicsList18,tryTopic18,winList17,testWin17,list16,preview16,exList11,tryEx11,details11,exTap11,quotes,medals,boards,volleyList:()=>repertoire(false),voteList:()=>repertoire(true),
  tryVolley:async n=>{
   popup.close();const g=game=table('2029');g.demo=true;
   screen('volleyDemo','');mix.mood('rush');
