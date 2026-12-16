@@ -5937,7 +5937,10 @@ async function speech7(g,h,i,forced){
 }
 
 document.addEventListener('click',e=>{
- if(screenName!=='battle'||popup.open||game.demo||e.target.closest('button,header,dialog'))return;
+ if(popup.open||e.target.closest('button,header,dialog,a'))return;
+ // HR questions: a tap anywhere does what the big button says (answer, then next).
+ if(screenName==='exam11'){exTap11();return}
+ if(screenName!=='battle'||game.demo)return;
  spin()
 });
 
