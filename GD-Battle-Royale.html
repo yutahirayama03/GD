@@ -2590,7 +2590,7 @@ function winData17(g,kind,i,quote,points){
  }
  if(rows.length===1&&quote.length>13)rows=quote.match(/.{1,11}/gu);
  const group=kind==='hr'?3:Math.floor(n/5);
- const note=kind==='mash'?'7連打 ＋ 全員賛成 12点':kind==='hr'?'人事質問　全７達成':g.boost?'発言 FEVER 突入！':'全７達成！';
+ const note=kind==='mash'?'28連打 ＋ 全員賛成 12点':kind==='hr'?'人事質問　全７達成':g.boost?'発言 FEVER 突入！':'全７達成！';
  return {group,kind,name,rows,points,note}
 }
 function specialLogo17(title){
@@ -2600,7 +2600,7 @@ function stage17(data){
  const {group,name,kind,rows,note}=data;
  const widths=rows.map(t=>[...t].reduce((s,c)=>s+(/[0-9A-Za-z]/.test(c)?.73:1),0));
  const font=Math.min(90/Math.max(...widths),42/rows.length/1.19,11);
- const label=kind==='mash'?'<span>7連打</span>':Array.from({length:6},(_,i)=>`<svg viewBox="0 0 140 140" style="--i:${i}"><use href="#num7"/></svg>`).join('');
+ const label=kind==='mash'?'<span>28連打</span>':Array.from({length:6},(_,i)=>`<svg viewBox="0 0 140 140" style="--i:${i}"><use href="#num7"/></svg>`).join('');
  const stars=Array.from({length:9},(_,i)=>`<i style="--x:${[8,92,31,88,15,64,6,81,47][i]}%;--y:${[33,30,45,52,57,34,13,6,27][i]}%;--wait:${(i*167)%1110}ms"></i>`).join('');
  return `<div class="wash17" aria-hidden="true"></div><div class="stage17">
  <div class="hero17" aria-hidden="true"><div class="portrait17"><i></i></div></div>
@@ -2714,7 +2714,7 @@ async function unanimous17(g,data){
 const exhibits17=[['slot',0,5,102],['slot',0,7,106],['slot',0,14,115],['mash',1,10,40],['mash',3,13,40],['hr',5,17,94]];
 function winList17(){
  modal('満場一致の必殺技',`<p class="fine">演出を選んで再生。戦績には入りません。</p>
- <div class="grid17">${exhibits17.map(([kind,id,n],i)=>`<button data-act="testWin17" data-id="${i}"><small>${kind==='mash'?'7連打':kind==='hr'?'人事の最終質問':'全７'}　／　${cases11[id].title}</small><b>${moves17[id][n][0]}</b><span>▶</span></button>`).join('')}</div><button class="btn" data-act="gallery">演出一覧へ</button>`)
+ <div class="grid17">${exhibits17.map(([kind,id,n],i)=>`<button data-act="testWin17" data-id="${i}"><small>${kind==='mash'?'28連打':kind==='hr'?'人事の最終質問':'全７'}　／　${cases11[id].title}</small><b>${moves17[id][n][0]}</b><span>▶</span></button>`).join('')}</div><button class="btn" data-act="gallery">演出一覧へ</button>`)
 }
 async function testWin17(i){
  const [kind,caseId,n,points]=exhibits17[i];
@@ -4093,7 +4093,8 @@ async function collect(g,hit,index,priority){
  logLine(g,hit,index);
  if(!reduce()&&!hit.jackpot&&!hit.awaken)await waitMs(priority?1150:hit.tier>2?720:440);
  if(!active())return;
- if(hit.tier>=2){await speech7(g,hit,index);if(!active())return}
+ // The word barrage plays for every キレキレ and only now and then for 好印象.
+ if(hit.tier>=3||hit.tier===2&&Math.random()<.25){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
  // Low rolls just add their points: the score cut-in plays from 好印象 up.
  if(hit.tier>=2||hit.jackpot||hit.awaken){
@@ -4415,10 +4416,10 @@ async function voteBank(g,taps,bonus){
 const roundHue=['#47efff','#ff5177','#ffdc49'];
 const tiers8=['地蔵','とりあえず発言','意見あり','論点整理','説得力アップ','神回答'];
 const tones8=['#c7c4f5','#58e2ff','#60ffac','#ffe143','#ff7c42','#fff269'];
-// Vote mash: 7 taps reach the top. Each tap is 4 points and a full 7 adds 12 more, so a full vote is still worth 40.
-const mashMax=7,mashBonus=12;
+// Vote mash: 28 taps in 4 seconds reach the top. Each tap is a point and all 28 add 12 more, so a full vote is still worth 40.
+const mashMax=28,mashBonus=12;
 const mashTier=n=>Math.floor(Math.max(0,n)*5/mashMax);
-const mashPoints=n=>n*4+(n>=mashMax?mashBonus:0);
+const mashPoints=n=>n+(n>=mashMax?mashBonus:0);
 function mash(g){
  if(game!==g)return;
  popup.close();fx.clear();mix.stop();mix.duck(.19,1.03);mix.mood('rush');
@@ -4496,7 +4497,8 @@ function mash(g){
   ring.style.setProperty('--progress',360*n/mashMax+'deg');
   mix.cue('knock',.74,0,'tap',.72+n*30/mashMax*.034,n%2?.27:-.27);buzz(13);
   if(next)evolve(tier);
-  if(n===3||n===5){zone.classList.add('gear'+(n===3?10:20));useSiren(3,.53)}
+  if(tier===4)zone.querySelector('h1').textContent='あと'+(mashMax-n)+'連打！';
+  if(n===10||n===20){zone.classList.add('gear'+n);useSiren(3,.53)}
   if(!quiet){
    button.getAnimations().forEach(a=>a.cancel());
    button.animate([{scale:'.83',translate:'0 7px'},{scale:'1.06'},{scale:'1'}],{duration:164});
@@ -5486,7 +5488,7 @@ function quotes(){
  const list=read('quotes7',[]);
  modal('名発言集',journalNav+(list.length?list.map(x=>`<article class="entry"><small>${x.stage}　${x.name}　＋${x.pts}点</small><p>${x.q}</p>${x.move&&moves17.some(t=>t.some(m=>m[0]===x.move))?`<span class="move17">満場一致　必殺・${x.move}</span>`:''}<b>${x.a}</b></article>`).join(''):'<p>好回答が出ると、質問とセットで最新100件がここに残ります。</p>'))
 }
-const goals7=[['第一声','初めて好回答を出す'],['議論の主役','好回答３連続'],['全員納得','全リール７'],['発言王','１回で60点以上'],['満票獲得','投票で7連打'],['完走','15発言と人事質問を完走'],['内定候補','人事評価100以上']];
+const goals7=[['第一声','初めて好回答を出す'],['議論の主役','好回答３連続'],['全員納得','全リール７'],['発言王','１回で60点以上'],['満票獲得','投票で28連打'],['完走','15発言と人事質問を完走'],['内定候補','人事評価100以上']];
 function earn(i){let arr=read('badges7',[]);if(!arr.includes(i))save('badges7',[...arr,i])}
 function medals(){
  const got=read('badges7',[]);
@@ -6059,7 +6061,7 @@ function help(){
  modal('遊び方',`<button class="btn" data-act="settings">BGM・効果音・ボイスの設定</button><div class="guide" style="margin-top:18px"><p><b>01</b>１卓 × 15回の発言スロット</p>
  主人公は地蔵ちゃんか男主人公を毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況と合意を確認できます。回すだけで自動回答！ リールは毎回最後まで回ります。全６題からランダムで１題。
  <p><b>02</b>人事の注目ポイント</p>６リールの論理（IQ）と協働（EQ）を担当人事の比率で評価し、15発言用に得点を換算します。IQ・EQの表示は重み付け前の値です。
- <p><b>03</b>突然の全員投票！</p>15発言の途中でランダムに２〜３回暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ４点。連打するたびに回答が進化して賛成が増えます。５連打から回答が名発言集に残ります。７連打で全員賛成。さらに12点！ スペースキーでも遊べます。
+ <p><b>03</b>突然の全員投票！</p>15発言の途中でランダムに２〜３回暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ１点。５〜６連打ごとに回答が進化して１人が賛成。17連打から回答が名発言集に残ります。28連打で全員賛成。さらに12点！ スペースキーでも遊べます。
  <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で最高の130.0。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選び、結果をシェアできます。${offerNote}
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
