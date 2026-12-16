@@ -2182,3 +2182,15 @@ body:has(.film15) header{visibility:hidden}
 .board23 li small{grid-row:2;color:#b9b2ee;font-size:11px}
 .board23 li b{grid-row:1/3;align-self:center;color:var(--yellow);font-family:var(--display);font-weight:400}
 .entry23 .btn{width:auto;flex:none;margin:0;min-width:0}
+/* First screen: today's お題 sits right above the slot button. */
+.topic23{display:flex;align-items:baseline;justify-content:center;gap:.6em;margin:0 auto 8px;padding:6px 12px;width:fit-content;max-width:100%;background:#120c33e6;border:2px solid #ffd84a;border-radius:999px;box-shadow:0 3px #070520}
+.topic23 small{font:900 11px Zen,sans-serif;color:#ffd84a;white-space:nowrap}
+.topic23 b{font:400 clamp(14px,4.2vw,20px) var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Phones (and X's in-app browser, which is shorter): pull the party and the slot button up so the button shows without scrolling. */
+@media(max-width:660px){
+.home{height:max(540px,100svh)}
+.brand{top:14%;width:min(42 * var(--u),60vw)}
+.tagline{top:27%}
+.home .lineup{bottom:auto;top:29%;height:min(26 * var(--u),31vw)}
+.home .home-menu{top:auto;bottom:calc(1.65% + 52px)}
+}
