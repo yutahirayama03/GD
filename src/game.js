@@ -18,7 +18,7 @@ const icon=(id,cls='icon')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="0 
 // The protagonist is drawn independently of the table seed and kept for the full playthrough.
 const leads22=[
  {name:'男主人公',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
- {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo2',theme:'crystal22'}
+ {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
 ];
 const drawLead22=()=>Math.random()<.5?0:1;
 let lobby22;
@@ -277,6 +277,9 @@ if(outlineFix){
   if(el.dataset.outline){el.style.removeProperty('-webkit-text-stroke-width');el.style.removeProperty('text-shadow');delete el.dataset.outline}
   const cs=getComputedStyle(el),w=parseFloat(cs.webkitTextStrokeWidth)||0;
   if(w<.5)return;
+  // Gradient lettering (a see-through fill, or a glyph layered on top by ::before/::after) would show the shadows through it, so it keeps its outline.
+  if(/text/.test(cs.backgroundClip+cs.webkitBackgroundClip)||/rgba\(.*,\s*0\)$|transparent/.test(cs.webkitTextFillColor))return;
+  if(['::before','::after'].some(p=>!/^(none|normal)$/.test(getComputedStyle(el,p).content)))return;
   const old=cs.textShadow==='none'?'':','+cs.textShadow;
   el.dataset.outline='1';
   el.style.setProperty('-webkit-text-stroke-width','0');
@@ -1154,19 +1157,25 @@ function impact12(el,glass=false,power=1){
  }
  setTimeout(()=>layer.remove(),1240)
 }
-async function card11(g,title,body,mode,ms,sub=''){
+async function card11(g,title,body,mode,ms,sub='',who=null){
  const el=document.createElement('div');
- el.className='impact12 '+mode;
- el.innerHTML=`<div class="stamp12"><small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
+ el.className='impact12 '+mode+(who!==null?' with12':'');
+ el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
  app.append(el);
  if(mode==='alarm'){mix.cue('brake',.65);mix.cue('glass12',.43);}
  else if(mode==='save')mix.cue('letter',.72);
  else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
  await waitMs(ms);el.remove()
 }
+// The teammate behind a 援護 line, from the first name it starts with.
+function helper11(g,name){
+ const k=names11[idx11(g)%3].indexOf(name);
+ return k<0?null:g.ids[k]
+}
+const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
 async function pre11(g,i){
  const evt=interruption11(g,i+1);
- if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ');
+ if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
  if(evt&&game===g&&screenName==='battle')await invade16(g,i,evt)
 }
 async function resolve11(g,i,h){
@@ -1183,7 +1192,7 @@ async function resolve11(g,i,h){
   // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
   g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
-  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450)
+  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450,'',helper11(g,name))
  }
  if(live()&&h.move.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(h.delta>=0?'＋':'')+h.delta+'点')
 }
@@ -1662,7 +1671,8 @@ async function exTap11(){
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
  if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- else await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+ // HR answers below 好回答 (sum 27) skip the cut-in and go straight to the result.
+ else if(strong)await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
@@ -1899,8 +1909,11 @@ async function collect(g,hit,index,priority){
  if(!active())return;
  if(hit.tier>=2){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
- await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
- if(!active())return;
+ // Low rolls just add their points: the score cut-in plays from 好印象 up.
+ if(hit.tier>=2||hit.jackpot||hit.awaken){
+  await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
+  if(!active())return
+ }
  curtain(g);updateGoal(g);
  if(!reduce())countTo($('.live strong'),g.score-hit.points,g.score,270);
  const turn=index%15+1;
@@ -4072,7 +4085,7 @@ function showRound(g){
  $('.topline .kicker').innerHTML=g.demo?'<em class="demo">演出デモ</em>':`<em>${stageName(g.st)}</em> ${t+1}/15 <i>${stages11[Math.floor(t/5)]}</i>`;
  document.querySelectorAll('.rounds span').forEach((el,i)=>el.className=i===t%5?'now':i<t%5?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);$('.path11').innerHTML=map11(g,t);
- panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']][idx11(g)%3][t%5];
+ panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+names11[idx11(g)%3][t%5];
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
  $('.self-line p').textContent=t?'発言中…':g.st?'ここから15発言！':'人事評価'+hr(g.target)+'で内定獲得！';

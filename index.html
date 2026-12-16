@@ -2146,7 +2146,7 @@ body:has(.film15) header{visibility:hidden}
 .demo22 small{color:white;font-size:12px}
 .pair22 .panel18>.leadTag22{left:36%;bottom:55.3%}
 .crystal22 .portrait17{top:-13.8%;height:114%}
-.crystal22 .portrait17 i{left:51%;top:18.7%}
+.crystal22 .portrait17 i{left:48.6%;top:23.5%}
 .frost21.bolt22{--tint:#ffb623}
 .bolt22 .aura21{background:radial-gradient(ellipse at 49% 41%,#fffbb7,#f64907 39%,#440329 75%,#120235)}
 .bolt22 .aura21:before{background:repeating-conic-gradient(from 11deg,transparent 0 6deg,#fff766 7deg,transparent 7.3deg 12deg,#ffe590 13deg,transparent 13.2deg 20deg)}
@@ -2162,6 +2162,12 @@ body:has(.film15) header{visibility:hidden}
 .bolt22 .speech21 small{color:#ffe743}
 .bolt22 .speech21 b{text-shadow:0 .075em #963634}
 @media(prefers-reduced-motion:reduce){.panel18>.leadTag22{animation:none}}
+/* 援護・書記決めのカード: the teammate who speaks stands at the left edge of the banner. */
+.with12 .stamp12{padding-left:calc(4vw + min(27vw,190px));text-align:left}
+.who12{position:absolute;left:2vw;bottom:-4px;width:min(26vw,180px);pointer-events:none;animation:who12 .42s cubic-bezier(.17,.84,.25,1.2) both}
+.who12 img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px var(--shine))}
+@keyframes who12{0%{translate:-60% 0;opacity:0}100%{translate:0;opacity:1}}
+.with12 .stamp12 h2{font-size:clamp(20px,6.6vw,46px);word-break:keep-all}
 
 </style></head>
 <body>
@@ -2179,7 +2185,7 @@ body:has(.film15) header{visibility:hidden}
 <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff888"/><stop offset=".22" stop-color="#ffe72a"/><stop offset=".56" stop-color="#ffd21a"/><stop offset=".57" stop-color="#ffb304"/><stop offset="1" stop-color="#ff9914"/></linearGradient></defs>
 <g transform="translate(29 3) skewX(-10)"><use href="#top" y="20" stroke="#0a0728" stroke-width="34" fill="#0a0728"/><use href="#top" y="4" stroke="#0a0728" stroke-width="34" fill="#0a0728"/><use href="#top" y="13" stroke="#7173ce" stroke-width="4" fill="#7173ce"/><use href="#top" y="7" stroke="#7173ce" stroke-width="4" fill="#7173ce"/><use href="#top" y="-2" stroke="#fff" stroke-width="3" fill="#fff"/><use href="#top" y="2" stroke="none" stroke-width="0" fill="url(#white)"/><use href="#low" y="20" stroke="#0a0728" stroke-width="34" fill="#0a0728"/><use href="#low" y="4" stroke="#0a0728" stroke-width="34" fill="#0a0728"/><use href="#low" y="13" stroke="#ea4926" stroke-width="4" fill="#ea4926"/><use href="#low" y="7" stroke="#ea4926" stroke-width="4" fill="#ea4926"/><use href="#low" y="-2" stroke="#fffbc0" stroke-width="3" fill="#fffbc0"/><use href="#low" y="2" stroke="none" stroke-width="0" fill="url(#gold)"/></g></svg></template>
 <script>
-const art={"cutin": "src/assets/cutin.webp", "gd0": "src/assets/gd0.webp", "gd1": "src/assets/gd1.webp", "gd2": "src/assets/gd2.webp", "ice": "src/assets/ice.webp", "jizo0": "src/assets/jizo0.webp", "jizo1": "src/assets/jizo1.webp", "jizo2": "src/assets/jizo2.webp", "p0": "src/assets/p0.webp", "p1": "src/assets/p1.webp", "p10": "src/assets/p10.webp", "p11": "src/assets/p11.webp", "p12": "src/assets/p12.webp", "p13": "src/assets/p13.webp", "p14": "src/assets/p14.webp", "p15": "src/assets/p15.webp", "p16": "src/assets/p16.webp", "p17": "src/assets/p17.webp", "p18": "src/assets/p18.webp", "p19": "src/assets/p19.webp", "p2": "src/assets/p2.webp", "p20": "src/assets/p20.webp", "p21": "src/assets/p21.webp", "p22": "src/assets/p22.webp", "p23": "src/assets/p23.webp", "p24": "src/assets/p24.webp", "p25": "src/assets/p25.webp", "p26": "src/assets/p26.webp", "p3": "src/assets/p3.webp", "p4": "src/assets/p4.webp", "p5": "src/assets/p5.webp", "p6": "src/assets/p6.webp", "p7": "src/assets/p7.webp", "p8": "src/assets/p8.webp", "p9": "src/assets/p9.webp", "sky": "src/assets/sky.webp", "win": "src/assets/win.webp"};
+const art={"cutin": "src/assets/cutin.webp", "gd0": "src/assets/gd0.webp", "gd1": "src/assets/gd1.webp", "gd2": "src/assets/gd2.webp", "ice": "src/assets/ice.webp", "jizo0": "src/assets/jizo0.webp", "jizo1": "src/assets/jizo1.webp", "jizo2": "src/assets/jizo2.webp", "jizo3": "src/assets/jizo3.webp", "p0": "src/assets/p0.webp", "p1": "src/assets/p1.webp", "p10": "src/assets/p10.webp", "p11": "src/assets/p11.webp", "p12": "src/assets/p12.webp", "p13": "src/assets/p13.webp", "p14": "src/assets/p14.webp", "p15": "src/assets/p15.webp", "p16": "src/assets/p16.webp", "p17": "src/assets/p17.webp", "p18": "src/assets/p18.webp", "p19": "src/assets/p19.webp", "p2": "src/assets/p2.webp", "p20": "src/assets/p20.webp", "p21": "src/assets/p21.webp", "p22": "src/assets/p22.webp", "p23": "src/assets/p23.webp", "p24": "src/assets/p24.webp", "p25": "src/assets/p25.webp", "p26": "src/assets/p26.webp", "p3": "src/assets/p3.webp", "p4": "src/assets/p4.webp", "p5": "src/assets/p5.webp", "p6": "src/assets/p6.webp", "p7": "src/assets/p7.webp", "p8": "src/assets/p8.webp", "p9": "src/assets/p9.webp", "sky": "src/assets/sky.webp", "win": "src/assets/win.webp"};
 const songs={"battle": "src/sound/battle.mp3", "cues16": "src/sound/cues16.mp3", "effects": "src/sound/effects.mp3", "rush": "src/sound/rush.mp3", "win17": "src/sound/win17.mp3"},cues={"select": [0.0, 0.25], "lever": [0.35, 0.48], "motor": [0.93, 1.6], "lock0": [2.63, 0.47], "lock1": [3.2, 0.47], "lock2": [3.77, 0.47], "rise": [4.34, 1.46], "alert": [5.9, 0.72], "miss": [6.72, 0.6], "coins": [7.42, 0.68], "climb": [8.2, 1.06], "rushIn": [9.36, 1.24], "crack": [10.7, 0.82], "winCoins": [11.62, 1.64], "brake": [13.36, 0.46], "jack": [13.92, 1.96], "victory": [15.98, 1.96], "vGo": [18.04, 1.659396], "vReach": [19.799396, 0.783792], "vHeat": [20.683187, 0.915229], "vSeven": [21.698417, 1.176333], "vBoost": [22.97475, 1.550563], "vRise": [24.625312, 1.011417], "vWin": [25.736729, 1.744104], "vFinal": [27.580833, 1.525958], "vAwake": [29.206792, 1.0525], "vGood": [30.359292, 0.798646], "kyuin3": [31.257938, 1.605], "kyuin1": [32.962938, 1.12], "kyuin5": [34.182938, 1.76], "tally0": [36.042938, 1.18], "tally1": [37.322938, 1.18], "tally2": [38.602938, 1.18], "knock": [39.882937, 0.24], "pulse": [40.222938, 1.0], "drill": [41.322938, 4.1], "end0": [45.522937, 1.96], "end1": [47.582937, 1.96], "end2": [49.642938, 1.96], "vMash": [51.702937, 1.384083], "vBonus": [53.187021, 1.601687], "vMax": [54.888708, 0.917021], "vNext": [55.905729, 1.769167], "vLast": [57.774896, 1.52325], "vFinish": [59.398146, 0.844729], "tube": [60.342875, 0.37], "thump": [60.812875, 0.61], "kyuin10": [61.522875, 2.14], "kyuin20": [63.762875, 2.88], "barrage": [66.742875, 4.15], "enter0": [70.992875, 1.22], "enter1": [72.312875, 1.22], "enter2": [73.632875, 1.22], "enter3": [74.952875, 1.22], "enter4": [76.272875, 1.22], "enter5": [77.592875, 1.22], "rewardWave": [78.912875, 1.3], "vVote": [80.312875, 2.155271], "vChallenge": [82.568146, 1.380042], "vLead": [84.048187, 1.614771], "vFinalWord": [85.762958, 1.797688], "vCombo": [87.660646, 1.789292], "letter": [89.549937, 0.33], "winding": [89.979938, 0.65], "answerUp": [90.729938, 0.72], "spotlight": [91.549937, 1.59], "gilded": [93.239937, 2.2], "envelope": [95.539937, 1.46], "applause": [97.099937, 2.58], "signed": [99.779938, 3.15], "chorus0": [103.029938, 1.34], "chorus1": [104.469938, 1.34], "chorus2": [105.909937, 1.34], "chorus3": [107.349937, 1.34], "chorus4": [108.789937, 1.34], "vOffer": [110.229938, 1.868104], "vLegend": [112.198042, 1.869104], "vHighest": [114.167146, 1.923396], "vRally": [116.190542, 1.742958], "vDone": [118.0335, 1.472958]};
 'use strict';
 const $=s=>document.querySelector(s);
@@ -2201,7 +2207,7 @@ const icon=(id,cls='icon')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="0 
 // The protagonist is drawn independently of the table seed and kept for the full playthrough.
 const leads22=[
  {name:'男主人公',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
- {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo2',theme:'crystal22'}
+ {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
 ];
 const drawLead22=()=>Math.random()<.5?0:1;
 let lobby22;
@@ -2460,6 +2466,9 @@ if(outlineFix){
   if(el.dataset.outline){el.style.removeProperty('-webkit-text-stroke-width');el.style.removeProperty('text-shadow');delete el.dataset.outline}
   const cs=getComputedStyle(el),w=parseFloat(cs.webkitTextStrokeWidth)||0;
   if(w<.5)return;
+  // Gradient lettering (a see-through fill, or a glyph layered on top by ::before/::after) would show the shadows through it, so it keeps its outline.
+  if(/text/.test(cs.backgroundClip+cs.webkitBackgroundClip)||/rgba\(.*,\s*0\)$|transparent/.test(cs.webkitTextFillColor))return;
+  if(['::before','::after'].some(p=>!/^(none|normal)$/.test(getComputedStyle(el,p).content)))return;
   const old=cs.textShadow==='none'?'':','+cs.textShadow;
   el.dataset.outline='1';
   el.style.setProperty('-webkit-text-stroke-width','0');
@@ -3337,19 +3346,25 @@ function impact12(el,glass=false,power=1){
  }
  setTimeout(()=>layer.remove(),1240)
 }
-async function card11(g,title,body,mode,ms,sub=''){
+async function card11(g,title,body,mode,ms,sub='',who=null){
  const el=document.createElement('div');
- el.className='impact12 '+mode;
- el.innerHTML=`<div class="stamp12"><small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
+ el.className='impact12 '+mode+(who!==null?' with12':'');
+ el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
  app.append(el);
  if(mode==='alarm'){mix.cue('brake',.65);mix.cue('glass12',.43);}
  else if(mode==='save')mix.cue('letter',.72);
  else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
  await waitMs(ms);el.remove()
 }
+// The teammate behind a 援護 line, from the first name it starts with.
+function helper11(g,name){
+ const k=names11[idx11(g)%3].indexOf(name);
+ return k<0?null:g.ids[k]
+}
+const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
 async function pre11(g,i){
  const evt=interruption11(g,i+1);
- if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ');
+ if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
  if(evt&&game===g&&screenName==='battle')await invade16(g,i,evt)
 }
 async function resolve11(g,i,h){
@@ -3366,7 +3381,7 @@ async function resolve11(g,i,h){
   // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
   g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
-  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450)
+  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450,'',helper11(g,name))
  }
  if(live()&&h.move.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(h.delta>=0?'＋':'')+h.delta+'点')
 }
@@ -3845,7 +3860,8 @@ async function exTap11(){
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
  if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- else await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+ // HR answers below 好回答 (sum 27) skip the cut-in and go straight to the result.
+ else if(strong)await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
@@ -4082,8 +4098,11 @@ async function collect(g,hit,index,priority){
  if(!active())return;
  if(hit.tier>=2){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
- await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
- if(!active())return;
+ // Low rolls just add their points: the score cut-in plays from 好印象 up.
+ if(hit.tier>=2||hit.jackpot||hit.awaken){
+  await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
+  if(!active())return
+ }
  curtain(g);updateGoal(g);
  if(!reduce())countTo($('.live strong'),g.score-hit.points,g.score,270);
  const turn=index%15+1;
@@ -6255,7 +6274,7 @@ function showRound(g){
  $('.topline .kicker').innerHTML=g.demo?'<em class="demo">演出デモ</em>':`<em>${stageName(g.st)}</em> ${t+1}/15 <i>${stages11[Math.floor(t/5)]}</i>`;
  document.querySelectorAll('.rounds span').forEach((el,i)=>el.className=i===t%5?'now':i<t%5?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);$('.path11').innerHTML=map11(g,t);
- panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']][idx11(g)%3][t%5];
+ panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+names11[idx11(g)%3][t%5];
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
  $('.self-line p').textContent=t?'発言中…':g.st?'ここから15発言！':'人事評価'+hr(g.target)+'で内定獲得！';
