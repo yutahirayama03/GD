@@ -12,6 +12,10 @@ Webで公開するのは `index.html` と `src/` フォルダです。`index.htm
 
 GitHub Pages で公開する場合は、このフォルダの中身をリポジトリ直下に置き、Settings → Pages → Deploy from a branch で `main` と `/ (root)` を選択して保存します。共有リンクは公開先のURLから自動で生成されます。
 
+## デプロイ（Cloudflare Workers）
+
+`main` にマージすると、Cloudflare Workers Builds が `npx wrangler deploy` でリポジトリ直下を静的アセットとして公開します（設定は `wrangler.jsonc`）。`.assetsignore` に書いたファイル（ソースフォントや編集用ソースなど）はアップロードされません。
+
 ## 編集
 
 - `src/game.js` にゲーム進行、お題、人事コメント、共有処理があります。
