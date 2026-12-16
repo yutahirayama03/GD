@@ -2434,6 +2434,14 @@ popup.addEventListener('input',e=>{
 // Draw in CSS pixels. Particles are bounded, independent from the game's tables.
 // Phones get fewer, lower-resolution particles: the overlay covers the whole screen.
 const lite=matchMedia('(pointer: coarse)').matches;
+// On phones, redraw each full-screen canvas at most ~30 times a second.
+function skip30(canvas){
+ if(!lite)return false;
+ const now=performance.now();
+ if(now-(canvas.drawnAt30||0)<30)return true;
+ canvas.drawnAt30=now;return false
+}
+// Full-screen canvas backdrops are the heaviest effects; on phones they render below device resolution and the browser scales them up.
 const fx=(()=>{
  const canvas=document.createElement('canvas');canvas.id='fx';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
  const c=canvas.getContext('2d');
@@ -2568,7 +2576,7 @@ function paint17(canvas,group){
  const particles=Array.from({length:162},(_,i)=>[seed(i),seed(i+161),seed(i+992),seed(i-234),colors[i%7]]);
  function resize(){
   w=canvas.clientWidth;h=canvas.clientHeight;
-  const ratio=Math.min(1.5,devicePixelRatio,1600/Math.max(w,h));
+  const ratio=Math.min(lite?.8:1.5,devicePixelRatio,1600/Math.max(w,h));
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);c.setTransform(ratio,0,0,ratio,0,0);
   u=Math.min(w,h*.6);d=Math.hypot(w,h)
  }
@@ -2658,7 +2666,7 @@ async function unanimous17(g,data){
 
 const exhibits17=[['slot',0,5,102],['slot',0,7,106],['slot',0,14,115],['mash',1,10,40],['mash',3,13,40],['hr',5,17,94]];
 function winList17(){
- modal('満場一致の必殺技',`<p class="fine">演出を選んで再生。タップで２倍速になります。戦績には入りません。</p>
+ modal('満場一致の必殺技',`<p class="fine">演出を選んで再生。戦績には入りません。</p>
  <div class="grid17">${exhibits17.map(([kind,id,n],i)=>`<button data-act="testWin17" data-id="${i}"><small>${kind==='mash'?'30連打':kind==='hr'?'人事の最終質問':'全７'}　／　${cases11[id].title}</small><b>${moves17[id][n][0]}</b><span>▶</span></button>`).join('')}</div><button class="btn" data-act="gallery">演出一覧へ</button>`)
 }
 async function testWin17(i){
@@ -2862,8 +2870,9 @@ const lightshow=(()=>{
  repeat(4,(i,k)=>{const pts=[];repeat(51,(j,u)=>pts.push([(u-.5)*W*1.06,(.19+k*.31+.09*R(j+i*12)+.02*sin(i+T*4))*H]));poly(pts,i%2?B:A,3,false)})
  });
  function draw(canvas,id,t,layer=-1){
+ if(skip30(canvas))return;
  const width=innerWidth,height=innerHeight;
- const scale=Math.min(1.65,devicePixelRatio||1,1400/Math.max(width,height));
+ const scale=Math.min(lite?.8:1.65,devicePixelRatio||1,1400/Math.max(width,height));
  const w=Math.round(width*scale),h=Math.round(height*scale);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  c=canvas.getContext('2d');const size=Math.min(w,h)/440;
@@ -3561,7 +3570,8 @@ async function invade16(g,i,evt){
 
 
 function field15(canvas,theme,part,t){
- const c=canvas.getContext('2d'),w=innerWidth,h=innerHeight,d=Math.min(1.7,devicePixelRatio||1,1440/Math.max(w,h)),u=Math.min(w,h*.72);
+ if(skip30(canvas))return;
+ const c=canvas.getContext('2d'),w=innerWidth,h=innerHeight,d=Math.min(lite?.8:1.7,devicePixelRatio||1,1440/Math.max(w,h)),u=Math.min(w,h*.72);
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
  }
@@ -3805,7 +3815,7 @@ async function exTap11(){
 
 const samples16=[[4,2],[0,4],[3,4],[4,4],[0,6],[0,9],[0,13],[4,13]];
 function list16(focus=0){
- modal('割り込み演出',`<p class="fine">タップで再生中の演出を２倍速にできます。</p>
+ modal('割り込み演出',`
  <div class="libraryTitle"><h3>GD中の割り込み</h3></div>
  <div class="newGrid9">${samples16.map(([caseId,n],i)=>`<button data-act="preview16" data-id="${i}">${interruption11({caseId},n)[1]}<small>${stages11[Math.floor((n-1)/5)]}　▶</small></button>`).join('')}</div>
  <div class="libraryTitle"><h3>人事質問中の割り込み</h3></div>
@@ -3870,7 +3880,7 @@ function gallery(){
 }
 function repertoire(isVote){
  const choices=isVote?interrogations:volleys;
- modal(isVote?'暗転 → 連打　34種':'言葉の弾幕　10種',`<div class="fine">${isVote?'質問のあと、最初のタップから４秒間。６連打ごとに回答が進化！':'画面をタップすると弾幕が２倍速に。最後の着弾まで流れます。'}</div><div class="repertoire8">${choices.map(([name,detail,bg],i)=>`<button style="--a:${lightshow.shots[bg].a}" data-act="${isVote?'tryVote':'tryVolley'}" data-id="${i}"><small>${pad(i+1)}</small><span><b>${name}</b>${detail}</span><i>▶</i></button>`).join('')}</div><button class="btn" data-act="gallery">演出デモに戻る</button>`)
+ modal(isVote?'暗転 → 連打　34種':'言葉の弾幕　10種',`<div class="fine">${isVote?'質問のあと、最初のタップから４秒間。６連打ごとに回答が進化！':'最後の着弾まで流れます。'}</div><div class="repertoire8">${choices.map(([name,detail,bg],i)=>`<button style="--a:${lightshow.shots[bg].a}" data-act="${isVote?'tryVote':'tryVolley'}" data-id="${i}"><small>${pad(i+1)}</small><span><b>${name}</b>${detail}</span><i>▶</i></button>`).join('')}</div><button class="btn" data-act="gallery">演出デモに戻る</button>`)
 }
 function previewOne(n,auto=false){
  popup.close();const token=++previewToken;
@@ -4025,11 +4035,11 @@ async function collect(g,hit,index,priority){
  const btn=$('.drive span');
  btn.textContent='人事評価中！';
  logLine(g,hit,index);
- if(!reduce()&&!hit.jackpot&&!hit.awaken)await waitMs(priority?1150:g.fast||g.queue?40:hit.tier>2?720:440);
+ if(!reduce()&&!hit.jackpot&&!hit.awaken)await waitMs(priority?1150:hit.tier>2?720:440);
  if(!active())return;
  if(hit.tier>=2){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
- await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,g.fast||g.queue,hit,g.rounds[index].scene[hit.tier+1]);
+ await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
  if(!active())return;
  curtain(g);updateGoal(g);
  if(!reduce())countTo($('.live strong'),g.score-hit.points,g.score,270);
@@ -5513,7 +5523,6 @@ function sendWords(root,type){
 // One timeline per cut. A tap changes its slope, never its position.
 async function playCut(g,el,ms,render){
  app.append(el);
- const label=el.querySelector('.speed13');
  await new Promise(resolve=>{
   let clock=performance.now(),age=0,rate=1;
   function syncMotion(){
@@ -5525,18 +5534,8 @@ async function playCut(g,el,ms,render){
    age+=Math.max(0,now-clock)*rate;
    clock=Math.max(clock,now)
   }
-  function speedUp(){
-   if(game!==g||!el.isConnected)return;
-   if(rate===2){
-    if(!g.demo&&screenName==='battle'){g.queue=true;label.textContent='２倍速　次回転を予約済み'}
-    return
-   }
-   tick(performance.now());
-   rate=2;
-   label.textContent='▶▶　２倍速';
-   label.classList.add('on13');
-   syncMotion();buzz(10)
-  }
+  // The x2 fast-forward was removed: a tap during a cut is simply swallowed.
+  function speedUp(){}
   g.speedCut=speedUp;
   el.addEventListener('click',e=>{e.stopPropagation();speedUp()});
   function finish(){
@@ -5554,11 +5553,12 @@ async function playCut(g,el,ms,render){
   requestAnimationFrame(run)
  })
 }
-const speedLabel='<button type="button" class="speed13" aria-live="polite">タップで早送り ▶▶</button>';
+const speedLabel='';
 
 function throwGold(canvas,age){
+ if(skip30(canvas))return;
  const w=innerWidth,h=innerHeight;
- const scale=Math.min(devicePixelRatio||1,1.55,1280/Math.max(w,h));
+ const scale=Math.min(devicePixelRatio||1,lite?.9:1.55,1280/Math.max(w,h));
  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
  const c=canvas.getContext('2d'),t=age/1000,S=Math.min(w,h);
  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
@@ -5621,7 +5621,7 @@ const groups9=['発言 FEVER','ラウンド決着','内定演出'];
 const total9=()=>samples16.length+rivals16.length+lightshow.shots.length+spotlights.length+volleys.length+interrogations.length+fever9.length+chapters9.length+bands9.length;
 function shows9(k){
  const list=[fever9,chapters9,bands9][k];
- modal(groups9[k]+'　'+list.length+'種',`<div class="fine">${['好回答３連続・全７から突入。タップで最後まで２倍速！','各GDで５パターンのうち１つが登場。','デモでは６社から選択できます。最上位の演出は人事評価130.0の企業を選んでください。'][k]}</div><div class="repertoire8">
+ modal(groups9[k]+'　'+list.length+'種',`<div class="fine">${['好回答３連続・全７から突入。','各GDで５パターンのうち１つが登場。','デモでは６社から選択できます。最上位の演出は人事評価130.0の企業を選んでください。'][k]}</div><div class="repertoire8">
  ${list.map(([n,d,a],i)=>`<button style="--a:${k===2?a:lightshow.shots[a].a}" data-act="${['feverDemo','endingDemo','offerDemo'][k]}" data-id="${i}"><small>${k===1?stageName(Math.floor(i/5)):pad(i+1)}</small><span><b>${n}</b>${d}</span><i>▶</i></button>`).join('')}</div>
  <button class="btn" data-act="gallery">演出デモに戻る</button>`)
 }
@@ -5634,8 +5634,9 @@ function endPreview9(i){
 }
 // Motion in the perimeter deliberately leaves the middle of the display readable.
 function choreography9(canvas,def,s,g,chapter=false){
+ if(skip30(canvas))return;
  const [,,id,style,x,y]=def;
- const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,1.45,1320/Math.max(w,h));
+ const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,lite?.8:1.45,1320/Math.max(w,h));
  if(canvas.width!==Math.round(w*k)||canvas.height!==Math.round(h*k)){canvas.width=Math.round(w*k);canvas.height=Math.round(h*k)}
  const c=canvas.getContext('2d'),D=Math.hypot(w,h),S=Math.min(w,h*.79),tau=Math.PI*2;
  const {a,b}=lightshow.shots[id];
@@ -5990,14 +5991,14 @@ function codeForm(){
 }
 function help(){
  modal('遊び方',`<button class="btn" data-act="settings">BGM・効果音・ボイスの設定</button><div class="guide" style="margin-top:18px"><p><b>01</b>１卓 × 15回の発言スロット</p>
- 主人公は地蔵ちゃんか男主人公を毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況と合意を確認できます。回すだけで自動回答！ 早止めで出目は変わりません。全６題からランダムで１題。
+ 主人公は地蔵ちゃんか男主人公を毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況と合意を確認できます。回すだけで自動回答！ リールは毎回最後まで回ります。全６題からランダムで１題。
  <p><b>02</b>人事の注目ポイント</p>６リールの論理（IQ）と協働（EQ）を担当人事の比率で評価し、15発言用に得点を換算します。IQ・EQの表示は重み付け前の値です。
  <p><b>03</b>突然の全員投票！</p>15発言の途中でランダムに２〜３回暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ１点。６連打ごとに回答が進化して１人が賛成。18連打から回答が名発言集に残ります。30連打で全員賛成。さらに10点！ スペースキーでも遊べます。
  <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で最高の130.0。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選び、結果をシェアできます。${offerNote}
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
  <div>${symbols[0]}<span>６発言目以降、直近５発言の合計が150点以下なら一度だけ地蔵覚醒！ 全０が全８に変わり、次の発言は２倍。連打点は判定外。</span></div></div>
- 好回答は出目の合計27以上。連打で次の回転を予約できます。弾幕と発言FEVERは１タップでその演出だけ２倍速。もう一度タップで次の回転を予約。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
+ 好回答は出目の合計27以上。連打で次の回転を予約できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
  </div>${screenName==='home'?codeForm():''}<p class="fine">架空の選考を題材にした１人用ゲームです。実際の採用評価とは関係ありません。</p>${privatePreview()&&location.protocol!=="file:"?'<a class="textlink center" href="./GD-Battle-Royale.html" download="GD-Battle-Royale.html">ゲーム本体を保存（HTML）</a>':''}`);
 }
 function history(){
@@ -6292,14 +6293,8 @@ function spin(){
  if(!g||screenName!=='battle')return;
  if(g.speedCut){g.speedCut();return}
  if(g.paying){if(!g.demo)g.queue=true;return}
- if(g.busy){
- if(!g.demo)g.queue=true;
- if(!g.fast){
- g.fast=true;mix.stop('reel');mix.stop('reach');g.root.querySelector('.drive span').textContent='STOP!';
- g.hurry?.();buzz(12);
- }
- return;
- }
+ // A tap while the reels turn only reserves the next spin; the reels keep their own pace.
+ if(g.busy){if(!g.demo)g.queue=true;return}
  if(g.demo&&g.log.length){begin(undefined,false,g.difficulty);return}
  if(g.log.length>=TURNS)return;
  launch(g);
@@ -6409,7 +6404,6 @@ async function launch(g){
  g.busy=false;
  if(!g.demo&&game===g&&screenName==='battle'&&g.queue&&!g.paying){
   g.quick=true;spin();g.quick=false;
-  if(g.busy){g.fast=true;g.hurry?.();mix.stop('reel')}
  }
 }
 function outcome(g){
