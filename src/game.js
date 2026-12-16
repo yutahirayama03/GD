@@ -4074,6 +4074,7 @@ function renderBattle(g){
  <div class="path11"></div>
  <div class="exchange rival-line"><div class="actor"></div><div class="bubble"><b></b><p></p></div></div>
  <div class="machine" id="machine">
+ <button class="arm24" data-act="spin" aria-label="レバーを引く"><i class="rail24"></i><i class="stick24"></i><i class="knob24"></i><small>TAP</small></button>
  <div class="board display" aria-live="polite"></div>
  <div class="edge-lamps" aria-hidden="true"></div><div class="reelbox">${skillNames.slice(0,g.width).map((skill,j)=>`<div class="stack s${j}"><div class="skill">${skillIcons[j]}${skill}</div>
  <div class="window" aria-hidden="true">${resting(g.prepared?g.log.at(-1).digits[j]:7)}</div>
@@ -4196,6 +4197,8 @@ function spin(){
  launch(g);
 }
 async function launch(g){
+ const arm=g.root?.querySelector('.arm24');
+ if(arm){arm.classList.remove('pull24');void arm.offsetWidth;arm.classList.add('pull24')}
  g.busy=true;g.fast=false;g.queue=false;g.tension=false;
  const i=g.log.length,hit=judge11(g,roll(g),i),{tier,reels,points,combo,jackpot,awaken,factor}=hit;
  const root=g.root,machine=$('.machine'),btn=$('.drive span'),board=$('.board'),windows=[...root.querySelectorAll('.window')];
