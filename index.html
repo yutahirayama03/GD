@@ -2210,6 +2210,18 @@ body:has(.film15) header{visibility:hidden}
 .home .lineup{bottom:auto;top:29%;height:min(26 * var(--u),31vw)}
 .home .home-menu{top:auto;bottom:calc(1.65% + 52px)}
 }
+/* Phones (X in-app browser etc.): the spin button stays on screen even when the page is taller than the visible area. */
+@media(max-width:660px){
+.arcade .lever{position:sticky;bottom:max(6px,env(safe-area-inset-bottom))}
+.arcade.hard.six,.arcade{padding-bottom:6px}
+}
+@media(max-width:660px) and (max-height:615px){
+.arcade.hard.six{padding-block:3px 4px;--gap:3px}
+.hard.six .exchange{height:52px}
+.hard.six .hint11{display:none}
+.hard.six .lever{margin-block:2px 0}
+.hard.six .drive{height:40px}
+}
 
 </style></head>
 <body>
