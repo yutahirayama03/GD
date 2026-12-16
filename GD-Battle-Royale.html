@@ -2274,7 +2274,7 @@ const leads22=[
  {name:'熱血ルーキー',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
  {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
 ];
-const drawLead22=()=>Math.random()<.5?0:1;
+const drawLead22=()=>Math.random()<.8?1:0; // 地蔵ちゃん 80%, 熱血ルーキー 20%
 let lobby22;
 const lead22=(g=game)=>leads22[g?.lead22??lobby22];
 function face22(id,g=game){
