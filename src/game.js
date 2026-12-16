@@ -254,13 +254,15 @@ popup.addEventListener('input',e=>{
  save('levels',mixSettings);mix.volume();
 });
 // Draw in CSS pixels. Particles are bounded, independent from the game's tables.
+// Phones get fewer, lower-resolution particles: the overlay covers the whole screen.
+const lite=matchMedia('(pointer: coarse)').matches;
 const fx=(()=>{
  const canvas=document.createElement('canvas');canvas.id='fx';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
  const c=canvas.getContext('2d');
  let particles=[],busy=false,w,h,last,stamp=0;
  const colors=['#fffadd','#ffcb23','#ff4ba7','#b26bff','#5aefff','#ff6721'];
  function size(){
- const d=Math.min(1.65,devicePixelRatio||1);
+ const d=Math.min(lite?1.25:1.65,devicePixelRatio||1);
  w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;
  c.setTransform(d,0,0,d,0,0);
  }
@@ -268,11 +270,14 @@ const fx=(()=>{
  if(busy)return;
  busy=true;last=performance.now();requestAnimationFrame(frame);
  }
- function clear(){particles=[];stamp++;c.clearRect(0,0,w,h)}
+ function clear(){particles=[];stamp++;wipe()}
  size();addEventListener('resize',size);
+ // iOS Safari can drop a canvas's backing store under memory pressure and reset its state,
+ // which leaves an identity transform and a partial clear (coin trails). Re-apply every frame.
+ function wipe(){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.clearRect(0,0,canvas.width,canvas.height);c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)}
  function frame(t){
  const dt=Math.min((t-last)/1000,.045);last=t;
- c.clearRect(0,0,w,h);
+ wipe();
  particles=particles.filter(p=>(p.life-=dt)>0);
  for(const p of particles){
  const {x,y,vx,vy,life,kind,r}=p;
@@ -295,12 +300,13 @@ const fx=(()=>{
  }
  function jet(x,y,n,power,dir,spread,kind){
  if(reduce())return;
+ if(lite)n=Math.ceil(n*.5);
  for(let i=0;i<n;i++){
  const a=dir+(Math.random()-.5)*spread,s=(.3+Math.random()*.85)*power;
  const coin=kind==='coin';
  particles.push({x,y,kind,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:(.4+Math.random())*(coin?10:kind==='star'?2.3:3.3),a:Math.random()*6,life:coin?1.95:.36+Math.random()*.54,gravity:coin?1120:kind==='star'?385:155,drag:coin?.65:2.1,spin:7+Math.random()*14,color:colors[i%6],trail:kind==='star'?.02:.052});
  }
- if(particles.length>380)particles.splice(0,particles.length-380);play();
+ const cap=lite?190:380;if(particles.length>cap)particles.splice(0,particles.length-cap);play();
  }
  function lock(el,j){
  const r=el.getBoundingClientRect();jet(r.left+r.width*.5,r.bottom-8,11,220,-Math.PI/2,3.7,'star');
@@ -390,6 +396,7 @@ function paint17(canvas,group){
  }
  return ms=>{
   if(w!==canvas.clientWidth||h!==canvas.clientHeight)resize();
+  c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
   c.clearRect(0,0,w,h);
   const t=ms/1000;
   c.save();c.translate(w/2,h*.414);
@@ -3603,7 +3610,8 @@ async function speech7(g,h,i,forced){
   markHits(el,age,contacts);
   if(age>490&&!landed){landed=true;mix.cue('crack',.68,0,'barrage8');buzz(36);if(!reduce())fx.strike()}
  });
- if(fever&&game===g)await feverIntro(g,h)
+ // The full FEVER cut-in was dropped from play to keep rounds light; the x2 bonus still applies.
+ if(fever&&game===g)toast('FEVER！ 次の'+h.remaining+'回 獲得ポイント ×２')
 }
 
 document.addEventListener('click',e=>{
@@ -4158,9 +4166,8 @@ async function launch(g){
  await waitStep(g,j===0?(i%15===14?675:340):j===g.width-1&&reach?1250:g.difficulty?195:225);
  if(!active())return;
  if(j===g.width-1&&reach&&!g.fast&&!still){
- root.classList.add('blackout');mix.stop('reach');mix.stop('speech');mix.duck(.001,.22);
- await waitStep(g,185);
- root.classList.remove('blackout');
+ // No blackout before the last reel any more: just cut the reach sounds.
+ mix.stop('reach');mix.stop('speech');
  }
  if(!active())return;
  windows[j].innerHTML=resting(reels[j]);
