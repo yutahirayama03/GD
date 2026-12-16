@@ -1,10 +1,18 @@
-// Cloudflare Worker "gd": serves the built game as static assets from the repository root.
+// Cloudflare Worker "gd": serves the built game as static assets from the repository root,
+// and the national ranking API (/api/ranking, worker/index.js) backed by the D1 database below.
 {
   "name": "gd",
+  "main": "worker/index.js",
   "compatibility_date": "2025-12-01",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   },
+  // No database_id: Wrangler creates the "gd-ranking" database on the first deploy and keeps using it.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "gd-ranking" }
+  ],
   // Pull request builds run `npx wrangler preview`, which needs this block (it may stay empty).
   "previews": {}
 }

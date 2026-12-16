@@ -13,3 +13,5 @@ src/*.html
 src/*.svg
 src/sound/cues.json
 .wrangler
+worker/
+node_modules/
