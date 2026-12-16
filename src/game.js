@@ -256,6 +256,14 @@ popup.addEventListener('input',e=>{
 // Draw in CSS pixels. Particles are bounded, independent from the game's tables.
 // Phones get fewer, lower-resolution particles: the overlay covers the whole screen.
 const lite=matchMedia('(pointer: coarse)').matches;
+// On phones, redraw each full-screen canvas at most ~30 times a second.
+function skip30(canvas){
+ if(!lite)return false;
+ const now=performance.now();
+ if(now-(canvas.drawnAt30||0)<30)return true;
+ canvas.drawnAt30=now;return false
+}
+// Full-screen canvas backdrops are the heaviest effects; on phones they render below device resolution and the browser scales them up.
 const fx=(()=>{
  const canvas=document.createElement('canvas');canvas.id='fx';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
  const c=canvas.getContext('2d');
@@ -390,7 +398,7 @@ function paint17(canvas,group){
  const particles=Array.from({length:162},(_,i)=>[seed(i),seed(i+161),seed(i+992),seed(i-234),colors[i%7]]);
  function resize(){
   w=canvas.clientWidth;h=canvas.clientHeight;
-  const ratio=Math.min(1.5,devicePixelRatio,1600/Math.max(w,h));
+  const ratio=Math.min(lite?.8:1.5,devicePixelRatio,1600/Math.max(w,h));
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);c.setTransform(ratio,0,0,ratio,0,0);
   u=Math.min(w,h*.6);d=Math.hypot(w,h)
  }
@@ -684,8 +692,9 @@ const lightshow=(()=>{
  repeat(4,(i,k)=>{const pts=[];repeat(51,(j,u)=>pts.push([(u-.5)*W*1.06,(.19+k*.31+.09*R(j+i*12)+.02*sin(i+T*4))*H]));poly(pts,i%2?B:A,3,false)})
  });
  function draw(canvas,id,t,layer=-1){
+ if(skip30(canvas))return;
  const width=innerWidth,height=innerHeight;
- const scale=Math.min(1.65,devicePixelRatio||1,1400/Math.max(width,height));
+ const scale=Math.min(lite?.8:1.65,devicePixelRatio||1,1400/Math.max(width,height));
  const w=Math.round(width*scale),h=Math.round(height*scale);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  c=canvas.getContext('2d');const size=Math.min(w,h)/440;
@@ -1383,7 +1392,8 @@ async function invade16(g,i,evt){
 
 
 function field15(canvas,theme,part,t){
- const c=canvas.getContext('2d'),w=innerWidth,h=innerHeight,d=Math.min(1.7,devicePixelRatio||1,1440/Math.max(w,h)),u=Math.min(w,h*.72);
+ if(skip30(canvas))return;
+ const c=canvas.getContext('2d'),w=innerWidth,h=innerHeight,d=Math.min(lite?.8:1.7,devicePixelRatio||1,1440/Math.max(w,h)),u=Math.min(w,h*.72);
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
  }
@@ -3368,8 +3378,9 @@ async function playCut(g,el,ms,render){
 const speedLabel='';
 
 function throwGold(canvas,age){
+ if(skip30(canvas))return;
  const w=innerWidth,h=innerHeight;
- const scale=Math.min(devicePixelRatio||1,1.55,1280/Math.max(w,h));
+ const scale=Math.min(devicePixelRatio||1,lite?.9:1.55,1280/Math.max(w,h));
  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
  const c=canvas.getContext('2d'),t=age/1000,S=Math.min(w,h);
  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
@@ -3445,8 +3456,9 @@ function endPreview9(i){
 }
 // Motion in the perimeter deliberately leaves the middle of the display readable.
 function choreography9(canvas,def,s,g,chapter=false){
+ if(skip30(canvas))return;
  const [,,id,style,x,y]=def;
- const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,1.45,1320/Math.max(w,h));
+ const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,lite?.8:1.45,1320/Math.max(w,h));
  if(canvas.width!==Math.round(w*k)||canvas.height!==Math.round(h*k)){canvas.width=Math.round(w*k);canvas.height=Math.round(h*k)}
  const c=canvas.getContext('2d'),D=Math.hypot(w,h),S=Math.min(w,h*.79),tau=Math.PI*2;
  const {a,b}=lightshow.shots[id];
