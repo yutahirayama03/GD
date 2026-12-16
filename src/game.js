@@ -18,7 +18,7 @@ const icon=(id,cls='icon')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="0 
 // The protagonist is drawn independently of the table seed and kept for the full playthrough.
 const leads22=[
  {name:'男主人公',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
- {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo2',theme:'crystal22'}
+ {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
 ];
 const drawLead22=()=>Math.random()<.5?0:1;
 let lobby22;
@@ -256,6 +256,45 @@ popup.addEventListener('input',e=>{
 // Draw in CSS pixels. Particles are bounded, independent from the game's tables.
 // Phones get fewer, lower-resolution particles: the overlay covers the whole screen.
 const lite=matchMedia('(pointer: coarse)').matches;
+// WebKit (Safari and every iOS browser) strokes text glyph by glyph, so with the heavy
+// -webkit-text-stroke used for display type each letter's outline cuts into its neighbour.
+// There, the stroke is replaced by a ring of text-shadows, which paint under the whole line.
+// Safari and every iPhone browser draw -webkit-text-stroke glyph by glyph, so a thick outline eats into the neighbouring letter.
+// There, swap each outline for a ring of text shadows, which is painted under the whole line of text.
+const outlineFix=navigator.vendor==='Apple Computer, Inc.'||/iP(hone|ad|od)/.test(navigator.userAgent)||/[?&]outline=1/.test(location.search);
+if(outlineFix){
+ const ring=(w,color)=>{const r=w/2,out=[];for(let k=0;k<16;k++){const a=k*Math.PI/8;out.push(`${(Math.cos(a)*r).toFixed(2)}px ${(Math.sin(a)*r).toFixed(2)}px 0 ${color}`)}return out.join(',')};
+ const selectors=new Set(['[data-outline]']);
+ const collect=rules=>{for(const r of rules){
+  if(r.cssRules&&!r.selectorText){collect(r.cssRules);continue}
+  if(!r.style||!r.selectorText)continue;
+  if(!r.style.getPropertyValue('-webkit-text-stroke-width')&&!r.style.getPropertyValue('-webkit-text-stroke'))continue;
+  for(const part of r.selectorText.split(','))if(!/:(:?)(before|after)/.test(part))selectors.add(part.trim())
+ }};
+ for(const sheet of document.styleSheets){try{collect(sheet.cssRules)}catch(e){}}
+ const query=[...selectors].join(',');
+ const fix=el=>{
+  if(el.dataset.outline){el.style.removeProperty('-webkit-text-stroke-width');el.style.removeProperty('text-shadow');delete el.dataset.outline}
+  const cs=getComputedStyle(el),w=parseFloat(cs.webkitTextStrokeWidth)||0;
+  if(w<.5)return;
+  // Gradient lettering (a see-through fill, or a glyph layered on top by ::before/::after) would show the shadows through it, so it keeps its outline.
+  if(/text/.test(cs.backgroundClip+cs.webkitBackgroundClip)||/rgba\(.*,\s*0\)$|transparent/.test(cs.webkitTextFillColor))return;
+  if(['::before','::after'].some(p=>!/^(none|normal)$/.test(getComputedStyle(el,p).content)))return;
+  const old=cs.textShadow==='none'?'':','+cs.textShadow;
+  el.dataset.outline='1';
+  el.style.setProperty('-webkit-text-stroke-width','0');
+  el.style.setProperty('text-shadow',ring(w,cs.webkitTextStrokeColor)+old);
+ };
+ // Parents first, so a child that only inherits its outline sees the parent's outline already gone.
+ const sweep=root=>{if(root.nodeType!==1)return;if(root.matches(query))fix(root);root.querySelectorAll(query).forEach(fix)};
+ let queued=new Set(),raf=0;
+ const flush=()=>{raf=0;const list=[...queued];queued=new Set();for(const n of list)if(n.isConnected)sweep(n)};
+ const queue=n=>{queued.add(n);raf||=requestAnimationFrame(flush)};
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(n=>n.nodeType===1&&queue(n));else queue(m.target)}})
+  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ addEventListener('resize',()=>queue(document.body));
+ queue(document.body);
+}
 // On phones, redraw each full-screen canvas at most ~30 times a second.
 function skip30(canvas){
  if(!lite)return false;
@@ -365,7 +404,7 @@ function winData17(g,kind,i,quote,points){
  }
  if(rows.length===1&&quote.length>13)rows=quote.match(/.{1,11}/gu);
  const group=kind==='hr'?3:Math.floor(n/5);
- const note=kind==='mash'?'30連打 ＋ 全員賛成 10点':kind==='hr'?'人事質問　全７達成':g.boost?'発言 FEVER 突入！':'全７達成！';
+ const note=kind==='mash'?'7連打 ＋ 全員賛成 12点':kind==='hr'?'人事質問　全７達成':g.boost?'発言 FEVER 突入！':'全７達成！';
  return {group,kind,name,rows,points,note}
 }
 function specialLogo17(title){
@@ -375,7 +414,7 @@ function stage17(data){
  const {group,name,kind,rows,note}=data;
  const widths=rows.map(t=>[...t].reduce((s,c)=>s+(/[0-9A-Za-z]/.test(c)?.73:1),0));
  const font=Math.min(90/Math.max(...widths),42/rows.length/1.19,11);
- const label=kind==='mash'?'<span>30連打</span>':Array.from({length:6},(_,i)=>`<svg viewBox="0 0 140 140" style="--i:${i}"><use href="#num7"/></svg>`).join('');
+ const label=kind==='mash'?'<span>7連打</span>':Array.from({length:6},(_,i)=>`<svg viewBox="0 0 140 140" style="--i:${i}"><use href="#num7"/></svg>`).join('');
  const stars=Array.from({length:9},(_,i)=>`<i style="--x:${[8,92,31,88,15,64,6,81,47][i]}%;--y:${[33,30,45,52,57,34,13,6,27][i]}%;--wait:${(i*167)%1110}ms"></i>`).join('');
  return `<div class="wash17" aria-hidden="true"></div><div class="stage17">
  <div class="hero17" aria-hidden="true"><div class="portrait17"><i></i></div></div>
@@ -489,7 +528,7 @@ async function unanimous17(g,data){
 const exhibits17=[['slot',0,5,102],['slot',0,7,106],['slot',0,14,115],['mash',1,10,40],['mash',3,13,40],['hr',5,17,94]];
 function winList17(){
  modal('満場一致の必殺技',`<p class="fine">演出を選んで再生。戦績には入りません。</p>
- <div class="grid17">${exhibits17.map(([kind,id,n],i)=>`<button data-act="testWin17" data-id="${i}"><small>${kind==='mash'?'30連打':kind==='hr'?'人事の最終質問':'全７'}　／　${cases11[id].title}</small><b>${moves17[id][n][0]}</b><span>▶</span></button>`).join('')}</div><button class="btn" data-act="gallery">演出一覧へ</button>`)
+ <div class="grid17">${exhibits17.map(([kind,id,n],i)=>`<button data-act="testWin17" data-id="${i}"><small>${kind==='mash'?'7連打':kind==='hr'?'人事の最終質問':'全７'}　／　${cases11[id].title}</small><b>${moves17[id][n][0]}</b><span>▶</span></button>`).join('')}</div><button class="btn" data-act="gallery">演出一覧へ</button>`)
 }
 async function testWin17(i){
  const [kind,caseId,n,points]=exhibits17[i];
@@ -1118,19 +1157,25 @@ function impact12(el,glass=false,power=1){
  }
  setTimeout(()=>layer.remove(),1240)
 }
-async function card11(g,title,body,mode,ms,sub=''){
+async function card11(g,title,body,mode,ms,sub='',who=null){
  const el=document.createElement('div');
- el.className='impact12 '+mode;
- el.innerHTML=`<div class="stamp12"><small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
+ el.className='impact12 '+mode+(who!==null?' with12':'');
+ el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
  app.append(el);
  if(mode==='alarm'){mix.cue('brake',.65);mix.cue('glass12',.43);}
  else if(mode==='save')mix.cue('letter',.72);
  else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
  await waitMs(ms);el.remove()
 }
+// The teammate behind a 援護 line, from the first name it starts with.
+function helper11(g,name){
+ const k=names11[idx11(g)%3].indexOf(name);
+ return k<0?null:g.ids[k]
+}
+const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
 async function pre11(g,i){
  const evt=interruption11(g,i+1);
- if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ');
+ if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
  if(evt&&game===g&&screenName==='battle')await invade16(g,i,evt)
 }
 async function resolve11(g,i,h){
@@ -1147,7 +1192,7 @@ async function resolve11(g,i,h){
   // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
   g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
-  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450)
+  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450,'',helper11(g,name))
  }
  if(live()&&h.move.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(h.delta>=0?'＋':'')+h.delta+'点')
 }
@@ -1626,7 +1671,8 @@ async function exTap11(){
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
  if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- else await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+ // HR answers below 好回答 (sum 27) skip the cut-in and go straight to the result.
+ else if(strong)await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
@@ -1704,7 +1750,7 @@ function gallery(){
 }
 function repertoire(isVote){
  const choices=isVote?interrogations:volleys;
- modal(isVote?'暗転 → 連打　34種':'言葉の弾幕　10種',`<div class="fine">${isVote?'質問のあと、最初のタップから４秒間。６連打ごとに回答が進化！':'最後の着弾まで流れます。'}</div><div class="repertoire8">${choices.map(([name,detail,bg],i)=>`<button style="--a:${lightshow.shots[bg].a}" data-act="${isVote?'tryVote':'tryVolley'}" data-id="${i}"><small>${pad(i+1)}</small><span><b>${name}</b>${detail}</span><i>▶</i></button>`).join('')}</div><button class="btn" data-act="gallery">演出デモに戻る</button>`)
+ modal(isVote?'暗転 → 連打　34種':'言葉の弾幕　10種',`<div class="fine">${isVote?'質問のあと、最初のタップから４秒間。連打で回答が進化！':'最後の着弾まで流れます。'}</div><div class="repertoire8">${choices.map(([name,detail,bg],i)=>`<button style="--a:${lightshow.shots[bg].a}" data-act="${isVote?'tryVote':'tryVolley'}" data-id="${i}"><small>${pad(i+1)}</small><span><b>${name}</b>${detail}</span><i>▶</i></button>`).join('')}</div><button class="btn" data-act="gallery">演出デモに戻る</button>`)
 }
 function previewOne(n,auto=false){
  popup.close();const token=++previewToken;
@@ -1720,7 +1766,7 @@ function backGallery(){home();gallery()}
 function previewBonus(st=0,summary=false,heart=false,max=false){
  begin('2029',true);const g=game;clearTimeout(g.demoId);
  g.practice=true;g.st=st;g.score=183+st*190;g.base=st*190;
- if(summary){g.score+=40;showFinish(g,30,40)}else if(max){g.score+=40;screen('mash','');voteBank(g,30,40)}else signalLoss(g,heart);
+ if(summary){g.score+=40;showFinish(g,mashMax,40)}else if(max){g.score+=40;screen('mash','');voteBank(g,mashMax,40)}else signalLoss(g,heart);
 }
 function useSiren(type,vol=.57,delay=0){
  mix.cue('kyuin'+type,vol,delay,'reward');
@@ -1863,8 +1909,11 @@ async function collect(g,hit,index,priority){
  if(!active())return;
  if(hit.tier>=2){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
- await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
- if(!active())return;
+ // Low rolls just add their points: the score cut-in plays from 好印象 up.
+ if(hit.tier>=2||hit.jackpot||hit.awaken){
+  await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
+  if(!active())return
+ }
  curtain(g);updateGoal(g);
  if(!reduce())countTo($('.live strong'),g.score-hit.points,g.score,270);
  const turn=index%15+1;
@@ -2136,7 +2185,7 @@ function cutStorm(canvas,ms,kind,tint){
 
 async function voteBank(g,taps,bonus){
  if(g!==game||screenName!=='mash')return;
- if(!g.practice&&taps===30)earn(4);g.tableTaps=taps;g.tableBonus=bonus;
+ if(!g.practice&&taps===mashMax)earn(4);g.tableTaps=taps;g.tableBonus=bonus;
  function settle17(){
  if(g.practice){showFinish(g,taps,bonus);return}
  g.totalTaps+=taps;g.totalBonus+=bonus;g.question8=null;
@@ -2146,10 +2195,10 @@ async function voteBank(g,taps,bonus){
  $('.self-line p').textContent='投票で＋'+bonus+'点！ 議論再開！';
  $('.live').classList.add('cashed');
  }
- if(taps===30){
+ if(taps===mashMax){
   const n=g.question8?.index??5,quote=g.question8?.answers[5]??g.rounds[n].scene.at(-1);
   const data=winData17(g,'mash',n,quote,bonus);
-  data.note='30連打 ＋ 全員賛成 10点　評価 '+hr(g.score);
+  data.note=mashMax+'連打 ＋ 全員賛成 '+mashBonus+'点　評価 '+hr(g.score);
   screen('voteResult','');mix.mood('rush');
   await unanimous17(g,data);
   if(game===g&&screenName==='voteResult')settle17();
@@ -2169,7 +2218,7 @@ async function voteBank(g,taps,bonus){
  if(g!==game||screenName!=='voteResult')return;
  const q=Math.min(1,Math.max(0,(now-start)/duration));
  if(!reduce())lightshow.draw(pic,11,q*2.8,3);
- const points=reduce()?bonus:Math.min(taps,Math.floor(q*1.85*taps));
+ const points=reduce()?bonus:Math.min(bonus,Math.floor(q*1.85*bonus));
  num.textContent=points;total.textContent=hr(g.score-bonus+points);
  if(!lit&&q>=.6){lit=true;root.classList.add('banked');fx.strike();mix.cue('winCoins',.63);buzz(38)}
  if(q<1){requestAnimationFrame(frame);return}
@@ -2180,6 +2229,10 @@ async function voteBank(g,taps,bonus){
 const roundHue=['#47efff','#ff5177','#ffdc49'];
 const tiers8=['地蔵','とりあえず発言','意見あり','論点整理','説得力アップ','神回答'];
 const tones8=['#c7c4f5','#58e2ff','#60ffac','#ffe143','#ff7c42','#fff269'];
+// Vote mash: 7 taps reach the top. Each tap is 4 points and a full 7 adds 12 more, so a full vote is still worth 40.
+const mashMax=7,mashBonus=12;
+const mashTier=n=>Math.floor(Math.max(0,n)*5/mashMax);
+const mashPoints=n=>n*4+(n>=mashMax?mashBonus:0);
 function mash(g){
  if(game!==g)return;
  popup.close();fx.clear();mix.stop();mix.duck(.19,1.03);mix.mood('rush');
@@ -2196,7 +2249,7 @@ function mash(g){
  <div class="orb"><div class="meterCircle"></div><button aria-label="連打する" class="smash">PUSH</button></div>
  <div class="tapPoints"><span>0</span><small> 連打</small>　<b>＋0</b><small> 点</small></div>
  <div class="tapRule">最初のタップで４秒スタート</div>
- <div class="tapMini">６連打ごとに回答進化　30連打で＋10点</div>
+ <div class="tapMini">連打で回答進化　${mashMax}連打で＋${mashBonus}点</div>
  </div></section>`);
  const zone=$('.beatBox'),clock=$('.tapTime span'),bar=$('.timeBar i'),button=$('.smash'),counter=$('.tapPoints span'),gain=$('.tapPoints b'),hint=$('.tapRule'),ring=$('.meterCircle'),canvas=zone.querySelector('canvas');
  const meter=$('.speechMeter'),reply=meter.querySelector('strong'),rank=meter.querySelector('.tierName span');
@@ -2210,7 +2263,7 @@ function mash(g){
   reply.innerHTML=spoken8(q.answers[step]);reply.style.fontSize=q.answers[step].length>25?'1em':q.answers[step].length>18?'1.2em':'';
   rank.textContent=tiers8[step];meter.querySelector('b').textContent=step===5?'MAX':'Lv.'+step;
   if(step===5)zone.querySelector('h1').textContent='満場一致！';
-  else if(step===4)zone.querySelector('h1').textContent='あと６連打！';
+  else if(step===4)zone.querySelector('h1').textContent='あと'+(mashMax-m.count)+'連打！';
   mix.cue('answerUp',.8,0,'tap',.78+step*.105);buzz([29,17,31]);
   if(quiet)return;
   const startPose=['scale(1.57)','translateX(68%) skewX(-23deg)','translateY(80%) rotate(12deg)','perspective(600px) rotateX(84deg)','scale(2.3) rotate(-11deg)'][step-1];
@@ -2222,18 +2275,18 @@ function mash(g){
  function end(){
   if(!alive())return;
   m.ended=true;
-  const max=m.count===30,bonus=m.count+(max?10:0);
+  const max=m.count===mashMax,bonus=mashPoints(m.count);
   g.score+=bonus;
-  if(!g.practice&&m.count>=18){
-   save('quotes7',[{stage:stageName(phase)+'・'+m.count+'連打',name:g.lastEX?'人事':cast[q.who][0],pts:bonus,q:q.question,a:q.answers[Math.floor(m.count/6)],move:max?moves17[idx11(g)][q.index][0]:null},...read('quotes7',[])].slice(0,100));
+  if(!g.practice&&mashTier(m.count)>=3){
+   save('quotes7',[{stage:stageName(phase)+'・'+m.count+'連打',name:g.lastEX?'人事':cast[q.who][0],pts:bonus,q:q.question,a:q.answers[mashTier(m.count)],move:max?moves17[idx11(g)][q.index][0]:null},...read('quotes7',[])].slice(0,100));
   }
   zone.classList.add('timeUp');
   if(max){
    zone.querySelector('.tapTime').textContent='MAX';
    bar.style.transform='scaleX(1)'
   }
-  zone.querySelector('.tapMini').textContent=g.practice?'演出デモ　戦績には反映されません':m.count>=18?'この回答を名発言集に保存しました':Math.floor(m.count/6)+'人が賛成！';
-  hint.textContent=max?'全員賛成！ 追加で＋10点！':'タイムアップ！';
+  zone.querySelector('.tapMini').textContent=g.practice?'演出デモ　戦績には反映されません':mashTier(m.count)>=3?'この回答を名発言集に保存しました':mashTier(m.count)+'人が賛成！';
+  hint.textContent=max?'全員賛成！ 追加で＋'+mashBonus+'点！':'タイムアップ！';
   if(!max)zone.querySelector('h1').textContent='投票終了！';
   button.textContent=max?'MAX!!':'終了';button.disabled=true;
   mix.stop();mix.duck(.1,.81);mix.cue('crack',.86);
@@ -2250,20 +2303,22 @@ function mash(g){
    mix.stop('speech');mix.cue('barrage',.86);mix.cue('vMash',.84,0,'speech',1.12);mix.duck(.47,4);
   }
   const n=++m.count;
-  hint.textContent=n<24?'あと'+(6-n%6)+'連打で回答進化！':'あと'+(30-n)+'連打で神回答！';
-  counter.textContent=n;gain.textContent='＋'+(n===30?40:n);
-  ring.style.setProperty('--progress',12*n+'deg');
-  mix.cue('knock',.74,0,'tap',.72+n*.034,n%2?.27:-.27);buzz(13);
-  if(n%6===0)evolve(n/6);
-  if(n===10||n===20){zone.classList.add('gear'+n);useSiren(3,.53)}
+  const tier=mashTier(n),next=mashTier(n-1)<tier;
+  let k=n+1;while(k<mashMax&&mashTier(k)===tier)k++;
+  hint.textContent=tier<4?'あと'+(k-n)+'連打で回答進化！':n<mashMax?'あと'+(mashMax-n)+'連打で神回答！':'';
+  counter.textContent=n;gain.textContent='＋'+mashPoints(n);
+  ring.style.setProperty('--progress',360*n/mashMax+'deg');
+  mix.cue('knock',.74,0,'tap',.72+n*30/mashMax*.034,n%2?.27:-.27);buzz(13);
+  if(next)evolve(tier);
+  if(n===3||n===5){zone.classList.add('gear'+(n===3?10:20));useSiren(3,.53)}
   if(!quiet){
    button.getAnimations().forEach(a=>a.cancel());
    button.animate([{scale:'.83',translate:'0 7px'},{scale:'1.06'},{scale:'1'}],{duration:164});
-   const chip=document.createElement('i');chip.className='flyingPoint';chip.textContent=n===30?'+11':'+1';
+   const chip=document.createElement('i');chip.className='flyingPoint';chip.textContent='+'+(mashPoints(n)-mashPoints(n-1));
    const side=n%2?1:-1;zone.append(chip);
    chip.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate('+side*(55+chance(96))+'px,-155px) scale(1.35)'}],{duration:477,easing:'ease-out'}).onfinish=()=>chip.remove();
   }
-  if(n===30)end()
+  if(n===mashMax)end()
  }
  m.tap=tap;
  zone.addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();tap()}});
@@ -2276,7 +2331,7 @@ function mash(g){
    if(!left){end();return}
   }
   if(!quiet){
-   const step=Math.floor(m.count/6);
+   const step=mashTier(m.count);
    lightshow.draw(canvas,q.bg,(now-start)*(.00048+step*.00012)+m.count*.026,step>=4?q.second:step>=2?15:-1)
   }
   requestAnimationFrame(loop)
@@ -3245,7 +3300,7 @@ function quotes(){
  const list=read('quotes7',[]);
  modal('名発言集',journalNav+(list.length?list.map(x=>`<article class="entry"><small>${x.stage}　${x.name}　＋${x.pts}点</small><p>${x.q}</p>${x.move&&moves17.some(t=>t.some(m=>m[0]===x.move))?`<span class="move17">満場一致　必殺・${x.move}</span>`:''}<b>${x.a}</b></article>`).join(''):'<p>好回答が出ると、質問とセットで最新100件がここに残ります。</p>'))
 }
-const goals7=[['第一声','初めて好回答を出す'],['議論の主役','好回答３連続'],['全員納得','全リール７'],['発言王','１回で60点以上'],['満票獲得','投票で30連打'],['完走','15発言と人事質問を完走'],['内定候補','人事評価100以上']];
+const goals7=[['第一声','初めて好回答を出す'],['議論の主役','好回答３連続'],['全員納得','全リール７'],['発言王','１回で60点以上'],['満票獲得','投票で7連打'],['完走','15発言と人事質問を完走'],['内定候補','人事評価100以上']];
 function earn(i){let arr=read('badges7',[]);if(!arr.includes(i))save('badges7',[...arr,i])}
 function medals(){
  const got=read('badges7',[]);
@@ -3269,7 +3324,7 @@ function spoken8(str){
  const words=[];
  for(const part of segmenter8.segment(str)){
   const s=part.segment,prev=words.at(-1)||'';
-  if(prev&&((/[ァ-ヴー]$/.test(prev)&&/^[ァ-ヴー]/.test(s))||s.match(/^[、。？！…」]+$/)||((prev+s).length<=7&&(/^(?:を|が|に|で|と|へ|か|な|の|も|は|だ|た|て|し|よう|う|です|ます|から|なら|まで|でしょ|だろ|倍|円|人|件|週|秒|回|店舗|率|ない|よ|ね|たい)$/.test(s)||(/[０-９0-9]$/.test(prev)&&/^[０-９0-9]/.test(s))))))words[words.length-1]+=s;
+  if(prev&&(/[０-９0-9.．%％]$/.test(prev)||(/[ァ-ヴー]$/.test(prev)&&/^[ァ-ヴー]/.test(s))||s.match(/^[、。？！…」]+$/)||((prev+s).length<=7&&(/^(?:を|が|に|で|と|へ|か|な|の|も|は|だ|た|て|し|よう|う|です|ます|から|なら|まで|でしょ|だろ|倍|円|人|件|週|秒|回|店舗|率|ない|よ|ね|たい)$/.test(s)||(/[０-９0-9]$/.test(prev)&&/^[０-９0-9]/.test(s))))))words[words.length-1]+=s;
   else words.push(s)
  }
  return words.map(w=>'<span>'+w+'</span>').join('')
@@ -3818,7 +3873,7 @@ function help(){
  modal('遊び方',`<button class="btn" data-act="settings">BGM・効果音・ボイスの設定</button><div class="guide" style="margin-top:18px"><p><b>01</b>１卓 × 15回の発言スロット</p>
  主人公は地蔵ちゃんか男主人公を毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況と合意を確認できます。回すだけで自動回答！ リールは毎回最後まで回ります。全６題からランダムで１題。
  <p><b>02</b>人事の注目ポイント</p>６リールの論理（IQ）と協働（EQ）を担当人事の比率で評価し、15発言用に得点を換算します。IQ・EQの表示は重み付け前の値です。
- <p><b>03</b>突然の全員投票！</p>15発言の途中でランダムに２〜３回暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ１点。６連打ごとに回答が進化して１人が賛成。18連打から回答が名発言集に残ります。30連打で全員賛成。さらに10点！ スペースキーでも遊べます。
+ <p><b>03</b>突然の全員投票！</p>15発言の途中でランダムに２〜３回暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ４点。連打するたびに回答が進化して賛成が増えます。５連打から回答が名発言集に残ります。７連打で全員賛成。さらに12点！ スペースキーでも遊べます。
  <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で最高の130.0。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選び、結果をシェアできます。${offerNote}
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
@@ -4030,7 +4085,7 @@ function showRound(g){
  $('.topline .kicker').innerHTML=g.demo?'<em class="demo">演出デモ</em>':`<em>${stageName(g.st)}</em> ${t+1}/15 <i>${stages11[Math.floor(t/5)]}</i>`;
  document.querySelectorAll('.rounds span').forEach((el,i)=>el.className=i===t%5?'now':i<t%5?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);$('.path11').innerHTML=map11(g,t);
- panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']][idx11(g)%3][t%5];
+ panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+names11[idx11(g)%3][t%5];
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
  $('.self-line p').textContent=t?'発言中…':g.st?'ここから15発言！':'人事評価'+hr(g.target)+'で内定獲得！';

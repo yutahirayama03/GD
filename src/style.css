@@ -2130,7 +2130,7 @@ body:has(.film15) header{visibility:hidden}
 .demo22 small{color:white;font-size:12px}
 .pair22 .panel18>.leadTag22{left:36%;bottom:55.3%}
 .crystal22 .portrait17{top:-13.8%;height:114%}
-.crystal22 .portrait17 i{left:51%;top:18.7%}
+.crystal22 .portrait17 i{left:48.6%;top:23.5%}
 .frost21.bolt22{--tint:#ffb623}
 .bolt22 .aura21{background:radial-gradient(ellipse at 49% 41%,#fffbb7,#f64907 39%,#440329 75%,#120235)}
 .bolt22 .aura21:before{background:repeating-conic-gradient(from 11deg,transparent 0 6deg,#fff766 7deg,transparent 7.3deg 12deg,#ffe590 13deg,transparent 13.2deg 20deg)}
@@ -2146,3 +2146,9 @@ body:has(.film15) header{visibility:hidden}
 .bolt22 .speech21 small{color:#ffe743}
 .bolt22 .speech21 b{text-shadow:0 .075em #963634}
 @media(prefers-reduced-motion:reduce){.panel18>.leadTag22{animation:none}}
+/* 援護・書記決めのカード: the teammate who speaks stands at the left edge of the banner. */
+.with12 .stamp12{padding-left:calc(4vw + min(27vw,190px));text-align:left}
+.who12{position:absolute;left:2vw;bottom:-4px;width:min(26vw,180px);pointer-events:none;animation:who12 .42s cubic-bezier(.17,.84,.25,1.2) both}
+.who12 img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px var(--shine))}
+@keyframes who12{0%{translate:-60% 0;opacity:0}100%{translate:0;opacity:1}}
+.with12 .stamp12 h2{font-size:clamp(20px,6.6vw,46px);word-break:keep-all}
