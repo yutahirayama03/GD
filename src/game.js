@@ -1173,6 +1173,8 @@ function helper11(g,name){
  const k=names11[idx11(g)%3].indexOf(name);
  return k<0?null:g.ids[k]
 }
+// Rivals go by their 二つ名 only (no first names).
+const nameOf23=id=>cast[id]?.[0]??'';
 const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
 async function pre11(g,i){
  const evt=interruption11(g,i+1);
@@ -1193,7 +1195,8 @@ async function resolve11(g,i,h){
   // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
   g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
-  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450,'',helper11(g,name))
+  const who=helper11(g,name);
+  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',2450,'',who)
  }
  if(live()&&h.move.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(h.delta>=0?'＋':'')+h.delta+'点')
 }
@@ -4090,7 +4093,7 @@ function showRound(g){
  $('.topline .kicker').innerHTML=g.demo?'<em class="demo">演出デモ</em>':`<em>${stageName(g.st)}</em> ${t+1}/15 <i>${stages11[Math.floor(t/5)]}</i>`;
  document.querySelectorAll('.rounds span').forEach((el,i)=>el.className=i===t%5?'now':i<t%5?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);$('.path11').innerHTML=map11(g,t);
- panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+names11[idx11(g)%3][t%5];
+ panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+nameOf23(id);
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
  $('.self-line p').textContent=t?'発言中…':g.st?'ここから15発言！':'人事評価'+hr(g.target)+'で内定獲得！';
@@ -4364,14 +4367,13 @@ function rivalScore23(g,id,k){
 }
 function table23(g,r){
  if(!g.ids?.length)return '';
- const names=names11[idx11(g)%3];
  const people=[{me:true,face:0,name:'あなた',type:lead22(g).name,alias:r.title,score:r.score},
-  ...g.ids.slice(0,5).map((id,k)=>({face:id,name:names[k],type:cast[id][0],alias:cast[id][2],score:rivalScore23(g,id,k)}))]
+  ...g.ids.slice(0,5).map((id,k)=>({face:id,name:nameOf23(id),type:'',alias:'',score:rivalScore23(g,id,k)}))]
   .map(p=>({...p,rating:+hr(p.score)})).sort((a,b)=>b.rating-a.rating);
  const top=Math.max(...people.map(p=>p.rating),130);
  return `<div class="panel table23"><h3>このGDの人事評価</h3>${people.map((p,i)=>`<div class="row23${p.me?' me23':''}">
  <span class="place23">${i+1}</span><span class="face23">${sprite(p.face)}</span>
- <span class="who23"><small>${p.type}</small><b>${p.name}</b><em>「${p.alias}」</em></span>
+ <span class="who23">${p.type?`<small>${p.type}</small>`:''}<b>${p.name}</b>${p.alias?`<em>「${p.alias}」</em>`:''}</span>
  <span class="meter23"><i style="--w:${(p.rating/top*100).toFixed(1)}%"></i><b>${p.rating.toFixed(1)}</b></span></div>`).join('')}</div>`
 }
 // National ranking (Cloudflare D1 behind /api/ranking). Practice and demo games are not sent.
