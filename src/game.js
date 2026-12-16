@@ -41,12 +41,14 @@ const mix=(()=>{
  let ac,limiter,master,bgm,normal,rush,deck=[],hasStarted=false,mode='home',began=0;
  const buffers={},channels={},playing=new Set();
  const bytes=s=>{const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer};
+ // The web build lists file paths; the standalone build inlines base64.
+ const load=async s=>{if(!s.endsWith('.mp3'))return bytes(s);const r=await fetch(s);if(!r.ok)throw new Error(s);return r.arrayBuffer()};
  let ready;
  function preload(){
  if(ready)return ready;
  ready=(async()=>{
  const offline=new OfflineAudioContext(2,48000,48000);
- await Promise.all(Object.keys(songs).map(async k=>buffers[k]=await offline.decodeAudioData(bytes(songs[k]))));
+ await Promise.all(Object.keys(songs).map(async k=>buffers[k]=await offline.decodeAudioData(await load(songs[k]))));
  return true;
  })().catch(()=>{ready=null;return false});
  return ready;
@@ -3810,7 +3812,7 @@ function help(){
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
  <div>${symbols[0]}<span>６発言目以降、直近５発言の合計が150点以下なら一度だけ地蔵覚醒！ 全０が全８に変わり、次の発言は２倍。連打点は判定外。</span></div></div>
  好回答は出目の合計27以上。連打で次の回転を予約できます。弾幕と発言FEVERは１タップでその演出だけ２倍速。もう一度タップで次の回転を予約。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
- </div>${screenName==='home'?codeForm():''}<p class="fine">架空の選考を題材にした１人用ゲームです。実際の採用評価とは関係ありません。</p>${privatePreview()&&location.protocol!=="file:"?'<a class="textlink center" href="./index.html" download="GD-Battle-Royale.html">ゲーム本体を保存（HTML）</a>':''}`);
+ </div>${screenName==='home'?codeForm():''}<p class="fine">架空の選考を題材にした１人用ゲームです。実際の採用評価とは関係ありません。</p>${privatePreview()&&location.protocol!=="file:"?'<a class="textlink center" href="./GD-Battle-Royale.html" download="GD-Battle-Royale.html">ゲーム本体を保存（HTML）</a>':''}`);
 }
 function history(){
  modal('戦績',`<div class="summary">${[['挑戦',read('plays',0)],['突破',read('wins',0)],['最高評価',bestHR(Math.max(bestScore(0),bestScore(1)))]].map(([t,n])=>'<div>'+t+'<b>'+n+'</b></div>').join('')}</div>

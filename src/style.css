@@ -652,17 +652,17 @@ body{font-family:Zen,"Hiragino Sans",Meiryo,sans-serif;font-weight:900}
  .nav{font-size:clamp(11px,3.26vw,19px);width:min(120%,94vw);margin-inline:-10%;gap:0}
  .nav button{letter-spacing:0}
 }
-.rays{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .24s}
+.rays{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s}
 .rays:before,.rays:after{
- content:"";position:absolute;left:50%;top:54%;width:160vmax;height:160vmax;
+ content:"";position:absolute;left:50%;top:54%;width:130vmax;height:130vmax;
  background:repeating-conic-gradient(transparent 0deg 5deg,#98f6ff88 5.1deg 5.6deg,transparent 5.75deg 7deg,#8884e633 7.2deg 10deg,transparent 10.2deg 15deg);
  translate:-50% -50%;mask-image:radial-gradient(ellipse,#0000 8%,#0006 20%,black 56%);animation:turnLight 21s linear infinite;will-change:transform
 }
 .rays:after{animation:turnLight 15s reverse linear infinite;opacity:.54}
-.spinning .rays{opacity:.42}
-.hot .rays,.last .rays,.hype .rays{opacity:.76;background:radial-gradient(ellipse at 50% 52%,#ffbd3600 21%,#ff4e0029 55%,#65018954)}
+.spinning .rays{opacity:.42;visibility:visible}
+.hot .rays,.last .rays,.hype .rays{opacity:.76;visibility:visible;background:radial-gradient(ellipse at 50% 52%,#ffbd3600 21%,#ff4e0029 55%,#65018954)}
 .hot .rays:before,.tense .rays:before,.last .rays:before{background:repeating-conic-gradient(#ff910000 0 3deg,#ffbf28a6 3.1deg 3.6deg,#ffdf4322 3.8deg 6deg,#fff0 6deg 9deg,#ff458280 9.1deg 10deg,transparent 10.1deg 16deg)}
-.tense .rays{z-index:2;opacity:1}
+.tense .rays{z-index:2;opacity:1;visibility:visible}
 .arcade.tense .dimmer{background:radial-gradient(ellipse at center,#a1023999,#09021ce3 83%);z-index:1}
 @keyframes turnLight{to{transform:rotate(360deg)}}
 .arcade.hot .live strong{color:#fff777;text-shadow:0 3px #d14c05,0 0 18px #ff5b00}
@@ -1028,7 +1028,7 @@ body:has(.powerOff,.voteResult,.guest){overflow:hidden}
 .arena{width:calc(100 * var(--gu));height:100%;display:grid;place-items:center;position:relative;isolation:isolate;pointer-events:none}
 .slashBand{position:absolute;z-index:-1;width:160vmax;height:39%;transform:skewY(-14deg);background:linear-gradient(transparent,#0b002f90 15% 85%,transparent),linear-gradient(34deg,var(--a),var(--b));border:calc(1 * var(--gu)) solid white;box-shadow:0 0 0 6px #180828,0 0 35px var(--a);animation:slashIn .32s ease-out both}
 @keyframes slashIn{0%{scale:1 .03;translate:38%}100%{scale:1 1;translate:0}}
-.inkSpeed{position:absolute;z-index:-1;width:146vmax;aspect-ratio:1;background:repeating-conic-gradient(transparent 0deg 2deg,#fff6 2.1deg 2.35deg,transparent 2.38deg 5.9deg,#fff7cf29 6deg 7deg,transparent 7deg 9deg);mask-image:radial-gradient(closest-side,transparent 12%,black 32%,transparent);animation:spinHalo 25s infinite linear}
+.inkSpeed{position:absolute;z-index:-1;width:125vmax;aspect-ratio:1;background:repeating-conic-gradient(transparent 0deg 2deg,#fff6 2.1deg 2.35deg,transparent 2.38deg 5.9deg,#fff7cf29 6deg 7deg,transparent 7deg 9deg);mask-image:radial-gradient(closest-side,transparent 12%,black 32%,transparent);animation:spinHalo 25s infinite linear}
 .rivalShade,.guestRival,.guestHero{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}
 .rivalShade{overflow:hidden;inset:19% -76vw 26%;mix-blend-mode:luminosity;opacity:.36;z-index:-1;transform:skewY(-14deg);animation:shadeSlide .52s ease-out both}
 .rivalShade img{position:absolute;top:-39%;width:min(141vw,154svh);transform:skewY(14deg)}
@@ -1164,9 +1164,9 @@ body:has(.burst8,.fever8,.question8) header{visibility:hidden}
 .speed13{position:absolute;bottom:max(2.6svh,env(safe-area-inset-bottom));right:5%;z-index:5;font:900 clamp(12px,1.85svh,20px) Zen,sans-serif;color:#fff;background:#110932de;border:1.5px solid #fff9;padding:.64em .93em;border-radius:2em;box-shadow:0 3px #100931}
 .fever8,.question8{position:fixed;inset:0;z-index:9;isolation:isolate;display:grid;place-items:center;overflow:hidden;text-align:center;font-family:var(--display);--u:min(1vw,1svh);background:#06031af5}
 .fever8 .prism8,.fever8 canvas,.fever8 .bulbs8,.question8 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.prism8,.bulbs8{opacity:0}
-.gold8 .prism8,.gold8 .bulbs8{opacity:1}
-.prism8:before,.prism8:after{content:'';position:absolute;inset:-68vmax;background:repeating-conic-gradient(#f11c54 0deg,#ff8f00 14deg,#fbea06 28deg,#64e90f 42deg,#00dacc 60deg,#3767fe 77deg,#aa29f9 100deg,#f1165c 120deg);animation:spinHalo 8s linear infinite}
+.prism8,.bulbs8{opacity:0;visibility:hidden}
+.gold8 .prism8,.gold8 .bulbs8{opacity:1;visibility:visible}
+.prism8:before,.prism8:after{content:'';position:absolute;inset:-36vmax;background:repeating-conic-gradient(#f11c54 0deg,#ff8f00 14deg,#fbea06 28deg,#64e90f 42deg,#00dacc 60deg,#3767fe 77deg,#aa29f9 100deg,#f1165c 120deg);animation:spinHalo 8s linear infinite}
 .prism8:after{background:repeating-conic-gradient(#fff5 0deg 3deg,#fff0 5deg 8deg,#ffef7c80 11deg 12deg,transparent 12deg 16deg);animation:spinHalo 11s linear infinite reverse}
 .gold8 .prism8{animation:wake8 .45s both;background:#fff}
 @keyframes wake8{0%{filter:brightness(2.3);scale:1.47}100%{filter:brightness(1.04);scale:1}}
@@ -2085,7 +2085,7 @@ body:has(.film15) header{visibility:hidden}
 .frost21:not(.lit21)>*{visibility:hidden}
 .thaw21,.aura21{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
 .aura21{background:radial-gradient(ellipse at 49% 41%,#5cfbff,#5209ad 41%,#080231 81%)}
-.aura21:before{content:"";position:absolute;width:170vmax;height:170vmax;background:repeating-conic-gradient(from 11deg,transparent 0 6deg,#aafaff 7deg,transparent 7.3deg 12deg,#c7a6ff 13deg,transparent 13.2deg 20deg);opacity:.58;animation:turn21 15s linear infinite}
+.aura21:before{content:"";position:absolute;width:130vmax;height:130vmax;background:repeating-conic-gradient(from 11deg,transparent 0 6deg,#aafaff 7deg,transparent 7.3deg 12deg,#c7a6ff 13deg,transparent 13.2deg 20deg);opacity:.58;animation:turn21 15s linear infinite}
 @keyframes turn21{to{transform:rotate(360deg)}}
 .portraitBox21{position:relative;width:100em;height:min(100svh,203em);isolation:isolate}
 .streaks21{position:absolute;inset:-12% -12% 53%;border-bottom:1em solid #94ffff;box-shadow:0 0 5em #30eeff;transform:skewY(-6deg);overflow:hidden}
