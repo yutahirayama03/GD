@@ -1,0 +1,8 @@
+// Cloudflare Worker "gd": serves the built game as static assets from the repository root.
+{
+  "name": "gd",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}

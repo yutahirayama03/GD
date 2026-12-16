@@ -1,0 +1,15 @@
+# Files in the repository that the public site does not need.
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+build.py
+requirements.txt
+README.md
+src/*.ttf
+src/*.js
+src/*.css
+src/*.html
+src/*.svg
+src/sound/cues.json
+.wrangler
