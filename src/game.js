@@ -1143,7 +1143,9 @@ async function resolve11(g,i,h){
  if(evt&&h.tier>=3){
   const k=evt[0];
   await card11(g,['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass',1950)
- }else if(h.tier<2){
+ }else if(h.tier<2&&n-(g.lastSave11??-9)>=3&&Math.random()<.3){
+  // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
+  g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
   await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450)
  }
@@ -3330,7 +3332,8 @@ function sendWords(root,type){
  const layer=root.querySelector('.swarm'),w=innerWidth,h=innerHeight,words=volleys[type][4].split('|');
  const area=Math.min(w,h*.83),x=Math.min(w,h*.96),offset=(w-x)*.5;
  layer.style.left=offset+'px';
- const count=type===9?44:38,contacts=[];
+ // On phones the words cross the full-width answer text, so send half as many.
+ const count=Math.round((type===9?44:38)*(lite?.5:1)),contacts=[];
  for(let n=0;n<count;n++){
   const word=document.createElement('b'),s=n%3;
   word.textContent=words[n%words.length];word.style.setProperty('--tone',['var(--a)','var(--b)','#fffddd'][s]);

@@ -1171,6 +1171,8 @@ body:has(.burst8,.fever8,.question8) header{visibility:hidden}
 .burst8 .opponent span{border-color:var(--a);font:400 calc(4.1 * var(--u))/1.4 var(--display)}
 .burst8 .talker{bottom:-5%;left:max(3%,50% - 40svh);height:31%}
 .swarm{position:absolute;inset:0;pointer-events:none;overflow:visible}
+/* On phones the flying words pass behind the answer text; keep them faint so the answer stays readable. */
+@media(pointer:coarse){.swarm{opacity:.45}}
 .swarm b{position:absolute;top:0;left:0;white-space:nowrap;color:var(--tone);font:400 min(5.3vw,3.55svh)/1.3 var(--display);paint-order:stroke fill;-webkit-text-stroke:.16em #160733;text-shadow:0 .105em #1a0741,0 0 .36em var(--b)}
 .v1 .swarm b{writing-mode:vertical-rl;letter-spacing:.03em}
 .v0 .swarm b:before,.v5 .swarm b:before{content:'';position:absolute;width:108%;right:90%;top:43%;height:12%;background:linear-gradient(90deg,transparent,var(--tone));box-shadow:0 .3em #fff6;z-index:-1}
@@ -1899,7 +1901,7 @@ body:has(.film15) header{visibility:hidden}
 .danger6,.danger8{--hot:#feedff;--ink14:#8e21bc;--anim14:ice14}
 .powerOff .phase16{position:absolute;top:23%;font:900 min(5vw,30px) Zen,sans-serif;color:#c4c4f5;letter-spacing:.14em}
 .powerOff .order16{position:absolute;top:49%;width:100%;text-align:center;font:400 min(8.6vw,10svh,77px) var(--display);text-shadow:0 .09em #ae200f,0 0 .52em #ff8d17;color:#ffe970;animation:smash12 .24s;z-index:9}
-.powerOff .sign16{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center;pointer-events:none}
+.powerOff .sign16{position:absolute;z-index:2;inset:0;overflow:hidden;display:grid;place-items:center;pointer-events:none}
 .sign16 b{position:absolute;top:34%;color:var(--glow);font:400 min(33vw,23svh) var(--display);opacity:.15}
 .sign16 i{position:absolute;width:68vmin;height:68vmin;border:1.8vmin solid var(--glow);box-shadow:0 0 5vmin var(--glow);opacity:0}
 .pattern0 i,.pattern4 i,.pattern8 i{height:1.4vmin;width:98vw}
@@ -3324,7 +3326,9 @@ async function resolve11(g,i,h){
  if(evt&&h.tier>=3){
   const k=evt[0];
   await card11(g,['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass',1950)
- }else if(h.tier<2){
+ }else if(h.tier<2&&n-(g.lastSave11??-9)>=3&&Math.random()<.3){
+  // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
+  g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
   await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450)
  }
@@ -5511,7 +5515,8 @@ function sendWords(root,type){
  const layer=root.querySelector('.swarm'),w=innerWidth,h=innerHeight,words=volleys[type][4].split('|');
  const area=Math.min(w,h*.83),x=Math.min(w,h*.96),offset=(w-x)*.5;
  layer.style.left=offset+'px';
- const count=type===9?44:38,contacts=[];
+ // On phones the words cross the full-width answer text, so send half as many.
+ const count=Math.round((type===9?44:38)*(lite?.5:1)),contacts=[];
  for(let n=0;n<count;n++){
   const word=document.createElement('b'),s=n%3;
   word.textContent=words[n%words.length];word.style.setProperty('--tone',['var(--a)','var(--b)','#fffddd'][s]);
