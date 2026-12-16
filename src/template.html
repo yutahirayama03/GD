@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GDバトルロワイヤル | 発言スロット</title>
+<meta name="description" content="29卒の精鋭たちとグループディスカッション！タップで神回答を引き当てろ。">
+<meta name="theme-color" content="#101047">
+<style>
+@font-face{font-family:Zen;src:url(data:font/woff;base64,{{zen}});font-weight:900}
+@font-face{font-family:Dela;src:url(data:font/woff;base64,{{dela}})}
+@font-face{font-family:Pixel;src:url(data:font/woff;base64,{{pixel}})}
+{{style}}
+</style></head>
+<body>
+{{numbers}}
+<div id="scenery" aria-hidden="true"></div>
+<header>
+<button id="best" data-act="history" aria-label="戦績を見る"></button>
+<div class="right"><button class="square" data-act="home" aria-label="タイトルに戻る" hidden></button><button id="sound" class="square" data-act="sound"></button></div>
+</header>
+<main id="app" tabindex="-1"></main>
+<dialog id="popup" aria-labelledby="popupTitle"></dialog>
+<div id="toast" role="status"></div>
+<template id="logo">{{logo}}</template>
+<script>
+const art={{assets}};
+const songs={{songs}},cues={{cues}};
+{{game}}
+</script>
+<!--
+{{licenses}}
+-->
+</body></html>
