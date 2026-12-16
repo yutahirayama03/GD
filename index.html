@@ -4096,8 +4096,8 @@ async function collect(g,hit,index,priority){
  logLine(g,hit,index);
  if(!reduce()&&!hit.jackpot&&!hit.awaken)await waitMs(priority?1150:hit.tier>2?720:440);
  if(!active())return;
- // The word barrage plays for every キレキレ and only now and then for 好印象.
- if(hit.tier>=3||hit.tier===2&&Math.random()<.25){await speech7(g,hit,index);if(!active())return}
+ // The word barrage plays for every キレキレ and only now and then for 好印象; never on 満場一致, which has its own show.
+ if(!hit.jackpot&&(hit.tier>=3||hit.tier===2&&Math.random()<.25)){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
  // Low rolls just add their points: the score cut-in plays from 好印象 up.
  if(hit.tier>=2||hit.jackpot||hit.awaken){
