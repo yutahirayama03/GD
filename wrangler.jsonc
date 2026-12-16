@@ -4,5 +4,7 @@
   "compatibility_date": "2025-12-01",
   "assets": {
     "directory": "./"
-  }
+  },
+  // Pull request builds run `npx wrangler preview`, which needs this block (it may stay empty).
+  "previews": {}
 }
