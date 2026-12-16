@@ -3816,8 +3816,8 @@ async function exam11(g,k){
  box.classList.add('focus15');
  await waitMs(1250);if(!alive())return;
  box.classList.remove('focus15');
- await film15(g,'rival',{line});
- if(!alive())return;
+ // The rival's cut-in before an HR question plays about half the time.
+ if(Math.random()<.5){await film15(g,'rival',{line});if(!alive())return}
  enter14(box,type);
  const button=$('[data-act=exTap11]');button.disabled=false;button.textContent=rivals16[type][1];
  box.classList.add('whirl11');ex.ready=true;
