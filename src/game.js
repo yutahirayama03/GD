@@ -20,7 +20,7 @@ const leads22=[
  {name:'熱血ルーキー',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
  {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
 ];
-const drawLead22=()=>Math.random()<.5?0:1;
+const drawLead22=()=>Math.random()<.8?1:0; // 地蔵ちゃん 80%, 熱血ルーキー 20%
 let lobby22;
 const lead22=(g=game)=>leads22[g?.lead22??lobby22];
 function face22(id,g=game){
@@ -1173,6 +1173,8 @@ function helper11(g,name){
  const k=names11[idx11(g)%3].indexOf(name);
  return k<0?null:g.ids[k]
 }
+// Rivals go by their 二つ名 only (no first names).
+const nameOf23=id=>cast[id]?.[0]??'';
 const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
 async function pre11(g,i){
  const evt=interruption11(g,i+1);
@@ -1193,7 +1195,8 @@ async function resolve11(g,i,h){
   // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
   g.lastSave11=n;
   const [name,line]=g.rounds[i].save.split('「');
-  await card11(g,name+'が援護！',line.replace(/」$/,''),'save',2450,'',helper11(g,name))
+  const who=helper11(g,name);
+  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',2450,'',who)
  }
  if(live()&&h.move.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(h.delta>=0?'＋':'')+h.delta+'点')
 }
@@ -1909,10 +1912,11 @@ async function collect(g,hit,index,priority){
  if(!reduce()&&!hit.jackpot&&!hit.awaken)await waitMs(priority?1150:hit.tier>2?720:440);
  if(!active())return;
  // The word barrage plays for every キレキレ and only now and then for 好印象; never on 満場一致, which has its own show.
- if(!hit.jackpot&&(hit.tier>=3||hit.tier===2&&Math.random()<.25)){await speech7(g,hit,index);if(!active())return}
+ const barrage=!hit.jackpot&&(hit.tier>=3||hit.tier===2&&Math.random()<.25);
+ if(barrage){await speech7(g,hit,index);if(!active())return}
  const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
- // Low rolls just add their points: the score cut-in plays from 好印象 up.
- if(hit.tier>=2||hit.jackpot||hit.awaken){
+ // Low rolls just add their points: the score cut-in plays from 好印象 up, and not right after a word barrage.
+ if(!barrage&&(hit.tier>=2||hit.jackpot||hit.awaken)){
   await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
   if(!active())return
  }
@@ -3679,21 +3683,28 @@ async function speech7(g,h,i,forced){
 }
 
 document.addEventListener('click',e=>{
- if(screenName!=='battle'||popup.open||game.demo||e.target.closest('button,header,dialog'))return;
+ if(popup.open||e.target.closest('button,header,dialog,a'))return;
+ // HR questions: a tap anywhere does what the big button says (answer, then next).
+ if(screenName==='exam11'){exTap11();return}
+ if(screenName!=='battle'||game.demo)return;
  spin()
 });
 
+let homeCode23;
 function home(){
  previewToken++;
  if(typeof screenName!=='undefined'&&screenName==='gallery'){mix.stop();mix.mood('home');mix.duck(1,0);fx.clear()}
  if(game){clearTimeout(game.demoId);clearTimeout(game.revealTimer);mix.stop();mix.mood('home');mix.duck(1,0);fx.clear()}
  game=null;lobby22=drawLead22();
+ // The table is drawn up front so the first screen can show its お題 and start spinning in one tap.
+ homeCode23=String(Math.floor(Math.random()*10000)).padStart(4,'0');
+ const topic=cases11[Number(homeCode23)%6].title;
  const bolt='<svg viewBox="0 0 100 140"><path d="M3 8h29v9h14v16h13v16h13v13H52l43 72-66-56v-9H18v-9H8V47h22z" fill="#ffab18" stroke="#0a0728" stroke-width="9"/><path d="M3 8h29v9h14v16h13v16h13v5H38l40 60-49-46H18V58H8V47h22z" fill="#ffe836"/></svg>';
  screen('home',`<section class="home">
  <h1 class="brand" aria-label="GDバトルロワイヤル"><span class="bolt">${bolt}</span><span class="bolt flip">${bolt}</span>${$('#logo').innerHTML}
  <i class="star" style="top:2%;left:2%"></i><i class="star" style="top:81%;right:-5%;animation-delay:-2s"></i><i class="star" style="top:0;right:-2%;--size:4%"></i></h1>
  <div class="lineup" aria-hidden="true">${[19,18,0,1,22].map((id,i)=>`<div class="fighter" style="--delay:-${i*.37}s">${sprite(id)}${id?icon(['dots','wow','','glint','mad'][i],'emote'):`<span class="player">${tag22()}</span>`}</div>`).join('')}</div>
- ${journalNav}<div class="home-menu"><div class="startModes"><button class="btn primary start" data-act="start"><b>ランダムで開幕！</b><small>人事評価 80 で内定</small></button></div>
+ ${journalNav}<div class="home-menu"><div class="topic23"><small>今回のお題</small><b>${topic}</b></div><div class="startModes"><button class="btn primary start" data-act="start"><b>スロットを回す！</b><small>人事評価 80 で内定</small></button></div>
  <div class="nav"><button data-act="gallery"><svg class="icon" viewBox="0 0 16 16"><path fill="#ff556e" d="M1 3h14v10H1z"/><path d="M6 5l5 3-5 3z" fill="#fff"/></svg>演出デモ</button><i></i><button data-act="help">${icon('book')}遊び方</button><i></i><button data-act="collection">${icon('people')}キャラ図鑑</button></div></div>
  </section>`);
 }
@@ -4038,7 +4049,7 @@ const learned=read('titles',[]);
 const numeral=n=>`<svg class="digit" viewBox="0 0 140 140" data-d="${n}"><use href="#num${n}"/></svg>`;
 const resting=n=>`<div class="drum">${numeral((n+9)%10)}${numeral(n)}${numeral((n+1)%10)}</div>`;
 
-function begin(code=codeOf(chance(10000)),preview=false,difficulty=0){
+function begin(code=codeOf(chance(10000)),preview=false,difficulty=0,direct=false){
  popup.close();
  if(game){clearTimeout(game.demoId);clearTimeout(game.revealTimer)}
  fx.clear();mix.fresh();
@@ -4051,7 +4062,10 @@ function begin(code=codeOf(chance(10000)),preview=false,difficulty=0){
   g.totalTaps=g.totalBonus=g.exScore=0;
  }
  if(preview){renderBattle(g);return}
- Object.assign(g,g.groups[0]);g.busy=true;topic18(g);
+ Object.assign(g,g.groups[0]);
+ // From the first screen's slot button: the お題 was already on screen, so go straight to the table and spin.
+ if(direct){g.busy=false;renderBattle(g);requestAnimationFrame(()=>{if(game===g&&screenName==='battle')spin()});return}
+ g.busy=true;topic18(g);
 }
 function renderBattle(g){
  const {topic,ids}=g.groups[g.st];g.ids=ids;g.topic=topic;g.info=g.groups[g.st].info;g.judge=g.groups[g.st].judge;g.exScore??=0;g.crashed??=false;
@@ -4063,6 +4077,7 @@ function renderBattle(g){
  <div class="path11"></div>
  <div class="exchange rival-line"><div class="actor"></div><div class="bubble"><b></b><p></p></div></div>
  <div class="machine" id="machine">
+ <button class="arm24" data-act="spin" aria-label="レバーを引く"><i class="rail24"></i><i class="stick24"></i><i class="knob24"></i><small>TAP</small></button>
  <div class="board display" aria-live="polite"></div>
  <div class="edge-lamps" aria-hidden="true"></div><div class="reelbox">${skillNames.slice(0,g.width).map((skill,j)=>`<div class="stack s${j}"><div class="skill">${skillIcons[j]}${skill}</div>
  <div class="window" aria-hidden="true">${resting(g.prepared?g.log.at(-1).digits[j]:7)}</div>
@@ -4090,7 +4105,7 @@ function showRound(g){
  $('.topline .kicker').innerHTML=g.demo?'<em class="demo">演出デモ</em>':`<em>${stageName(g.st)}</em> ${t+1}/15 <i>${stages11[Math.floor(t/5)]}</i>`;
  document.querySelectorAll('.rounds span').forEach((el,i)=>el.className=i===t%5?'now':i<t%5?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);$('.path11').innerHTML=map11(g,t);
- panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+names11[idx11(g)%3][t%5];
+ panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+nameOf23(id);
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
  $('.self-line p').textContent=t?'発言中…':g.st?'ここから15発言！':'人事評価'+hr(g.target)+'で内定獲得！';
@@ -4185,6 +4200,8 @@ function spin(){
  launch(g);
 }
 async function launch(g){
+ const arm=g.root?.querySelector('.arm24');
+ if(arm){arm.classList.remove('pull24');void arm.offsetWidth;arm.classList.add('pull24')}
  g.busy=true;g.fast=false;g.queue=false;g.tension=false;
  const i=g.log.length,hit=judge11(g,roll(g),i),{tier,reels,points,combo,jackpot,awaken,factor}=hit;
  const root=g.root,machine=$('.machine'),btn=$('.drive span'),board=$('.board'),windows=[...root.querySelectorAll('.window')];
@@ -4364,14 +4381,13 @@ function rivalScore23(g,id,k){
 }
 function table23(g,r){
  if(!g.ids?.length)return '';
- const names=names11[idx11(g)%3];
  const people=[{me:true,face:0,name:'あなた',type:lead22(g).name,alias:r.title,score:r.score},
-  ...g.ids.slice(0,5).map((id,k)=>({face:id,name:names[k],type:cast[id][0],alias:cast[id][2],score:rivalScore23(g,id,k)}))]
+  ...g.ids.slice(0,5).map((id,k)=>({face:id,name:nameOf23(id),type:'',alias:'',score:rivalScore23(g,id,k)}))]
   .map(p=>({...p,rating:+hr(p.score)})).sort((a,b)=>b.rating-a.rating);
  const top=Math.max(...people.map(p=>p.rating),130);
  return `<div class="panel table23"><h3>このGDの人事評価</h3>${people.map((p,i)=>`<div class="row23${p.me?' me23':''}">
  <span class="place23">${i+1}</span><span class="face23">${sprite(p.face)}</span>
- <span class="who23"><small>${p.type}</small><b>${p.name}</b><em>「${p.alias}」</em></span>
+ <span class="who23">${p.type?`<small>${p.type}</small>`:''}<b>${p.name}</b>${p.alias?`<em>「${p.alias}」</em>`:''}</span>
  <span class="meter23"><i style="--w:${(p.rating/top*100).toFixed(1)}%"></i><b>${p.rating.toFixed(1)}</b></span></div>`).join('')}</div>`
 }
 // National ranking (Cloudflare D1 behind /api/ranking). Practice and demo games are not sent.
@@ -4495,7 +4511,7 @@ const actions={submit23,wakeList21,tryWake21,topicsList18,tryTopic18,winList17,t
 },
  sound:mix.toggle,demo,settings,gallery,backGallery,advance,guestDemo,practice:()=>previewBonus(),pulseDemo:()=>previewBonus(0,false,true),voteMax:()=>previewBonus(0,false,false,true),showEnd:id=>previewBonus(id,true),preview:id=>previewOne(id),previewAll:()=>previewOne(0,true),audition:n=>{if(!sound)mix.toggle();mix.stop();mix.duck(.29,n===10?2:n===20?2.8:4);if(n)useSiren(n,.78);else mix.cue('barrage',.86,0,'audition')},sample:()=>{if(!sound)mix.toggle();mix.stop();mix.cue('climb',.72);mix.cue('vHeat',1,.14)},
  titles:showTitles,home:leave,quit:()=>{popup.close();home()},help,history,collection,detail,close:()=>popup.close(),
- start:()=>begin(),hard:()=>begin(undefined,false,1),spin,
+ start:()=>screenName==='home'&&homeCode23?begin(homeCode23,false,0,true):begin(),hard:()=>begin(undefined,false,1),spin,
  again:()=>begin(game.code,false,game.difficulty),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
  x:share19,native19,tweet19:()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post9()),'_blank','noopener,noreferrer'),
  image:()=>resultImage().catch(()=>toast('画像を作成できませんでした。'))
