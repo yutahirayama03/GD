@@ -3480,7 +3480,7 @@ async function unanimous17(g,data){
   const amount=Math.round(points*(1-(1-progress)**3));
   if(cash.textContent!==String(amount))cash.textContent=amount;
  });
- if(game===g){mix.stop('win17');mix.duck(1,0)}
+ // The 満場一致 music keeps playing to its end after the show (user, 2026-12-17).
 }
 
 
@@ -5041,7 +5041,8 @@ async function spectacle11(g,hit,index,passed,assist){
  const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25)&&Math.random()<1/9;
  // Hold the answer on screen a moment only when a cut follows.
  // 満場一致 and 覚醒 already had their show: go straight back to the table.
- if(!jackpot&&!awaken&&(barrage||passed||hit.extra))await waitMs(passed||hit.extra?1150:tier>2?720:440);
+ // FEVER (×2) keeps its cut-in but no longer holds the next spin (user, 2026-12-17).
+ if(!jackpot&&!awaken&&(barrage||passed))await waitMs(passed?1150:tier>2?720:440);
  if(!live())return;
  if(barrage){await speech7(g,hit,index);if(!live())return}
  const evt=interruption11(g,turn),nodes=nodes11[idx11(g)];
