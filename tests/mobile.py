@@ -73,8 +73,8 @@ def settled(page, turn):
 
 
 def reservations(page):
-    # Rivals' interruption cuts cover the table, so taps on them never reach the queue. Keep them out here.
-    page.evaluate("invade11 = async () => false")
+    # Pre-spin cuts (書記, rivals, guests) delay the reels. Keep them out of the queue timing checks.
+    page.evaluate("pre11 = async () => {}")
     # The first answer stays visible even if the player taps repeatedly on arrival.
     page.locator(".arcade").evaluate("b => b.click()")
     settled(page, 1)

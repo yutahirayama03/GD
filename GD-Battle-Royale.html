@@ -4437,8 +4437,13 @@ async function exam11(g,k){
  if(k===0&&!reduce())await film15(g,'boss');
  if(!alive())return;
  mix.cue('letter',.59);mix.duck(.62,1.5);
- ex.film=false;
- if(k>0&&!reduce()&&Math.random()<.5){ex.film=true;await film15(g,'rival',{line});if(!alive())return}
+ if(!reduce()){
+  box.classList.add('focus15');
+  await waitMs(1250);if(!alive())return;
+  box.classList.remove('focus15');
+ }
+ // The rival's cut-in before an HR question plays about half the time.
+ if(!reduce()&&Math.random()<.5){await film15(g,'rival',{line});if(!alive())return}
  enter14(box,type);
  if(!await freshInput16(alive))return;
  const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent='答える';
@@ -4472,8 +4477,7 @@ async function exTap11(){
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
  if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- // One cut per question: skip the answer cut when the rival cut already played.
- else if(strong&&!g.exam.film&&!reduce())await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+  else if(strong&&!reduce())await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
@@ -4699,7 +4703,7 @@ async function guestDemo(id){
  await showGuest(g,who,id,true);
  if(game===g&&screenName==='guestDemo')backGallery();
 }
-// Effects for the live table. One big cut per turn at most; small flourishes stay on the machine.
+// Effects for the live table (restored from before the mobile rewrite).
 function headline(g,kind,headline,sub){
  if(reduce())return;
  const root=g.root,el=document.createElement('div');
@@ -4757,49 +4761,58 @@ function helper11(g,name){
  const k=names11[idx11(g)%3].indexOf(name);
  return k<0?null:g.ids[k]
 }
-// A rival barges in before the spin on some interruption turns (at most 2 per table).
-async function invade11(g,i){
- const evt=interruption11(g,i+1);
- if(!evt||reduce()||(g.invades??0)>=2||Math.random()>=.5)return false;
- g.invades=(g.invades??0)+1;
- await invade16(g,i,evt);
- return true
+// Before the spin, as before the mobile rewrite: the 書記 card on the first turn,
+// every rival interruption, and a guest on the other event turns.
+async function pre11(g,i){
+ if(reduce())return;
+ const evt=interruption11(g,i+1),live=()=>game===g&&screenName==='battle';
+ if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
+ if(!live())return;
+ if(evt){await invade16(g,i,evt);return}
+ if(g.events[i]!==undefined)await showGuest(g,g.rounds[i].id,g.events[i]);
 }
-// After the reels stop: pick one cut for this turn, by priority.
+// After the reels stop, as before the mobile rewrite.
 async function spectacle11(g,hit,index,passed,assist){
  const root=g.root,machine=root.querySelector('.machine'),turn=index+1;
  const live=()=>game===g&&screenName==='battle';
  if(reduce())return;
- const up=hit.up;
- sparkle11(machine,hit.tier);
- if(hit.tier>=3||up){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
- // 満場一致 and 地蔵覚醒 have their own shows; a rival who barged in this turn already had the stage.
- if(hit.jackpot||hit.awaken||g.invadedAt===index)return;
- if(passed){
-  fx.strike();fx.finale(false);confetti();useSiren(10,.63);buzz([25,45,35,65,60]);
-  cutin(g,'人事評価 '+hr(g.target)+' 突破','選考突破！');
-  await waitMs(1250);return
+ const {tier,jackpot,awaken,up}=hit;
+ if(!jackpot&&!awaken&&(passed||hit.extra)){
+  fx.strike();fx.finale(false);
+  cutin(g,passed?'人事評価 '+hr(g.target)+'突破':hit.combo+'連続で好回答！',passed?'選考突破！':'発言 FEVER！');
+  if(passed)confetti();useSiren(passed?10:5,.63);
+  buzz([25,45,35,65,60]);
+ }else if(!jackpot&&!awaken){
+  if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
+  else if(tier>=3)headline(g,'streakup',hit.combo>1?hit.combo+'連続！':'会心の発言！','＋'+hit.points+'点');
  }
+ if(up||tier>=3){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
+ sparkle11(machine,tier);
+ if(!jackpot&&!awaken)await waitMs(passed||hit.extra?1150:tier>2?720:440);
+ if(!live())return;
+ // The word barrage plays for every キレキレ and now and then for 好印象; never on 満場一致.
+ const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25);
+ if(barrage){await speech7(g,hit,index);if(!live())return}
+ // The score cut-in plays from 好印象 up, and not right after a word barrage.
+ if(!barrage&&(tier>=2||jackpot||awaken)){
+  const id=g.showOrder[index],layer=tier>2||hit.factor===2?(id+11+g.st)%36:-1;
+  await scoreCinema(id,hit.points,g.score-hit.points,g.score,live,layer,false,false,hit,g.rounds[index].scene[tier+1]);
+  if(!live())return
+ }
+ const evt=interruption11(g,turn),nodes=nodes11[idx11(g)];
  if(turn%5===0){
-  await card11(g,turn===15?'最終提案！':'合意成立！',g.info.goal[turn/5-1],'gold',2200,stages11[turn/5-1]+(hit.delta===10?'　＋10点':''));
+  await card11(g,turn===15?'最終提案！':'合意成立！',g.info.goal[turn/5-1],'gold',2640,stages11[turn/5-1]+(hit.delta===10?'　＋10点':''));
   return
  }
- // Word barrage for every キレキレ, now and then for 好印象.
- if(hit.tier>=3||hit.tier===2&&Math.random()<.25){await speech7(g,hit,index);return}
- if(hit.tier===2&&Math.random()<.3){
-  const id=g.showOrder[index],layer=hit.factor===2?(id+11+g.st)%36:-1;
-  await scoreCinema(id,hit.points,g.score-hit.points,g.score,live,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
-  return
- }
- if(assist){
+ if(evt&&tier>=3){
+  const k=evt[0];
+  await card11(g,['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass',1950)
+ }else if(assist){
   const [name,line]=g.rounds[index].save.split('「');
   const who=helper11(g,name);
-  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',1900,'',who);
-  return
+  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',2450,'',who)
  }
- if(hit.extra)cutin(g,hit.combo+'連続で好回答！','発言 FEVER！');
- else if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
- else if(hit.tier===2&&hit.combo>1)headline(g,'streakup',hit.combo+'連続！','＋'+hit.points+'点');
+ if(live()&&hit.move?.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(hit.delta>=0?'＋':'')+hit.delta+'点')
 }
 // Random votes interrupt the 15 turns. HR questions close the game.
 async function collect(g,hit,index,passed){
@@ -7158,7 +7171,7 @@ async function launch(g){
  g.prepared=false;
  if(i)$('.self-line p').textContent='発言中…';
  root.classList.remove('quake');root.querySelector('.callout')?.remove();
- if(!g.demo&&await invade11(g,i)){g.invadedAt=i;if(!active())return}
+ if(!g.demo){g.paying=true;await pre11(g,i);g.paying=false;if(!active())return}
  note10('注目中');
  turnAction(g,g.reservable?'次を予約':'発言中…',g.reservable);
  root.classList.add('spinning');
