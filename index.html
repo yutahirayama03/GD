@@ -3599,7 +3599,7 @@ function tierStyle9(t){
 async function offerScreen(g,offers,preview=false){
  if(game!==g)return;
  // The gallery keeps the full intro. Players see all six offers immediately.
- if(preview&&!reduce()&&+hr(g.score)>=120){
+ if(!reduce()&&+hr(g.score)>=120){
   await reveal18(g,offers);
   if(game!==g||screenName!=='honors18')return
  }
@@ -3660,7 +3660,7 @@ async function accept9(){
   const collection=new Set(read('offerBook9',[]));
   g.offers.forEach(n=>collection.add(n.id));save('offerBook9',[...collection])
  }
- if(g.offerPreview&&!reduce()&&+hr(g.score)>=120){
+ if(!reduce()&&+hr(g.score)>=120){
   await reveal18(g,g.offers,f);
   if(game!==g||screenName!=='decision18')return
  }
@@ -3683,12 +3683,12 @@ function openSeal(g,f){
  <canvas class="coins9"></canvas><button class="btn primary showSheet9" data-act="sheet9" disabled>総合結果を見る ▶</button></section>`);
  const root=$('.signing9'),can=root.querySelector('canvas'),coins=$('.coins9');
  const alive=()=>game===g&&screenName==='signing'&&root.isConnected;
- const start=performance.now(),openAt=quiet||rare?0:g.offerPreview?1220:300;
+ const start=performance.now(),openAt=quiet||rare?0:1220;
  let ready=false,burst=false,stamped=false,finished=false;
  function frame(now){
   if(!alive())return;
   const elapsed=Math.max(0,now-start),u=elapsed-openAt;
-  if(!ready&&(quiet||rare||!g.offerPreview||elapsed>=273)){
+  if(!ready&&(quiet||rare||elapsed>=273)){
    ready=true;root.classList.add('delivered9');mix.cue('envelope',rare?.49:.76,0,'reward',rare?1.08:1.23);
   }
   if(u>=0&&!burst){
@@ -3707,11 +3707,11 @@ function openSeal(g,f){
    if(rare){fx.finale(true);mix.cue('winCoins',.68)}
    if(max){mix.cue('gilded',.74,.83);mix.cue('vOffer',.95,.9,'offerVoice')}
   }
-  if(!finished&&elapsed>=500){
+  if(!finished&&(quiet||u>(rare?2700:2140))){
    finished=true;const button=root.querySelector('button');button.disabled=false;
    if(!g.offerPreview&&document.activeElement===app)button.focus({preventScroll:true})
   }
-  if(!finished||!quiet&&u<(g.offerPreview?5200:2200))requestAnimationFrame(frame)
+  if(!finished||!quiet&&u<5200)requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame)
 }
@@ -4025,7 +4025,7 @@ function counter14(box,g,t,weak,strong){
  scene.innerHTML=`<div class="before14">${emblem16(t,false)}<s>${rivals16[t][2]}</s></div><b class="arrow14">▶</b><div class="after14">${emblem16(t,true)}<b>${weak?'仲間が援護！':def[3]}</b></div>`;
  if(t===3&&!weak)scene.insertAdjacentHTML('beforeend',`<div class="team14">${[0,...g.ids].map((id,i)=>`<div style="--n:${i}">${sprite(id)}</div>`).join('')}</div>`);
  mix.cue('signed',.48);
- if(reduce()||!g.practice)return;
+ if(reduce())return;
  const sweep=document.createElement('div');sweep.className='sweep14 sweep'+t%4;box.append(sweep);
  const y=scene.getBoundingClientRect();
  sweep.style.top=y.top+y.height/2+'px';
@@ -4437,10 +4437,11 @@ async function exam11(g,k){
  <div class="response11" aria-live="polite" aria-atomic="true"><div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
  <button class="btn primary" data-act="exTap11" disabled>質問中…</button></section>`);
  const box=$('.ex11'),alive=()=>game===g&&g.exam===ex&&box.isConnected;
- if(g.practice&&k===0&&!reduce())await film15(g,'boss');
+ if(k===0&&!reduce())await film15(g,'boss');
  if(!alive())return;
  mix.cue('letter',.59);mix.duck(.62,1.5);
- if(g.practice&&!reduce()&&Math.random()<.5){await film15(g,'rival',{line});if(!alive())return}
+ ex.film=false;
+ if(k>0&&!reduce()&&Math.random()<.5){ex.film=true;await film15(g,'rival',{line});if(!alive())return}
  enter14(box,type);
  if(!await freshInput16(alive))return;
  const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent='答える';
@@ -4474,7 +4475,8 @@ async function exTap11(){
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
  if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- else if(strong&&g.practice&&!reduce())await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+ // One cut per question: skip the answer cut when the rival cut already played.
+ else if(strong&&!g.exam.film&&!reduce())await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
@@ -4700,6 +4702,108 @@ async function guestDemo(id){
  await showGuest(g,who,id,true);
  if(game===g&&screenName==='guestDemo')backGallery();
 }
+// Effects for the live table. One big cut per turn at most; small flourishes stay on the machine.
+function headline(g,kind,headline,sub){
+ if(reduce())return;
+ const root=g.root,el=document.createElement('div');
+ root.querySelector('.callout')?.remove();
+ el.className='callout '+kind;
+ el.innerHTML='<div><b>'+headline+'</b><small>'+sub+'</small></div>';
+ root.querySelector('.machine').append(el);
+ setTimeout(()=>el.remove(),kind==='climax'?1650:900);
+}
+function impact12(el,glass=false,power=1){
+ mix.cue(glass?'glass12':'boom12',.86,0,'effect',glass?1.22:.71);
+ mix.cue(glass?'coins':'crack',.58,.045,'effect',glass?1.5:.63);
+ mix.cue(glass?'answerUp':'rewardWave',.53,.13);
+ buzz(glass?[18,30,24]:[42,20,38]);
+ if(reduce())return;
+ const layer=document.createElement('div');layer.className='debris12';el.append(layer);
+ const count=Math.floor(34*power);
+ for(let i=0;i<count;i++){
+  const a=i/count*6.283,r=(.22+Math.random()*.55)*Math.min(innerWidth*1.6,innerHeight);
+  const shard=document.createElement('i');layer.append(shard);
+  shard.style.cssText=`--h:${glass?180+chance(55):20+chance(44)};width:${5+chance(glass?29:15)}px;height:${14+chance(65)}px`;
+  const tr=(p,y)=>`translate(${Math.cos(a)*r*p}px,${Math.sin(a)*r*p+y}px) rotate(${a*57+90+p*250}deg) rotateY(${p*425}deg)`;
+  shard.animate([{transform:tr(.04,0),opacity:1},{transform:tr(.79,12),opacity:1,offset:.42},{transform:tr(1,148),opacity:0}],{duration:640+chance(540),fill:'both'})
+ }
+ setTimeout(()=>layer.remove(),1240)
+}
+async function card11(g,title,body,mode,ms,sub='',who=null){
+ const el=document.createElement('div');
+ el.className='impact12 '+mode+(who!==null?' with12':'');
+ el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
+ app.append(el);
+ if(mode==='save')mix.cue('letter',.72);
+ else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
+ await waitMs(ms);el.remove()
+}
+function cutin(g,subtitle,title){
+ const cut=g.root.querySelector('.cut');
+ if(reduce()||!cut)return;
+ cut.innerHTML='<span>'+subtitle+'</span><b>'+title+'</b>';
+ cut.classList.remove('show');void cut.offsetWidth;cut.classList.add('show');
+}
+function sparkle11(machine,tier){
+ if(reduce()||tier<2)return;
+ for(let i=0;i<(tier>2?28:12);i++){
+  const angle=Math.PI*2*Math.random(),travel=85+chance(135);
+  const p=document.createElement('i');
+  p.className='sparkle';p.style.background=['#ffe341','#ff80bf','#fff','#63edff'][i%4];p.style.left=(18+chance(64))+'%';
+  machine.append(p);
+  p.animate([{transform:'translate(0,0) scale(.5)'},{opacity:1,offset:.5},{transform:'translate('+Math.cos(angle)*travel+'px,'+Math.sin(angle)*travel+'px) scale(1.3) rotate(120deg)',opacity:0}],{duration:450+chance(300),easing:'ease-out'}).onfinish=()=>p.remove();
+ }
+}
+// The teammate behind a 援護 line, from the first name it starts with.
+const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
+function helper11(g,name){
+ const k=names11[idx11(g)%3].indexOf(name);
+ return k<0?null:g.ids[k]
+}
+// A rival barges in before the spin on some interruption turns (at most 2 per table).
+async function invade11(g,i){
+ const evt=interruption11(g,i+1);
+ if(!evt||reduce()||(g.invades??0)>=2||Math.random()>=.5)return false;
+ g.invades=(g.invades??0)+1;
+ await invade16(g,i,evt);
+ return true
+}
+// After the reels stop: pick one cut for this turn, by priority.
+async function spectacle11(g,hit,index,passed,assist){
+ const root=g.root,machine=root.querySelector('.machine'),turn=index+1;
+ const live=()=>game===g&&screenName==='battle';
+ if(reduce())return;
+ const up=hit.up;
+ sparkle11(machine,hit.tier);
+ if(hit.tier>=3||up){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
+ // 満場一致 and 地蔵覚醒 have their own shows; a rival who barged in this turn already had the stage.
+ if(hit.jackpot||hit.awaken||g.invadedAt===index)return;
+ if(passed){
+  fx.strike();fx.finale(false);confetti();useSiren(10,.63);buzz([25,45,35,65,60]);
+  cutin(g,'人事評価 '+hr(g.target)+' 突破','選考突破！');
+  await waitMs(1250);return
+ }
+ if(turn%5===0){
+  await card11(g,turn===15?'最終提案！':'合意成立！',g.info.goal[turn/5-1],'gold',2200,stages11[turn/5-1]+(hit.delta===10?'　＋10点':''));
+  return
+ }
+ // Word barrage for every キレキレ, now and then for 好印象.
+ if(hit.tier>=3||hit.tier===2&&Math.random()<.25){await speech7(g,hit,index);return}
+ if(hit.tier===2&&Math.random()<.3){
+  const id=g.showOrder[index],layer=hit.factor===2?(id+11+g.st)%36:-1;
+  await scoreCinema(id,hit.points,g.score-hit.points,g.score,live,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
+  return
+ }
+ if(assist){
+  const [name,line]=g.rounds[index].save.split('「');
+  const who=helper11(g,name);
+  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',1900,'',who);
+  return
+ }
+ if(hit.extra)cutin(g,hit.combo+'連続で好回答！','発言 FEVER！');
+ else if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
+ else if(hit.tier===2&&hit.combo>1)headline(g,'streakup',hit.combo+'連続！','＋'+hit.points+'点');
+}
 // Random votes interrupt the 15 turns. HR questions close the game.
 async function collect(g,hit,index,passed){
  const turn=index+1,vote=g.votes.find(v=>v.turn===turn);
@@ -4721,6 +4825,8 @@ async function collect(g,hit,index,passed){
   note.textContent=turn<5?'盤面のタップでも次の発言へ':'合意　'+g.info.goal[Math.floor(index/5)-1];
  }
  if(checkpoint&&boost)$('.self-line b').textContent='あなた　'+boost;
+ await spectacle11(g,hit,index,passed,assist);
+ if(game!==g||screenName!=='battle')return;
  const hold=checkpoint?850:vote||g.queue?760:170;
  await waitMs(hold);
  if(game!==g||screenName!=='battle')return;
@@ -4892,7 +4998,7 @@ function revealQuestion(g,kind){
  const {index,phase,row,call}=prompt16(g,kind);
  const [question,...answers]=[row.scene[0],'えっと…',...row.scene.slice(1)];
  g.question8={kind,who,index,title:stages11[phase]+"　"+call,question,answers,bg,second,tint};
- if(!g.practice||reduce()){mash(g);return}
+ if(reduce()){mash(g);return}
  screen('question',`<section class="question8 q${kind}" style="--a:${tint.a};--b:${tint.b}">
  <canvas></canvas><div class="split8"></div><div class="arc8"></div>
  <div class="challenger8">${sprite(who)}</div>
@@ -4929,7 +5035,7 @@ async function signalLoss(g,heart){
  screenName='signal';g.paying=true;g.queue=false;
  const alive=()=>g===game&&screenName==='signal';
  // The demo gallery still includes the complete dramatic introductions.
- if(!g.practice||reduce()){
+ if(reduce()){
   screen('signal',`<section class="voteIntro16"><div><span>${stages11[phase]}</span><h1>全員投票！</h1>
   <p>4秒間、連打で賛成を集めよう</p>${g.voteCancelled?'<small>次の発言の予約を解除しました</small>':''}</div></section>`);
   mix.cue('tube',.57);buzz(18);
@@ -5024,7 +5130,7 @@ async function voteBank(g,taps,bonus){
   if(game===g&&screenName==='voteResult')settle17();
   return
  }
- if(!g.practice||reduce()){settle17();return}
+ if(reduce()){settle17();return}
  const award='賛成票獲得！',duration=2090;
  screen('voteResult',`<section class="voteResult"><canvas></canvas>
  <div class="vBurst"><div class="vRow">${g.ids.map((id,i)=>`<span style="--i:${i}">${sprite(id)}</span>`).join('')}</div>
@@ -5060,7 +5166,7 @@ function mash(g){
  const phase=g.st,q=g.question8;
  const m=g.mash={st:phase,count:0,deadline:0,ended:false};
  screen('mash',`<section class="beatBox duel8 vote16" data-tier="0" style="--key:${tones8[0]};--accent:${q.tint.a}">
- <canvas aria-hidden="true"></canvas>
+ <canvas aria-hidden="true"></canvas><div class="wave8" aria-hidden="true"></div>
  <div class="beatStage">
  <div class="duelTop"><span>${g.lastEX?observer10():sprite(q.who)}</span><div><small>${stageName(phase)}　${q.title}</small><p>${q.question}</p></div></div>
  <h1>全員投票！</h1>
@@ -5089,8 +5195,10 @@ function mash(g){
   mix.cue('answerUp',.8,0,'tap',.78+step*.105);buzz([29,17,31]);
   if(quiet)return;
   meter.getAnimations().forEach(a=>a.cancel());
-  meter.animate([{transform:'translateY(4px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
-  if(step===5)fx.finale(false);
+  const startPose=['scale(1.57)','translateX(68%) skewX(-23deg)','translateY(80%) rotate(12deg)','perspective(600px) rotateX(84deg)','scale(2.3) rotate(-11deg)'][step-1];
+  meter.animate([{transform:startPose,opacity:.32},{transform:'scale(.93)',opacity:1,offset:.52},{transform:'scale(1.06)',offset:.76},{transform:'none'}],{duration:step===5?365:235,easing:'ease-out'});
+  zone.querySelector('.wave8').animate([{scale:.05,opacity:.94},{scale:1.6,opacity:0}],{duration:548,easing:'ease-out'});
+  if(step>=3)fx.finale(false);else fx.strike();
  }
  function end(){
   if(!alive())return;
@@ -5112,7 +5220,7 @@ function mash(g){
   button.textContent=max?'MAX!!':'終了';button.disabled=true;
   mix.stop();mix.duck(.1,.81);mix.cue('crack',.86);
   if(max){mix.cue('gilded',.79);mix.cue('answerUp',.53,0,'tap',1.3)}
-  mix.cue(max?'vMax':'vFinish',.89);if(!quiet&&max)fx.strike();
+  mix.cue(max?'vMax':'vFinish',.89);if(!quiet)fx.strike();
   setTimeout(()=>{if(game===g&&screenName==='mash'&&zone.isConnected)voteBank(g,m.count,bonus)},max?520:890);
  }
  function tap(){
@@ -5132,12 +5240,13 @@ function mash(g){
   mix.cue('knock',.74,0,'tap',.72+n*30/mashMax*.034,n%2?.27:-.27);buzz(13);
   if(next)evolve(tier);
   if(tier===4)zone.querySelector('h1').textContent='あと'+(mashMax-n)+'連打！';
-  if(n===10||n===20)mix.cue('coins',.44);
+  if(n===10||n===20){zone.classList.add('gear'+n);useSiren(3,.53)}
   if(!quiet){
    button.getAnimations().forEach(a=>a.cancel());
-   button.animate([{scale:'.92',translate:'0 3px'},{scale:'1'}],{duration:116});
-   gain.getAnimations().forEach(a=>a.cancel());
-   gain.animate([{opacity:.65},{opacity:1}],{duration:100});
+   button.animate([{scale:'.83',translate:'0 7px'},{scale:'1.06'},{scale:'1'}],{duration:164});
+   const chip=document.createElement('i');chip.className='flyingPoint';chip.textContent='+'+(mashPoints(n)-mashPoints(n-1));
+   const side=n%2?1:-1;zone.append(chip);
+   chip.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate('+side*(55+chance(96))+'px,-155px) scale(1.35)'}],{duration:477,easing:'ease-out'}).onfinish=()=>chip.remove();
   }
   if(n===mashMax)end()
  }
@@ -5165,14 +5274,8 @@ function showFinish(g,taps,bonus,force){
  const type=force??(10+chance(5)),def=chapters9[type],shot=lightshow.shots[def[2]];
  const st=g.st,base=g.score-g.base-bonus,earned=base+bonus;
  g.reports.push({taps,bonus,base,earned,type,ex:g.exScore||0});
- // Keep chapter replays for practice. In live games the result owns the breakdown.
- if(!g.practice){
-  const offers=offerRoll(g);
-  if(offers.length)offerScreen(g,offers);else finish();
-  return
- }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
- const next=g.exPreview?'練習一覧へ':'演出一覧へ';
+ const next=g.exPreview?'練習一覧へ':g.practice?'演出一覧へ':(g.score>=g.target?'内定通知を開く':'総合結果を見る');
  screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[lead22(g).art+st]})">
  <div class="finishArt"></div>
  <canvas></canvas>
@@ -5215,6 +5318,7 @@ function showFinish(g,taps,bonus,force){
 }
 function advance(){
  if(screenName!=='recap'||$('.onward').disabled)return;
+ if(!game.practice){const offers=offerRoll(game);if(offers.length)offerScreen(game,offers);else finish();return}
  if(game.exPreview){home();exList11();return}
  if(game.endPreview){home();shows9(1);return}
  if(game.votePreview){home();repertoire(true)}else backGallery()
@@ -5250,7 +5354,7 @@ function final10(g,r){
   if(!bg.isConnected||game!==g)return;
   const a=Math.max(0,t-start)/1000;
   lightshow.draw(bg,r.pass?peak?31:32:6,a*.55,r.pass?5:11);
-  if(a<2)requestAnimationFrame(frame)
+  if(a<5.2)requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame)
 }
@@ -6234,7 +6338,7 @@ function sendWords(root,type){
 async function playCut(g,el,ms,render){
  app.append(el);
  const quiet=reduce();
- const duration=quiet?360:Math.min(ms,2200);
+ const duration=quiet?360:ms;
  const rate=ms/duration;
  const start=performance.now();
  const skip=document.createElement('button');
@@ -6949,6 +7053,7 @@ function renderBattle(g){
    <div class="reelbox">${skillNames.slice(0,g.width).map((skill,j)=>`<div class="stack s${j}"><div class="skill">${skillIcons[j]}${skill}</div>
     <div class="window" aria-hidden="true">${resting(g.prepared?g.log.at(-1).digits[j]:7)}</div>
    </div>`).join('')}</div>
+   <div class="cut" aria-hidden="true"></div>
   </div>
   <div class="exchange self-line"><div class="actor">${sprite(0)}</div><div class="bubble"><b>あなた</b><p></p></div></div>
   <div class="turnControls">
@@ -6960,7 +7065,7 @@ function renderBattle(g){
   </div>
   <div class="srOnly" role="status" aria-atomic="true"></div>
  </section>`);
- g.root=$('.arcade');
+ g.root=$('.arcade');g.root.querySelector('.cut').style.backgroundImage='url('+art[lead22(g).closeup]+')';
  showRound(g);updateGoal(g);
  turnAction(g,g.demo?'すぐに見る':'発言する');
  if(g.demo)$('.self-line p').textContent='大当たりの演出を体験！';
@@ -7055,6 +7160,8 @@ async function launch(g){
  if(i&&!g.prepared)showRound(g);
  g.prepared=false;
  if(i)$('.self-line p').textContent='発言中…';
+ root.classList.remove('quake');root.querySelector('.callout')?.remove();
+ if(!g.demo&&await invade11(g,i)){g.invadedAt=i;if(!active())return}
  note10('注目中');
  turnAction(g,g.reservable?'次を予約':'発言中…',g.reservable);
  root.classList.add('spinning');
@@ -7062,6 +7169,7 @@ async function launch(g){
  const arm=root.querySelector('.arm24');
  arm.classList.remove('pull24');void arm.offsetWidth;arm.classList.add('pull24');
  mix.spinStart(i===TURNS-1);buzz(8);
+ if(i===TURNS-1&&!g.demo)headline(g,'final','最終発言','全７率２倍');
  windows.forEach((w,j)=>{
   w.className='window';
   if(still){w.textContent='…';return}
@@ -7084,6 +7192,7 @@ async function launch(g){
    board.textContent='全員賛成まであと１人！';
    windows.at(-1).querySelector('.rollingStrip').getAnimations().forEach(a=>a.playbackRate=.35);
    mix.reach();buzz([20,50,20]);
+   headline(g,'climax','合意目前！','あと１人！');useSiren(3,.61);
   }
  }
  g.reservable=false;
@@ -7100,6 +7209,7 @@ async function launch(g){
  const oldScore=g.score;
  g.log.push(hit);g.score+=points;g.combo=combo;g.bestCombo=Math.max(combo,g.bestCombo);g.boost=hit.remaining;
  const passed=oldScore<g.target&&g.score>=g.target,up=gradeOf(oldScore)<gradeOf(g.score);
+ hit.up=up;
  const label=awaken?'地蔵覚醒':jackpot?'満場一致！':hit.blank?'地蔵化…':['沈黙…','珍回答','好印象！','キレキレ！'][tier];
  const answer=g.rounds[i].scene[tier+1];
  note10(['様子見','メモ中','好印象','高評価','二重丸'][tier],tier>=3);
@@ -7116,6 +7226,7 @@ async function launch(g){
  if(tier>=2)buzz(24);
  if(!awaken)mix.award(hit,up,passed);
  mix.mood(g.boost||i>=11?'rush':'battle');
+ root.querySelector('.callout.climax')?.remove();
  if(jackpot){
   await unanimous17(g,winData17(g,'slot',i,answer,points));
   if(!active())return;
@@ -7165,7 +7276,7 @@ function finish(){
  save(game.difficulty?'sixHard':'sixEasy',Math.max(bestScore(game.difficulty),r.score));save('plays',read('plays',0)+1);
  if(r.pass)save('wins',read('wins',0)+1);
  }
- mix.result(r.pass);
+ mix.result(r.pass);if(r.pass)useSiren(20,.71,.13);
  screen('result',`<canvas class="finalSky10"></canvas><section class="stage result review9 ${r.pass?'passed9':''}">
  <div class="reviewTopic9">${game.offerPreview?'演出デモ　':''}${game.info?.title||'GD'}　#${r.code}</div>
  <div class="reviewVerdict9">
@@ -7199,6 +7310,7 @@ function finish(){
  <button class="textlink" data-act="invite">同じ卓に友達を招待　#${r.code}</button>
  ${journalNav}<div class="row footlinks"><button class="textlink" data-act="titles">称号図鑑 ${learned.length}/${titles.length}</button><button class="textlink" data-act="home">タイトルへ戻る</button></div></section>`);
  final10(game,r);loadRanking23();
+ if(r.pass&&!reduce()){confetti();fx.finale(true)}
  if(game.offerPreview){
   $('.result .sharing').remove();
   $('.result [data-act=invite]').remove()
