@@ -133,3 +133,22 @@ body:has(.review9) .finalSky10 {opacity:.25}
   .candidates9 button {padding:5px 8px}
   .decideAction9 {padding:8px 0 calc(12px + env(safe-area-inset-bottom));min-height:90px}
 }
+
+/* ６社内定: six 内定 stamps and a giant gold slam (user, 2026-12-17: 6社内定はメッチャ派手に). */
+.six9{position:absolute;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));translate:-50% 0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(94%,460px);pointer-events:none}
+.six9 i{font-style:normal;display:grid;place-items:center;padding:4px 2px 5px;border-radius:10px;background:linear-gradient(#fff9d6,#ffd23f);border:2px solid #fff;box-shadow:0 0 0 2px #c2410c,0 0 18px #ffd84d;color:#7c1d06;line-height:1.1;opacity:0;transform:scale(2.6) rotate(-14deg)}
+.six9 b{font-size:15px;font-weight:900;color:#d4140a;letter-spacing:.1em}
+.six9 small{font-size:9.5px;font-weight:800;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.six9 i.pick9{background:linear-gradient(#fff,#ffe76a);box-shadow:0 0 0 3px #ef318a,0 0 26px #ff8ad0}
+.unsealed9 .six9 i{animation:stamp9six .32s calc(.08s + var(--i)*.12s) cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes stamp9six{to{opacity:1;transform:none}}
+.mega9{position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;pointer-events:none;opacity:0}
+.mega9 b{display:block;font-size:min(30vw,190px);line-height:.92;font-weight:900;color:#fff36b;background:linear-gradient(180deg,#fff,#fff36b 35%,#ffb000 60%,#fff6b8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 2px #7c1d06) drop-shadow(0 6px 0 #a2290a) drop-shadow(0 0 30px #ffb300);transform:skew(-8deg)}
+.mega9 small{margin-top:.3em;font-size:min(8vw,46px);font-weight:900;color:#fff;background:#e11d48;padding:.1em .7em;border-radius:99px;box-shadow:0 0 0 4px #fff36b,0 0 30px #ff3d7f}
+.mega9:before{content:"";position:absolute;inset:-50%;z-index:-1;background:repeating-conic-gradient(#fff36b88 0 6deg,transparent 6deg 15deg);animation:spin9mega 3s linear infinite;mask-image:radial-gradient(circle,#000 10%,transparent 55%)}
+.mega9on .mega9{animation:mega9 2.1s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes mega9{0%{opacity:0;transform:scale(3.2) rotate(-8deg)}12%{opacity:1;transform:scale(.94) rotate(-4deg)}20%,78%{opacity:1;transform:scale(1) rotate(-4deg)}100%{opacity:0;transform:scale(1.4) rotate(-4deg)}}
+@keyframes spin9mega{to{rotate:360deg}}
+.mega9on{animation:megaShake9 .5s .02s}
+@keyframes megaShake9{20%{translate:-8px 5px}40%{translate:7px -6px}60%{translate:-5px -3px}80%{translate:4px 4px}}
+@media(prefers-reduced-motion:reduce){.mega9{display:none}.six9 i{opacity:1;transform:none}}
