@@ -275,3 +275,14 @@ body[data-screen="battle"] .star{display:none}
 /* 合意目前！ and the other callouts fit the phone width instead of running off the right edge. */
 .tableStage .machine .callout.climax b{font-size:clamp(40px,12.6vw,80px)}
 .tableStage .machine .callout:not(.climax) b{font-size:clamp(26px,7.6vw,46px)}
+/* Phase banners (合意成立 / 最終提案 / 発表役) flow across the top of the table while play goes on. */
+.impact12.flow12{background:none;place-items:start center;padding-top:calc(var(--top) + 9svh);z-index:14}
+.impact12.flow12:before{display:none}
+.flow12 .stamp12{padding:.45em 4vw .65em;animation:flow12 var(--ms,2.6s) cubic-bezier(.2,.8,.25,1) both}
+.flow12 .stamp12 h2{font-size:clamp(22px,7vw,44px);margin-bottom:.08em}
+.flow12 .stamp12 p{font-size:clamp(15px,4.4vw,24px)}
+.flow12 .stamp12 small{font-size:clamp(12px,3.4vw,18px)}
+.flow12.with12 .stamp12{padding-left:calc(4vw + min(24vw,150px))}
+.flow12 .who12{width:min(23vw,150px)}
+@keyframes flow12{0%{translate:110% 0;opacity:0}12%{translate:-3% 0;opacity:1}18%{translate:0 0}84%{translate:0 0;opacity:1}100%{translate:-115% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.flow12 .stamp12{animation:none}}

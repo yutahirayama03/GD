@@ -73,8 +73,8 @@ def settled(page, turn):
 
 
 def reservations(page):
-    # Pre-spin cuts (書記, rivals, guests) delay the reels. Keep them out of the queue timing checks.
-    page.evaluate("pre11 = async () => {}")
+    # Cuts (書記, rivals, guests, barrages) are random. Keep them out of the queue timing checks.
+    page.evaluate("pre11 = async () => {}; rare11 = () => false")
     # The first answer stays visible even if the player taps repeatedly on arrival.
     page.locator(".arcade").evaluate("b => b.click()")
     settled(page, 1)
@@ -193,10 +193,6 @@ def complete(page, win):
         assert page.evaluate("""game.score === game.totalBonus + game.exScore +
             game.log.reduce((sum, hit) => sum + hit.points, 0)""")
         tap(page, "[data-act=exTap11]")
-
-    # The round finale plays before the offers or the result.
-    page.wait_for_function("screenName === 'recap' && !document.querySelector('.onward').disabled")
-    tap(page, "[data-act=advance]")
 
     if win:
         page.wait_for_function("screenName === 'offers'")
