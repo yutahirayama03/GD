@@ -18,7 +18,7 @@ const icon=(id,cls='icon')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="0 
 // The protagonist is drawn independently of the table seed and kept for the full playthrough.
 const leads22=[
  {name:'熱血ルーキー',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
- {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
+ {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',wins:['jizo3','jizo4','jizo5'],theme:'crystal22'}
 ];
 const drawLead22=()=>Math.random()<.8?1:0; // 地蔵ちゃん 80%, 熱血ルーキー 20%
 let lobby22;
@@ -489,7 +489,9 @@ async function unanimous17(g,data){
  const el=document.createElement('section'),quiet=reduce();
  el.className='show17 '+lead22(g).theme+' style17-'+group+(quiet?' calm17':'');
  el.setAttribute('aria-label','満場一致　必殺技 '+data.name+'　'+rows.join('')+'　＋'+points+'点');
- el.style.setProperty('--art','url('+art[lead22(g).win]+')');
+ // 地蔵ちゃん has three 満場一致 portraits; pick one each time.
+ const lead=lead22(g),win=lead.wins?lead.wins[chance(lead.wins.length)]:lead.win;
+ el.style.setProperty('--art','url('+art[win]+')');
  el.style.setProperty('--cut','url('+art[lead22(g).closeup]+')');
  el.innerHTML=stage17(data);
  const draw=paint17(el.querySelector('canvas')),cash=el.querySelector('.cash17 b');
@@ -1614,24 +1616,30 @@ async function exam11(g,k){
  const {line}=g.agenda[k];
  const ex=g.exam={k,type,answer,question,simple,source,last,ready:false};
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.42,1);
- screen('exam11',`<section class="ex11 ex12 hrRound ${last?'lastQuestion':''}">
- <div class="exTop"><span>人事質問　${k+1} / ${g.agenda.length}</span><small>人事評価 ${hr(g.score)}</small></div>
- <button class="agreement16" data-act="details11"><span>${stages11[focus]}での合意</span>${g.info.goal[focus]}</button>
- <div class="ask11">${examiner16(g)}<div><small>${judges11[g.judge][0]}</small><h2>${question}</h2></div></div>
+ screen('exam11',`<section class="ex11 ex12 qn${last?2:k%2}">
+ <div class="exTop">${judges11[g.judge][0]}　${k+1}/${g.agenda.length} <small>評価 ${hr(g.score)}</small></div>
+ ${map11(g,15,focus)}
+ <div class="ask11">${examiner16(g)}<h2>${question}</h2></div>
  ${scene14(g,type,line)}
- <div class="exReels" aria-hidden="true">${skillNames.map((s,j)=>`<div class="s${j}"><small>${s}</small><b>–</b></div>`).join('')}</div>
- <div class="response11" aria-live="polite" aria-atomic="true"><div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
- <button class="btn primary" data-act="exTap11" disabled>質問中…</button></section>`);
+ <div class="exReels">${skillNames.map((s,j)=>`<div class="s${j}"><small>${s}</small><b>${numeral(7)}</b></div>`).join('')}</div>
+ <div class="response11" aria-live="polite"> <div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
+ <button class="btn primary" data-act="exTap11" disabled>人事が注目中…</button></section>`);
  const box=$('.ex11'),alive=()=>game===g&&g.exam===ex&&box.isConnected;
- if(k===0&&!reduce())await film15(g,'boss');
+ // The HR entrance plays every game; after that at most two cuts per HR round.
+ if(k===0){g.exFilms=0;if(!reduce())await film15(g,'boss')}
  if(!alive())return;
- mix.cue('letter',.59);mix.duck(.62,1.5);
- ex.film=false;
- if(k>0&&!reduce()&&Math.random()<.5){ex.film=true;await film15(g,'rival',{line});if(!alive())return}
+ mix.cue('letter',.69);mix.duck(.62,1.5);
  enter14(box,type);
- if(!await freshInput16(alive))return;
- const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent='答える';
- ex.ready=true
+ const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent=rivals16[type][1];
+ // No stop at the question: the reels whirl while it is read and answer by themselves,
+ // or sooner on a tap (user, 2026-12-17).
+ box.classList.add('whirl11');mix.spinStart(last);ex.ready=true;
+ (function spinDigits(){
+  if(!alive()||!ex.ready||ex.done)return;
+  box.querySelectorAll('.exReels b').forEach(b=>b.innerHTML=numeral(chance(10)));if(!reduce())setTimeout(spinDigits,93)
+ })();
+ await waitMs(reduce()?150:1100);
+ if(alive()&&ex.ready&&!ex.done)exTap11()
 }
 async function exTap11(){
  const g=game;if(screenName!=='exam11'||!g?.exam?.ready||popup.open)return;
@@ -1645,10 +1653,10 @@ async function exTap11(){
  const digits=Array.from({length:6},()=>jackpot?7:chance(10)),sum=digits.reduce((x,y)=>x+y,0),strong=sum>=27,weak=sum<16;
  const box=$('.ex11'),alive=()=>g===game&&box.isConnected;
  const reels=box.querySelectorAll('.exReels b');
- mix.spinStart(last);mix.cue('winding',.44);box.classList.add('whirl11');
+ mix.cue('winding',.44);
  for(let i=0;i<6;i++){
-  await waitMs(reduce()?24:i===5?260:110);if(!alive())return;
-  for(let j=i;j<(reduce()?i+1:6);j++)reels[j].innerHTML=numeral(j===i?digits[i]:chance(10));
+  await waitMs(reduce()?30:i===5?380:102);if(!alive())return;
+  for(let j=i;j<6;j++)reels[j].innerHTML=numeral(j===i?digits[i]:chance(10));
   reels[i].classList.add('locked12');mix.lock(i);buzz(12);
   if(i===4&&strong)mix.cue('rise',.7)
  }
@@ -1660,17 +1668,17 @@ async function exTap11(){
  const outcome=strong?answer:simple;
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
- if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- // One cut per question: skip the answer cut when the rival cut already played.
- else if(strong&&!g.exam.film&&!reduce())await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+ // About two cuts per HR round: 満場一致 and strong answers, until two have played.
+ if(jackpot){g.exFilms=(g.exFilms||0)+1;await unanimous17(g,winData17(g,'hr',k,outcome,bonus))}
+ else if(strong&&!reduce()&&(g.exFilms||0)<2){g.exFilms=(g.exFilms||0)+1;await film15(g,'answer',{weak,strong,jackpot,bonus,outcome})}
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
  area.classList.add('reveal14');
  area.innerHTML=`<div class="answer14">${sprite(weak?g.ids[4]:0)}<b>${weak?'２番手':jackpot?'あなた・大当たり':'あなた'}　＋<em>${bonus}</em>点</b></div><div>${outcome}</div>`;
- $('.exTop small').textContent='人事評価 '+hr(g.score);
- if(!await freshInput16(alive,330))return;
- button.textContent=last?'最終評価を見る':'次の質問へ';button.disabled=false;g.exam.done=true;g.exam.ready=true
+ $('.exTop small').textContent='評価 '+hr(g.score);
+ await waitMs(350);if(!alive())return;
+ button.textContent=last?'最終評価を見る！':'次の質問へ ▶';button.disabled=false;g.exam.done=true;g.exam.ready=true
 }
 
 const samples16=[[4,2],[0,4],[3,4],[4,4],[0,6],[0,9],[0,13],[4,13]];
@@ -1888,7 +1896,7 @@ async function guestDemo(id){
  await showGuest(g,who,id,true);
  if(game===g&&screenName==='guestDemo')backGallery();
 }
-// Effects for the live table. One big cut per turn at most; small flourishes stay on the machine.
+// Effects for the live table (restored from before the mobile rewrite).
 function headline(g,kind,headline,sub){
  if(reduce())return;
  const root=g.root,el=document.createElement('div');
@@ -1924,6 +1932,26 @@ async function card11(g,title,body,mode,ms,sub='',who=null){
  else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
  await waitMs(ms);el.remove()
 }
+// A card that flows across the top of the table with its sound, without stopping play.
+function banner11(title,body,mode,sub='',who=null,ms=2600){
+ const el=document.createElement('div');
+ el.className='impact12 flow12 '+mode+(who!==null?' with12':'');
+ el.setAttribute('aria-hidden','true');
+ el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
+ el.style.setProperty('--ms',ms+'ms');
+ app.append(el);
+ if(mode==='save'){mix.cue('letter',.72);mix.cue('answerUp',.5,.12)}
+ else{impact12(el,mode==='glass',.6);if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
+ setTimeout(()=>el.remove(),reduce()?1200:ms);
+}
+// Female cast (by portrait), for おれ / 私.
+const women11=new Set([2,6,8,10,13,15,17,18,20,22,24,26]);
+function presenter11(g){
+ const who=g.ids[chance(g.ids.length)];
+ const take=Math.random()<.5;
+ const line=take?'発表は'+(women11.has(face22(who,g))?'私':'おれ')+'がやる！':'発表任せます！お願いします！';
+ banner11(take?'発表は任せろ！':'発表おねがい！',line,'save','最終提案の前に',who,2400);
+}
 function cutin(g,subtitle,title){
  const cut=g.root.querySelector('.cut');
  if(reduce()||!cut)return;
@@ -1946,49 +1974,59 @@ function helper11(g,name){
  const k=names11[idx11(g)%3].indexOf(name);
  return k<0?null:g.ids[k]
 }
-// A rival barges in before the spin on some interruption turns (at most 2 per table).
-async function invade11(g,i){
- const evt=interruption11(g,i+1);
- if(!evt||reduce()||(g.invades??0)>=2||Math.random()>=.5)return false;
- g.invades=(g.invades??0)+1;
- await invade16(g,i,evt);
- return true
+// Before the spin, as before the mobile rewrite: the 書記 card on the first turn,
+// every rival interruption, and a guest on the other event turns.
+// The table's big cuts play a third as often as before the mobile rewrite (user, 2026-12-17).
+function rare11(){return Math.random()<1/3}
+async function pre11(g,i){
+ if(reduce())return;
+ const evt=interruption11(g,i+1),live=()=>game===g&&screenName==='battle';
+ if(!i&&rare11())await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
+ if(!live())return;
+ if(evt){if(rare11())await invade16(g,i,evt);return}
+ if(g.events[i]!==undefined&&rare11())await showGuest(g,g.rounds[i].id,g.events[i]);
 }
-// After the reels stop: pick one cut for this turn, by priority.
+// After the reels stop, as before the mobile rewrite.
 async function spectacle11(g,hit,index,passed,assist){
  const root=g.root,machine=root.querySelector('.machine'),turn=index+1;
  const live=()=>game===g&&screenName==='battle';
  if(reduce())return;
- const up=hit.up;
- sparkle11(machine,hit.tier);
- if(hit.tier>=3||up){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
- // 満場一致 and 地蔵覚醒 have their own shows; a rival who barged in this turn already had the stage.
- if(hit.jackpot||hit.awaken||g.invadedAt===index)return;
- if(passed){
-  fx.strike();fx.finale(false);confetti();useSiren(10,.63);buzz([25,45,35,65,60]);
-  cutin(g,'人事評価 '+hr(g.target)+' 突破','選考突破！');
-  await waitMs(1250);return
+ const {tier,jackpot,awaken,up}=hit;
+ if(!jackpot&&!awaken&&(passed||hit.extra)){
+  fx.strike();fx.finale(false);
+  cutin(g,passed?'人事評価 '+hr(g.target)+'突破':hit.combo+'連続で好回答！',passed?'選考突破！':'発言 FEVER！');
+  if(passed)confetti();useSiren(passed?10:5,.63);
+  buzz([25,45,35,65,60]);
+ }else if(!jackpot&&!awaken){
+  if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
+  else if(tier>=3)headline(g,'streakup',hit.combo>1?hit.combo+'連続！':'会心の発言！','＋'+hit.points+'点');
  }
+ if(up||tier>=3){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
+ sparkle11(machine,tier);
+ // The word barrage mostly comes with キレキレ, now and then with 好印象; never on 満場一致.
+ // A ninth of the original rate; the score-only cut-in is gone from the table (user, 2026-12-17).
+ const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25)&&Math.random()<1/9;
+ // Hold the answer on screen a moment only when a cut follows.
+ if(barrage||passed||hit.extra)await waitMs(passed||hit.extra?1150:tier>2?720:440);
+ if(!live())return;
+ if(barrage){await speech7(g,hit,index);if(!live())return}
+ const evt=interruption11(g,turn),nodes=nodes11[idx11(g)];
+ // Phase banners slide across with their sound; the table keeps going underneath.
  if(turn%5===0){
-  await card11(g,turn===15?'最終提案！':'合意成立！',g.info.goal[turn/5-1],'gold',2200,stages11[turn/5-1]+(hit.delta===10?'　＋10点':''));
+  banner11(turn===15?'最終提案！':'合意成立！',g.info.goal[turn/5-1],'gold',stages11[turn/5-1]+(hit.delta===10?'　＋10点':''));
   return
  }
- // Word barrage for every キレキレ, now and then for 好印象.
- if(hit.tier>=3||hit.tier===2&&Math.random()<.25){await speech7(g,hit,index);return}
- if(hit.tier===2&&Math.random()<.3){
-  const id=g.showOrder[index],layer=hit.factor===2?(id+11+g.st)%36:-1;
-  await scoreCinema(id,hit.points,g.score-hit.points,g.score,live,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
-  return
- }
- if(assist){
+ // Right before the final proposal: who presents it?
+ if(turn===14)presenter11(g);
+ if(evt&&tier>=3&&rare11()){
+  const k=evt[0];
+  await card11(g,['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass',1950)
+ }else if(assist&&rare11()){
   const [name,line]=g.rounds[index].save.split('「');
   const who=helper11(g,name);
-  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',1900,'',who);
-  return
+  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',2450,'',who)
  }
- if(hit.extra)cutin(g,hit.combo+'連続で好回答！','発言 FEVER！');
- else if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
- else if(hit.tier===2&&hit.combo>1)headline(g,'streakup',hit.combo+'連続！','＋'+hit.points+'点');
+ if(live()&&hit.move?.startsWith('クラッシャー')&&rare11())await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(hit.delta>=0?'＋':'')+hit.delta+'点')
 }
 // Random votes interrupt the 15 turns. HR questions close the game.
 async function collect(g,hit,index,passed){
@@ -2351,30 +2389,29 @@ function mash(g){
  popup.close();fx.clear();mix.stop();mix.duck(.19,1.03);mix.mood('rush');
  const phase=g.st,q=g.question8;
  const m=g.mash={st:phase,count:0,deadline:0,ended:false};
- screen('mash',`<section class="beatBox duel8 vote16" data-tier="0" style="--key:${tones8[0]};--accent:${q.tint.a}">
- <canvas aria-hidden="true"></canvas><div class="wave8" aria-hidden="true"></div>
+ screen('mash',`<section class="beatBox duel8" data-tier="0" style="--key:${tones8[0]};--accent:${q.tint.a}">
+ <canvas></canvas><div class="shade"></div><div class="wave8"></div>
  <div class="beatStage">
  <div class="duelTop"><span>${g.lastEX?observer10():sprite(q.who)}</span><div><small>${stageName(phase)}　${q.title}</small><p>${q.question}</p></div></div>
- <h1>全員投票！</h1>
+ <h1>連打せよ！</h1>
  <div class="speechMeter"><div class="tierName"><b>Lv.0</b>　<span>地蔵</span></div><strong aria-live="polite">${q.answers[0]}</strong></div>
- <div class="voters">${g.ids.map(id=>`<span>${sprite(id)}</span>`).join('')}<b>賛成 0 / 5</b></div>
+ <div class="voters">${g.ids.map(id=>`<span>${sprite(id)}</span>`).join('')}</div>
  <div class="clock8"><div class="timeBar"><i></i></div><div class="tapTime"><span>4.00</span> 秒</div></div>
- <div class="orb"><div class="meterCircle"></div><button aria-label="連打する" class="smash">連打する</button></div>
+ <div class="orb"><div class="meterCircle"></div><button aria-label="連打する" class="smash">PUSH</button></div>
  <div class="tapPoints"><span>0</span><small> 連打</small>　<b>＋0</b><small> 点</small></div>
- <div class="tapRule">最初のタップから4秒間！</div>
- <div class="tapMini">画面のどこでもOK　${mashMax}連打で追加＋${mashBonus}点</div>
+ <div class="tapRule">最初のタップで４秒スタート</div>
+ <div class="tapMini">連打で回答進化　${mashMax}連打で＋${mashBonus}点</div>
  </div></section>`);
  const zone=$('.beatBox'),clock=$('.tapTime span'),bar=$('.timeBar i'),button=$('.smash'),counter=$('.tapPoints span'),gain=$('.tapPoints b'),hint=$('.tapRule'),ring=$('.meterCircle'),canvas=zone.querySelector('canvas');
  const meter=$('.speechMeter'),reply=meter.querySelector('strong'),rank=meter.querySelector('.tierName span');
  const alive=()=>game===g&&screenName==='mash'&&!m.ended&&zone.isConnected;
- const quiet=reduce();let lastPaint=0;
+ const quiet=reduce(),start=performance.now();let lastPaint=0;
  mix.cue('enter4',.78);mix.cue('vVote',.91,.12,'speech',1.12);
  if(!quiet)lightshow.draw(canvas,q.bg,.8);
  function evolve(step){
   zone.dataset.tier=step;zone.style.setProperty('--key',tones8[step]);
   zone.querySelectorAll('.voters span')[step-1].classList.add('voted');
-  reply.textContent=q.answers[step];
-  zone.querySelector('.voters b').textContent='賛成 '+step+' / 5';
+  reply.innerHTML=spoken8(q.answers[step]);reply.style.fontSize=q.answers[step].length>25?'1em':q.answers[step].length>18?'1.2em':'';
   rank.textContent=tiers8[step];meter.querySelector('b').textContent=step===5?'MAX':'Lv.'+step;
   if(step===5)zone.querySelector('h1').textContent='満場一致！';
   else if(step===4)zone.querySelector('h1').textContent='あと'+(mashMax-m.count)+'連打！';
@@ -2446,10 +2483,11 @@ function mash(g){
    clock.textContent=(left/1000).toFixed(2);bar.style.transform='scaleX('+Math.min(1,left/4000)+')';
    if(!left){end();return}
   }
-  if(!quiet&&m.deadline&&now-lastPaint>=50){
+  // The backdrop runs from the moment the screen opens, as before the mobile rewrite (phones: ~30fps).
+  if(!quiet&&(!lite||now-lastPaint>=33)){
    lastPaint=now;
    const step=mashTier(m.count);
-   lightshow.draw(canvas,q.bg,(now-(m.deadline-4000))*(.00048+step*.00012)+m.count*.026,step>=4?q.second:step>=2?15:-1)
+   lightshow.draw(canvas,q.bg,(now-start)*(.00048+step*.00012)+m.count*.026,step>=4?q.second:step>=2?15:-1)
   }
   requestAnimationFrame(loop)
  }
@@ -2460,6 +2498,12 @@ function showFinish(g,taps,bonus,force){
  const type=force??(10+chance(5)),def=chapters9[type],shot=lightshow.shots[def[2]];
  const st=g.st,base=g.score-g.base-bonus,earned=base+bonus;
  g.reports.push({taps,bonus,base,earned,type,ex:g.exScore||0});
+ // Live games go straight from the last HR question to the offers (user, 2026-12-17).
+ if(!g.practice){
+  const offers=offerRoll(g);
+  if(offers.length)offerScreen(g,offers);else finish();
+  return
+ }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
  const next=g.exPreview?'練習一覧へ':g.practice?'演出一覧へ':(g.score>=g.target?'内定通知を開く':'総合結果を見る');
  screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[lead22(g).art+st]})">
@@ -4347,7 +4391,7 @@ async function launch(g){
  g.prepared=false;
  if(i)$('.self-line p').textContent='発言中…';
  root.classList.remove('quake');root.querySelector('.callout')?.remove();
- if(!g.demo&&await invade11(g,i)){g.invadedAt=i;if(!active())return}
+ if(!g.demo){g.paying=true;await pre11(g,i);g.paying=false;if(!active())return}
  note10('注目中');
  turnAction(g,g.reservable?'次を予約':'発言中…',g.reservable);
  root.classList.add('spinning');
@@ -4366,7 +4410,8 @@ async function launch(g){
  const start=performance.now();
  for(let j=0;j<g.width;j++){
   const last=j===g.width-1;
-  const due=still?75*(j+1):185+j*140+(last&&reach?510:0);
+  // On a reach the last reel holds 1.25s, as before the mobile rewrite, so 合意目前！ reads in full.
+  const due=still?75*(j+1):185+j*140+(last&&reach?1250:0);
   await waitMs(Math.max(0,start+due-performance.now()));
   if(!active())return;
   windows[j].innerHTML=resting(reels[j]);

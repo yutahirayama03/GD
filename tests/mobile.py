@@ -73,8 +73,8 @@ def settled(page, turn):
 
 
 def reservations(page):
-    # Rivals' interruption cuts cover the table, so taps on them never reach the queue. Keep them out here.
-    page.evaluate("invade11 = async () => false")
+    # Cuts (書記, rivals, guests, barrages) are random. Keep them out of the queue timing checks.
+    page.evaluate("pre11 = async () => {}; rare11 = () => false")
     # The first answer stays visible even if the player taps repeatedly on arrival.
     page.locator(".arcade").evaluate("b => b.click()")
     settled(page, 1)
@@ -186,17 +186,12 @@ def complete(page, win):
     assert not page.evaluate("!!game.queue")
 
     for k in range(questions):
-        page.wait_for_function("k => game.exam.k === k && game.exam.ready && !game.exam.done", arg=k)
-        tap(page, "[data-act=exTap11]")
-        page.wait_for_function("game.exam.done && game.exam.ready")
+        # The reels answer by themselves once the question is shown.
+        page.wait_for_function("k => game.exam.k === k && game.exam.done && game.exam.ready", arg=k)
         assert page.evaluate("game.exam.k") == k
         assert page.evaluate("""game.score === game.totalBonus + game.exScore +
             game.log.reduce((sum, hit) => sum + hit.points, 0)""")
         tap(page, "[data-act=exTap11]")
-
-    # The round finale plays before the offers or the result.
-    page.wait_for_function("screenName === 'recap' && !document.querySelector('.onward').disabled")
-    tap(page, "[data-act=advance]")
 
     if win:
         page.wait_for_function("screenName === 'offers'")
