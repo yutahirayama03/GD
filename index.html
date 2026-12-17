@@ -2615,6 +2615,53 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 /* Phones up to 620px tall get a smaller share so the button still fits. */
 @media (max-height:620px){@supports(height:100dvh){.tableStage.arcade.hard.six{--rollheight:clamp(24px,min(21vw,calc((var(--playable) - 430px)*.23)),100px)}}}
 
+/* Gauge that visibly collects the score (user's reference 内定フィーバー, 2026-12-17). */
+.tableStage .gauge3{height:12px;margin-top:5px;border-radius:8px;background:#050b25;box-shadow:0 0 0 2px #2b3a7a,inset 0 2px 4px #000;overflow:hidden;position:relative}
+.tableStage .gauge3 i{position:relative;background:linear-gradient(90deg,#20e3ff,#7cff9b 40%,#ffe14d 75%,#ff6ab0);box-shadow:0 0 12px #6ff7ff;transition:width .45s cubic-bezier(.2,1.4,.4,1);overflow:hidden}
+.tableStage .gauge3 i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff9 45%,transparent 60%);background-size:220% 100%;animation:shine11 1.4s linear infinite}
+@keyframes shine11{from{background-position:120% 0}to{background-position:-120% 0}}
+.tableStage .gauge3.gulp11{animation:gulp11 .35s ease-out}
+@keyframes gulp11{0%{box-shadow:0 0 0 2px #fff,0 0 22px #fff36b}100%{box-shadow:0 0 0 2px #2b3a7a}}
+.tableStage .live.gulp11 strong{animation:liveBump11 .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes liveBump11{0%{transform:scale(1.35);color:#fff36b;text-shadow:0 0 14px #ffd84d}100%{transform:none}}
+.tableStage .live strong{display:inline-block;transform-origin:left center}
+.orb11{position:fixed;z-index:9999;width:14px;height:14px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 35%,#fff,#fff36b 40%,#ffae00 70%,#ff6a0000 72%);box-shadow:0 0 12px #ffd84d,0 0 24px #ffb300;transform:translate(-50%,-50%)}
+.orb11.tag11{width:auto;height:auto;border-radius:99px;padding:1px 8px;font:900 15px var(--display,inherit);color:#5b1500;background:linear-gradient(#fff,#ffe14d);box-shadow:0 0 0 2px #ff8a00,0 0 16px #ffd84d;white-space:nowrap}
+
+/* One random effect per stopped column; never blocks input. Words sit on a dark pill so they read over the reels. */
+.rfx11{position:fixed;z-index:9998;pointer-events:none;display:grid;place-items:center;overflow:visible}
+.rfx11 b{position:relative;z-index:2;font-family:var(--display),sans-serif;font-weight:900;font-size:clamp(19px,6.2vw,28px);line-height:1;padding:.22em .5em .26em;border-radius:12px;background:#17062ee6;color:#fff;white-space:nowrap;box-shadow:0 0 0 3px currentColor,0 4px 0 3px #0008,0 0 22px currentColor;rotate:var(--r);animation:rfxWord .72s cubic-bezier(.2,1.6,.4,1) both}
+.rfx11 b{text-shadow:0 2px 0 #000}
+@keyframes rfxWord{0%{opacity:0;transform:scale(2.4)}18%{opacity:1;transform:scale(.9)}28%{transform:scale(1)}80%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-24px) scale(.92)}}
+.rfx11-pop b{color:#5afcff}
+.rfx11-ring b{color:#ff8ad0}
+.rfx11-ring i{position:absolute;inset:6%;border-radius:50%;border:4px solid #5afcff;animation:rfxRing .6s ease-out both}
+.rfx11-ring i+i{border-color:#ff6ab0;animation-delay:.1s}
+.rfx11-rainbow b{color:#fff;box-shadow:0 0 0 3px #ff4d6d,0 0 0 6px #ffd84d,0 0 0 9px #5aff9b,0 0 0 12px #5afcff,0 0 26px #b26bff}
+.rfx11-rainbow i{position:absolute;inset:0;border-radius:16px;box-shadow:0 0 0 4px #ff4d6d,0 0 0 8px #ffd84d,0 0 0 12px #5afcff;animation:rfxRing .65s ease-out both}
+.rfx11-rainbow i+i{animation-delay:.12s}
+@keyframes rfxRing{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+.rfx11-stars i{position:absolute;left:50%;top:50%;font-style:normal;font-size:22px;color:#fff36b;text-shadow:0 0 8px #ffb300;animation:rfxStar .65s ease-out both;--a:calc(var(--i) * 45deg)}
+@keyframes rfxStar{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(.5)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-78px) scale(1.25)}}
+.rfx11-stars b{color:#fff36b}
+.rfx11-bolt:before,.rfx11-gold:before{content:"";position:absolute;inset:0;border-radius:14px;background:#fff;animation:rfxFlash .32s ease-out both}
+.rfx11-gold:before{inset:-30%;border-radius:50%;background:radial-gradient(circle,#fff36b,#ffb30000 70%);animation-duration:.7s}
+.rfx11-bolt b{color:#ffe14d}
+@keyframes rfxFlash{0%{opacity:.95}100%{opacity:0}}
+.rfx11-stamp b{color:#fff;background:#e11d48;box-shadow:0 0 0 3px #fff,0 0 0 6px #e11d48,0 4px 0 6px #0008;animation:rfxStamp .9s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes rfxStamp{0%{opacity:0;transform:scale(3) rotate(-20deg)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.rfx11-zoom b{color:#ff6ab0;animation:rfxZoom .72s ease-out both}
+@keyframes rfxZoom{0%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.4)}40%,75%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.8)}}
+.rfx11-gold b{color:#fff36b;font-size:clamp(23px,7.6vw,34px)}
+@media(prefers-reduced-motion:reduce){.orb11,.rfx11{display:none}}
+.tableStage .live{position:relative}
+.streak11{position:absolute;right:-14px;top:-17px;font-style:normal;font-weight:900;font-size:12px;line-height:1;padding:3px 7px;border-radius:99px;color:#fff;background:linear-gradient(#ff8a00,#e11d48);box-shadow:0 0 0 2px #fff3,0 0 12px #ff6a00;white-space:nowrap;pointer-events:none}
+.streak11[data-hot="1"]{background:linear-gradient(90deg,#ff4d6d,#ffb300,#e11d48);background-size:200% 100%;animation:streakHot11 .8s linear infinite}
+.streak11.up11{animation:streakUp11 .4s cubic-bezier(.3,1.8,.5,1)}
+.streak11.up11[data-hot="1"]{animation:streakUp11 .4s cubic-bezier(.3,1.8,.5,1),streakHot11 .8s linear .4s infinite}
+@keyframes streakUp11{0%{transform:scale(2)}100%{transform:none}}
+@keyframes streakHot11{to{background-position:200% 0}}
+
 /* Human resources — keep the question in view while the answer lands. */
 .hrRound.ex11{
  width:min(93%,540px);margin:auto;min-height:100svh;
@@ -3488,7 +3535,7 @@ async function unanimous17(g,data){
  const el=document.createElement('section'),quiet=reduce();
  // Five looks for 満場一致, picked at random (user, 2026-12-17): A original, B 異議なし,
  // C 挙手, D 議事録ハンコ, and a rare rainbow E about one time in ten.
- const variant=Math.random()<.1?'e':'abcd'[chance(4)];
+ const variant=Math.random()<.1?'e':'abc'[chance(3)]; // 議事録 version removed (user, 2026-12-17)
  data={...data,variant,ids:(g.ids||[]).length>=5?g.ids:[1,2,3,4,5]};
  el.className='show17 v17-'+variant+' '+lead22(g).theme+' style17-'+group+(quiet?' calm17':'');
  el.setAttribute('aria-label','満場一致　必殺技 '+data.name+'　'+rows.join('')+'　＋'+points+'点');
@@ -7438,6 +7485,41 @@ function showRound(g){
  if(!g.demo&&t<5){seen[id]=(seen[id]||0)+1;save('seen',seen)}
 }
 const stages=[0,10,25,43,65,90];
+function gaugeAt(score,target){
+ const next=[target,1417,1500].find(n=>score<n),start=next===target?0:next===1417?target:1417;
+ return next?100*(score-start)/(next-start):100
+}
+// Each stopped column sends glowing orbs from the reels into the gauge, which fills on arrival (user's reference, 2026-12-17).
+function feed11(g,from,score,gain){
+ const gauge=$('.gauge3'),fill=$('.gauge3 i'),live=$('.live');
+ if(!gauge||!from)return;
+ const land=()=>{if(game!==g||!gauge.isConnected)return;fill.style.width=gaugeAt(score,g.target)+'%';gauge.classList.remove('gulp11');void gauge.offsetWidth;gauge.classList.add('gulp11');live.classList.remove('gulp11');void live.offsetWidth;live.classList.add('gulp11')};
+ if(reduce()){land();return}
+ const a=from.getBoundingClientRect(),b=gauge.getBoundingClientRect();
+ const tx=b.left+b.width*Math.min(1,gaugeAt(score,g.target)/100),ty=b.top+b.height/2;
+ const n=gain>0?(lite?4:6):1;
+ for(let k=0;k<n;k++){
+  const o=document.createElement('i');o.className='orb11'+(k===0&&gain>0?' tag11':'');
+  if(k===0&&gain>0)o.textContent='+'+gain;
+  const x=a.left+a.width*(.2+.6*Math.random()),y=a.top+a.height*(.3+.4*Math.random());
+  o.style.cssText=`left:${x}px;top:${y}px`;document.body.append(o);
+  const mx=(x+tx)/2+(Math.random()-.5)*160,my=Math.min(y,ty)-40-Math.random()*80;
+  o.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:`translate(calc(${mx-x}px - 50%),calc(${my-y}px - 50%)) scale(1.25)`,opacity:1,offset:.45},{transform:`translate(calc(${tx-x}px - 50%),calc(${ty-y}px - 50%)) scale(.5)`,opacity:.9}],{duration:520+k*45,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{o.remove();if(k===0)land()};
+ }
+}
+// A different, quick effect each time a column stops. It never holds the game (user, 2026-12-17).
+const pops11=['キュイン！','ドン！','ズバッ！','論破！','ナイス！','冴えてる！','いいね！','それな！','キレてる！','刺さった！'];
+function reelFx11(top,bottom,red,force){
+ if(reduce()||!top)return;
+ const a=top.getBoundingClientRect(),b=(bottom||top).getBoundingClientRect();
+ const el=document.createElement('div'),kind=red?'gold':force||['pop','ring','stars','bolt','stamp','rainbow','zoom'][chance(7)];
+ el.className='rfx11 rfx11-'+kind;el.setAttribute('aria-hidden','true');
+ el.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${b.bottom-a.top}px;--r:${(Math.random()*24-12).toFixed(1)}deg`;
+ const word=red?'キタ！':pops11[chance(pops11.length)];
+ el.innerHTML=kind==='stars'?Array.from({length:8},(_,i)=>`<i style="--i:${i}">★</i>`).join('')+`<b>${word}</b>`:kind==='ring'||kind==='rainbow'?'<i></i><i></i><b>'+word+'</b>':'<b>'+word+'</b>';
+ document.body.append(el);setTimeout(()=>el.remove(),kind==='stamp'?900:760);
+ if(kind==='bolt'||red)mix.cue('lock2',.35,0,'effect',1.6);
+}
 function updateGoal(g){
  const next=[g.target,1417,1500].find(n=>g.score<n);
  const start=next===g.target?0:next===1417?g.target:1417;
@@ -7544,7 +7626,12 @@ async function launch(g){
   windows[j].className='window locked'+(reels[j]===7?' red':'');
   mix.lock(j);
   if(!still)fx.lock(windows[j],j);
-  if(j===c+cols){mix.ping(c);countTo(live,before+Math.round(points*c/cols),before+Math.round(points*(c+1)/cols),160)}
+  if(j===c+cols){
+   const from=before+Math.round(points*c/cols),to=before+Math.round(points*(c+1)/cols);
+   mix.ping(c);countTo(live,from,to,420);
+   feed11(g,windows[c],to,+hr(to)-+hr(from)>0?(+hr(to)-+hr(from)).toFixed(1):0);
+   if(!still&&!(c===cols-1&&jackpot))reelFx11(windows[c],windows[j],reels[c]===7&&reels[j]===7);
+  }
   if(j===2&&reach&&!still){
    machine.classList.add('reach');
    board.textContent='全員賛成まであと１人！';
@@ -7577,6 +7664,11 @@ async function launch(g){
  machine.className='machine landed t'+tier;
  board.innerHTML=`${label}<strong>＋${points}点</strong>`;
  $('.self-line b').textContent=combo>1?'あなた　好回答 '+combo+'連続':'あなた';
+ // A streak chip by the score keeps a run of good answers in view (user's reference, 2026-12-17).
+ {const live=$('.live');let chip=live.querySelector('.streak11');
+  if(combo>1){if(!chip){chip=document.createElement('em');chip.className='streak11';live.append(chip)}
+   chip.textContent=combo+'連続！';chip.classList.remove('up11');void chip.offsetWidth;chip.classList.add('up11');chip.dataset.hot=combo>=4?'1':''}
+  else chip?.remove()}
  $('.self-line p').textContent=answer;
  $('.self-line').classList.add('answered');
  root.classList.toggle('hot',g.boost>0);

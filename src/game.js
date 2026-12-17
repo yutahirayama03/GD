@@ -524,7 +524,7 @@ async function unanimous17(g,data){
  const el=document.createElement('section'),quiet=reduce();
  // Five looks for 満場一致, picked at random (user, 2026-12-17): A original, B 異議なし,
  // C 挙手, D 議事録ハンコ, and a rare rainbow E about one time in ten.
- const variant=Math.random()<.1?'e':'abcd'[chance(4)];
+ const variant=Math.random()<.1?'e':'abc'[chance(3)]; // 議事録 version removed (user, 2026-12-17)
  data={...data,variant,ids:(g.ids||[]).length>=5?g.ids:[1,2,3,4,5]};
  el.className='show17 v17-'+variant+' '+lead22(g).theme+' style17-'+group+(quiet?' calm17':'');
  el.setAttribute('aria-label','満場一致　必殺技 '+data.name+'　'+rows.join('')+'　＋'+points+'点');
@@ -4474,6 +4474,41 @@ function showRound(g){
  if(!g.demo&&t<5){seen[id]=(seen[id]||0)+1;save('seen',seen)}
 }
 const stages=[0,10,25,43,65,90];
+function gaugeAt(score,target){
+ const next=[target,1417,1500].find(n=>score<n),start=next===target?0:next===1417?target:1417;
+ return next?100*(score-start)/(next-start):100
+}
+// Each stopped column sends glowing orbs from the reels into the gauge, which fills on arrival (user's reference, 2026-12-17).
+function feed11(g,from,score,gain){
+ const gauge=$('.gauge3'),fill=$('.gauge3 i'),live=$('.live');
+ if(!gauge||!from)return;
+ const land=()=>{if(game!==g||!gauge.isConnected)return;fill.style.width=gaugeAt(score,g.target)+'%';gauge.classList.remove('gulp11');void gauge.offsetWidth;gauge.classList.add('gulp11');live.classList.remove('gulp11');void live.offsetWidth;live.classList.add('gulp11')};
+ if(reduce()){land();return}
+ const a=from.getBoundingClientRect(),b=gauge.getBoundingClientRect();
+ const tx=b.left+b.width*Math.min(1,gaugeAt(score,g.target)/100),ty=b.top+b.height/2;
+ const n=gain>0?(lite?4:6):1;
+ for(let k=0;k<n;k++){
+  const o=document.createElement('i');o.className='orb11'+(k===0&&gain>0?' tag11':'');
+  if(k===0&&gain>0)o.textContent='+'+gain;
+  const x=a.left+a.width*(.2+.6*Math.random()),y=a.top+a.height*(.3+.4*Math.random());
+  o.style.cssText=`left:${x}px;top:${y}px`;document.body.append(o);
+  const mx=(x+tx)/2+(Math.random()-.5)*160,my=Math.min(y,ty)-40-Math.random()*80;
+  o.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:`translate(calc(${mx-x}px - 50%),calc(${my-y}px - 50%)) scale(1.25)`,opacity:1,offset:.45},{transform:`translate(calc(${tx-x}px - 50%),calc(${ty-y}px - 50%)) scale(.5)`,opacity:.9}],{duration:520+k*45,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{o.remove();if(k===0)land()};
+ }
+}
+// A different, quick effect each time a column stops. It never holds the game (user, 2026-12-17).
+const pops11=['キュイン！','ドン！','ズバッ！','論破！','ナイス！','冴えてる！','いいね！','それな！','キレてる！','刺さった！'];
+function reelFx11(top,bottom,red,force){
+ if(reduce()||!top)return;
+ const a=top.getBoundingClientRect(),b=(bottom||top).getBoundingClientRect();
+ const el=document.createElement('div'),kind=red?'gold':force||['pop','ring','stars','bolt','stamp','rainbow','zoom'][chance(7)];
+ el.className='rfx11 rfx11-'+kind;el.setAttribute('aria-hidden','true');
+ el.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${b.bottom-a.top}px;--r:${(Math.random()*24-12).toFixed(1)}deg`;
+ const word=red?'キタ！':pops11[chance(pops11.length)];
+ el.innerHTML=kind==='stars'?Array.from({length:8},(_,i)=>`<i style="--i:${i}">★</i>`).join('')+`<b>${word}</b>`:kind==='ring'||kind==='rainbow'?'<i></i><i></i><b>'+word+'</b>':'<b>'+word+'</b>';
+ document.body.append(el);setTimeout(()=>el.remove(),kind==='stamp'?900:760);
+ if(kind==='bolt'||red)mix.cue('lock2',.35,0,'effect',1.6);
+}
 function updateGoal(g){
  const next=[g.target,1417,1500].find(n=>g.score<n);
  const start=next===g.target?0:next===1417?g.target:1417;
@@ -4580,7 +4615,12 @@ async function launch(g){
   windows[j].className='window locked'+(reels[j]===7?' red':'');
   mix.lock(j);
   if(!still)fx.lock(windows[j],j);
-  if(j===c+cols){mix.ping(c);countTo(live,before+Math.round(points*c/cols),before+Math.round(points*(c+1)/cols),160)}
+  if(j===c+cols){
+   const from=before+Math.round(points*c/cols),to=before+Math.round(points*(c+1)/cols);
+   mix.ping(c);countTo(live,from,to,420);
+   feed11(g,windows[c],to,+hr(to)-+hr(from)>0?(+hr(to)-+hr(from)).toFixed(1):0);
+   if(!still&&!(c===cols-1&&jackpot))reelFx11(windows[c],windows[j],reels[c]===7&&reels[j]===7);
+  }
   if(j===2&&reach&&!still){
    machine.classList.add('reach');
    board.textContent='全員賛成まであと１人！';
@@ -4613,6 +4653,11 @@ async function launch(g){
  machine.className='machine landed t'+tier;
  board.innerHTML=`${label}<strong>＋${points}点</strong>`;
  $('.self-line b').textContent=combo>1?'あなた　好回答 '+combo+'連続':'あなた';
+ // A streak chip by the score keeps a run of good answers in view (user's reference, 2026-12-17).
+ {const live=$('.live');let chip=live.querySelector('.streak11');
+  if(combo>1){if(!chip){chip=document.createElement('em');chip.className='streak11';live.append(chip)}
+   chip.textContent=combo+'連続！';chip.classList.remove('up11');void chip.offsetWidth;chip.classList.add('up11');chip.dataset.hot=combo>=4?'1':''}
+  else chip?.remove()}
  $('.self-line p').textContent=answer;
  $('.self-line').classList.add('answered');
  root.classList.toggle('hot',g.boost>0);
