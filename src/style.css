@@ -2197,19 +2197,17 @@ body:has(.film15) header{visibility:hidden}
 /* B 異議なし: the table's five faces pop in across the top, each with a word; the hero steps in after. */
 .v17-b .wash17:before{background:radial-gradient(ellipse at 50% 30%,#2b2a63,#0a0820 70%);opacity:.92}
 .v17-b .crest17,.v17-b .tech17{display:none}
-.v17-b .portrait17{animation-delay:.95s}
-.v17-b .hero17{opacity:.9}
-.agree17{position:absolute;top:4%;left:50%;translate:-50% 0;width:104%;display:flex;justify-content:center;gap:.6em;z-index:4;pointer-events:none}
+.v17-b .portrait17{animation-delay:.15s}
+.agree17{position:absolute;top:44%;left:50%;translate:-50% 0;width:104%;display:flex;justify-content:center;gap:.6em;z-index:4;pointer-events:none}
 .agree17>div{width:19.6em;display:flex;flex-direction:column;align-items:center;animation:agree17 .3s calc(.12s + var(--i)*.17s) cubic-bezier(.2,1.5,.45,1) both}
-.agree17 figure{margin:0;width:100%;height:24em;overflow:hidden;border-radius:2em 2em 0 0;background:linear-gradient(#ffe36b,#ff8a1f);border:.5em solid #fff;box-shadow:0 .6em 0 #2a0b2f}
+.agree17 figure{margin:0;width:100%;height:17em;overflow:hidden;border-radius:2em 2em 0 0;background:linear-gradient(#ffe36b,#ff8a1f);border:.5em solid #fff;box-shadow:0 .6em 0 #2a0b2f}
 .agree17 img{display:block;width:118%;margin:-1em 0 0 -9%;height:auto}
 .agree17 p{margin:0 0 .5em;padding:.45em .5em;background:#fff;color:#1a0d38;border-radius:1em;font:900 3.3em/1.1 Zen,sans-serif;white-space:nowrap;position:relative;box-shadow:0 .15em 0 #2a0b2f}
 .agree17 p:after{content:"";position:absolute;left:50%;bottom:-.45em;translate:-50% 0;border:.3em solid transparent;border-top-color:#fff;border-bottom:0}
-.agree17>div:nth-child(even){margin-top:4em}
+.agree17>div:nth-child(even){margin-top:2em}
 @keyframes agree17{from{transform:translateY(-60%) scale(.4);opacity:0}to{transform:none;opacity:1}}
 /* C 挙手: five hands shoot up from the bottom with light behind; they reach once more at the end. */
 .v17-c .wash17:before{background:repeating-conic-gradient(from -5deg at 50% 100%,#fffbe0cc 0deg,#fff0 3deg 9deg),radial-gradient(ellipse at 50% 100%,#fff6c0,var(--low) 45%,#1a0330 80%);opacity:.85}
-.v17-c .hero17{opacity:.45}
 .v17-c .crest17{display:none}
 .hands17{position:absolute;inset:auto -4% 0;height:62%;display:flex;justify-content:space-around;align-items:flex-end;z-index:1;pointer-events:none}
 .hands17 i{display:block;width:17em;transform-origin:50% 100%;rotate:calc((var(--i) - 2) * 7deg);animation:hands17 .42s calc(.22s + var(--i)*.05s) cubic-bezier(.2,1.4,.45,1) both,reach17 .35s 2.15s ease-out both}
@@ -2219,16 +2217,17 @@ body:has(.film15) header{visibility:hidden}
 @keyframes reach17{50%{transform:translateY(-7%)}to{transform:translateY(-3%)}}
 /* D 議事録ハンコ: a white minutes sheet; your words are written on it and a big red seal slams down. */
 .v17-d .wash17:before{background:radial-gradient(ellipse at 50% 45%,#3c3452,#120a1d 75%);opacity:.95}
-.v17-d :is(.hero17,.crest17,.title17,.tech17){display:none}
-.paper17{position:absolute;left:50%;top:47%;translate:-50% -50%;width:88em;height:64%;background:repeating-linear-gradient(#fffdf4 0 6.2em,#c8d6ee 6.2em 6.45em);border-radius:1em;box-shadow:0 1.5em 0 #0006,0 0 0 .6em #e9dcc0;z-index:1;rotate:-2deg;animation:paper17 .35s .1s cubic-bezier(.2,1.2,.4,1) both,shake17 .4s 1.3s both}
+.v17-d :is(.crest17,.tech17){display:none}
+.v17-d .title17{top:34%}
+.paper17{position:absolute;left:50%;top:61%;translate:-50% -50%;width:88em;height:38%;background:repeating-linear-gradient(#fffdf4 0 6.2em,#c8d6ee 6.2em 6.45em);border-radius:1em;box-shadow:0 1.5em 0 #0006,0 0 0 .6em #e9dcc0;z-index:1;rotate:-2deg;animation:paper17 .35s .1s cubic-bezier(.2,1.2,.4,1) both,shake17 .4s 1.3s both}
 .paper17 small{position:absolute;top:3em;left:5em;font:900 5em/1 Zen,sans-serif;color:#2b2550;letter-spacing:.2em;border-bottom:.12em solid #2b2550}
-.v17-d .quote17{top:44%;height:40%;animation:paper17 .3s .35s both}
+.v17-d .quote17{top:62%;height:30%;animation:paper17 .3s .35s both}
 .v17-d .quote17:before,.v17-d .quote17:after{display:none}
 .v17-d .sash17{background:#2b2550;color:#fff;clip-path:none;border-radius:.3em;top:0}
 .v17-d .words17 span{color:#151033;text-shadow:none;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",Zen,sans-serif;font-weight:900}
 .v17-d .words17 span:last-child{color:#c01030;text-shadow:none}
-.seal17{position:absolute;left:66%;top:62%;width:40em;aspect-ratio:1;translate:-50% -50%;z-index:5;border-radius:50%;border:1.8em double #d8102a;box-shadow:inset 0 0 0 .8em #d8102a33;display:grid;place-items:center;color:#d8102a;font:400 1em/1.05 var(--display);rotate:-14deg;mix-blend-mode:multiply;animation:seal17 .32s 1.25s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
-.seal17 span{font-size:11em;letter-spacing:.04em}
+.seal17{position:absolute;left:74%;top:70%;width:32em;aspect-ratio:1;translate:-50% -50%;z-index:5;border-radius:50%;border:1.8em double #d8102a;box-shadow:inset 0 0 0 .8em #d8102a33;display:grid;place-items:center;color:#d8102a;font:400 1em/1.05 var(--display);rotate:-14deg;mix-blend-mode:multiply;animation:seal17 .32s 1.25s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+.seal17 span{font-size:8.8em;letter-spacing:.04em}
 @keyframes paper17{from{transform:translateY(40%) scale(.7);opacity:0}to{transform:none;opacity:1}}
 @keyframes seal17{from{transform:scale(3.2);opacity:0}60%{opacity:1}to{transform:none;opacity:.92}}
 @keyframes shake17{20%{transform:translate(1.2em,-.8em)}45%{transform:translate(-1em,.7em)}70%{transform:translate(.5em,.3em)}}
