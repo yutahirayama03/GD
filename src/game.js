@@ -495,7 +495,8 @@ async function unanimous17(g,data){
  el.style.setProperty('--cut','url('+art[lead22(g).closeup]+')');
  el.innerHTML=stage17(data);
  const draw=paint17(el.querySelector('canvas')),cash=el.querySelector('.cash17 b');
- const duration=Math.max(4500,1960+rows.join('').length*109);
+ // 0.5s shorter than before (user, 2026-12-17).
+ const duration=Math.max(4000,1460+rows.join('').length*109);
  let last=-100,step=0;
  if(kind!=='slot'){mix.stop();mix.cue('vSeven',.91,.1)}
  if(quiet)mix.cue('gilded',.55);
@@ -1540,7 +1541,8 @@ async function film15(g,part,data={}){
  ${boss?'<div class="power15"><i></i></div><div class="specs15"><i></i><i></i></div>':''}
  ${speedLabel}`;
  const start=boss?(quiet?460:1070):0;
- const duration=boss?3320:rival?2490:Math.max(3280,1930+data.outcome.length*62);
+ // HR cuts run 0.5s shorter than before (user, 2026-12-17).
+ const duration=boss?2820:rival?1990:Math.max(2780,1430+data.outcome.length*62);
  const canvas=cut.querySelector('canvas'),counter=cut.querySelector('.points15 em');
  let glasses=false,played=false,landed=false,pay=false,last=-100;
  fx.clear();mix.stop();mix.duck(boss?0:.33,boss?3:.94);
@@ -2007,7 +2009,8 @@ async function spectacle11(g,hit,index,passed,assist){
  // A ninth of the original rate; the score-only cut-in is gone from the table (user, 2026-12-17).
  const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25)&&Math.random()<1/9;
  // Hold the answer on screen a moment only when a cut follows.
- if(barrage||passed||hit.extra)await waitMs(passed||hit.extra?1150:tier>2?720:440);
+ // 満場一致 and 覚醒 already had their show: go straight back to the table.
+ if(!jackpot&&!awaken&&(barrage||passed||hit.extra))await waitMs(passed||hit.extra?1150:tier>2?720:440);
  if(!live())return;
  if(barrage){await speech7(g,hit,index);if(!live())return}
  const evt=interruption11(g,turn),nodes=nodes11[idx11(g)];
@@ -3873,6 +3876,8 @@ document.addEventListener('click',e=>{
  if(popup.open||e.target.closest('button,header,dialog,a,input,select,textarea,summary'))return;
  // HR questions: a tap anywhere does what the big button says (answer, then next).
  if(screenName==='exam11'){exTap11();return}
+ // 内定 letter: a tap anywhere opens the result once its button is ready.
+ if(screenName==='signing'){const b=$('[data-act=sheet9]');if(b&&!b.disabled)sheet9();return}
  if(screenName!=='battle'||game.demo)return;
  spin()
 });
