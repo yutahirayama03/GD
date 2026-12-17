@@ -407,11 +407,18 @@ function stage17(data){
  const font=Math.min(90/Math.max(...widths),42/rows.length/1.19,11);
  const label=kind==='mash'?'<span>28連打</span>':Array.from({length:6},(_,i)=>`<svg viewBox="0 0 140 140" style="--i:${i}"><use href="#num7"/></svg>`).join('');
  const stars=Array.from({length:9},(_,i)=>`<i style="--x:${[8,92,31,88,15,64,6,81,47][i]}%;--y:${[33,30,45,52,57,34,13,6,27][i]}%;--wait:${(i*167)%1110}ms"></i>`).join('');
- return `<div class="wash17" aria-hidden="true"></div><div class="stage17">
+ const v=data.variant||'a',ids=data.ids||[1,2,3,4,5];
+ const lines=['異議なし！','それでいこう！','賛成！','完璧！','決まりだね！'];
+ const hand='<svg viewBox="0 0 60 200" aria-hidden="true"><path d="M14 200V104c-6-4-10-12-10-22V40c0-5 7-5 7 0v30h2V18c0-6 8-6 8 0v50h2V10c0-6 8-6 8 0v58h2V16c0-6 8-6 8 0v58l6-14c3-6 10-3 8 3l-9 33c-2 8-5 13-10 16v88z" fill="#ffd9b8" stroke="#3a1426" stroke-width="3"/><path d="M8 132h44v68H8z" fill="#1c2340" stroke="#3a1426" stroke-width="3"/><path d="M8 132h44v10H8z" fill="#fff"/></svg>';
+ const extra=v==='b'?`<div class="agree17" aria-hidden="true">${ids.slice(0,5).map((id,i)=>`<div style="--i:${i}"><p>${lines[i]}</p><figure>${sprite(id)}</figure></div>`).join('')}</div>`:
+  v==='c'?`<div class="hands17" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i style="--i:${i}">${hand}</i>`).join('')}</div>`:
+  v==='d'?`<div class="paper17" aria-hidden="true"><small>議事録</small></div><div class="seal17" aria-hidden="true"><span>満場<br>一致</span></div>`:
+  v==='e'?`<div class="rare17" aria-hidden="true">激レア</div>`:'';
+ return `<div class="wash17" aria-hidden="true"></div><div class="stage17">${extra}
  <div class="hero17" aria-hidden="true"><div class="portrait17"><i></i></div></div>
  <div class="crest17" aria-hidden="true">${label}</div>
  <div class="title17">${specialLogo17('満場一致')}</div>
- <div class="tech17"><div class="techInner17"><span>必殺</span><strong data-glyph="${name}" style="--sz:${Math.min(11.8,71/name.length)}">${name}</strong></div></div>
+ <div class="tech17"><div class="techInner17"><span>${data.variant==='e'?'超必殺':'必殺'}</span><strong data-glyph="${name}" style="--sz:${Math.min(11.8,71/name.length)}">${name}</strong></div></div>
  <div class="quote17"><div class="sash17">あなたの${group===3?'回答':'発言'}</div><div class="words17" style="--fs:${font};--count:${rows.length}">${rows.map((s,j)=>`<span style="--j:${j}">${s}</span>`).join('')}</div></div>
  <div class="praise17"><div class="cash17">＋<b>0</b><small>点</small></div><div class="tip17">${note}</div></div>
  <div class="stars17" aria-hidden="true">${stars}</div>
@@ -485,9 +492,13 @@ function paint17(canvas,group){
  }
 }
 async function unanimous17(g,data){
- const {points,rows,kind,group}=data;
+ let {points,rows,kind,group}=data;
  const el=document.createElement('section'),quiet=reduce();
- el.className='show17 '+lead22(g).theme+' style17-'+group+(quiet?' calm17':'');
+ // Five looks for 満場一致, picked at random (user, 2026-12-17): A original, B 異議なし,
+ // C 挙手, D 議事録ハンコ, and a rare rainbow E about one time in ten.
+ const variant=Math.random()<.1?'e':'abcd'[chance(4)];
+ data={...data,variant,ids:(g.ids||[]).length>=5?g.ids:[1,2,3,4,5]};
+ el.className='show17 v17-'+variant+' '+lead22(g).theme+' style17-'+group+(quiet?' calm17':'');
  el.setAttribute('aria-label','満場一致　必殺技 '+data.name+'　'+rows.join('')+'　＋'+points+'点');
  // 地蔵ちゃん has three 満場一致 portraits; pick one each time.
  const lead=lead22(g),win=lead.wins?lead.wins[chance(lead.wins.length)]:lead.win;
@@ -501,6 +512,13 @@ async function unanimous17(g,data){
  if(kind!=='slot'){mix.stop();mix.cue('vSeven',.91,.1)}
  if(quiet)mix.cue('gilded',.55);
  else{mix.win17();useSiren(20,.63,.02);buzz([35,36,50,27,70])}
+ const extra17={
+  b:[[150,()=>mix.cue('lock0',.5)],[320,()=>mix.cue('lock1',.5)],[490,()=>mix.cue('lock2',.5)],[660,()=>mix.cue('lock0',.55)],[830,()=>{mix.cue('lock2',.6);mix.cue('answerUp',.45)}]],
+  c:[[240,()=>{mix.cue('boom12',.6);buzz(30)}],[2150,()=>mix.cue('answerUp',.5)]],
+  d:[[1300,()=>{mix.cue('boom12',.85);mix.cue('lock2',.6);buzz([50,30,40])}]],
+  e:[[60,()=>{mix.cue('chorus4',.6);mix.cue('rewardWave',.5)}],[1200,()=>{mix.cue('winCoins',.6);mix.cue('glass12',.5);buzz([20,30,20])}]]
+ }[variant]||[];
+ let xstep=0;
  const times=[320,690,965,1510,2220];
  const beats=[
   ()=>{mix.cue('boom12',.66);mix.cue('gilded',.38);buzz(42)},
@@ -512,6 +530,7 @@ async function unanimous17(g,data){
  await playCut(g,el,duration,age=>{
   if(!quiet&&age-last>=25){draw(age);last=age}
   while(!quiet&&step<times.length&&age>=times[step])beats[step++]();
+  while(!quiet&&xstep<extra17.length&&age>=extra17[xstep][0])extra17[xstep++][1]();
   const progress=quiet?1:Math.max(0,Math.min(1,(age-1510)/710));
   const amount=Math.round(points*(1-(1-progress)**3));
   if(cash.textContent!==String(amount))cash.textContent=amount;
