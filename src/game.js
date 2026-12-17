@@ -376,15 +376,6 @@ function curtain(g){
  clearTimeout(g.revealTimer);g.root.querySelector('.spectacle')?.remove();
  g.root.classList.remove('reveal');
 }
-function headline(g,kind,headline,sub){
- if(reduce())return;
- const root=g.root,el=document.createElement('div');
- root.querySelector('.callout')?.remove();
- el.className='callout '+kind;
- el.innerHTML='<div><b>'+headline+'</b><small>'+sub+'</small></div>';
- root.querySelector('.machine').append(el);
- setTimeout(()=>el.remove(),kind==='climax'?1650:900);
-}
 const moves17=[[["目標設定",7,9],["対象の絞り込み",4],["現状把握",7],["制約整理",11],["ゴール共有",5,8],["論点整理",8,7],["課題の特定",7,9],["仮説出し",6,4],["反論を検証",7,6],["真因の特定",6,8],["施策立案",10,5],["対案提示",7,6],["意思決定",8,7],["撤退基準の設定",7,10],["議論をドライブ",10,7],["リスクの検証"],["実行計画"],["意思決定"],["工程分解",7,8],["指標の設定",12,10],["役割分担",7,7],["合意形成",10,5],["在庫管理",13,8],["条件の統一",7,10]],[["目標設定",9],["対象の絞り込み",9,8],["現状把握",7,7],["制約整理",10],["ゴール共有",9,6],["論点整理",7,11],["優先順位づけ",8],["仮説出し",9],["仮説検証",7,6],["真因の特定",11],["施策立案",6,5],["対案提示",8],["採算の見極め",10,6],["撤退基準の設定",7,8],["議論をドライブ",8,8],["実行計画"],["仮説検証"],["採算の見極め"],["仮説検証",7,9],["指標の設定",12,9],["役割分担",5,9,5],["現場との合意",8,10],["リスク管理",8,5,8],["条件の統一",10,6]],[["目標設定",6,7],["対象の絞り込み",9,4],["現状把握",8],["制約整理",7,6],["ゴール共有",5,8],["論点整理",6,6],["傾向の分析",8],["仮説出し",7],["反証",8,7],["課題の特定",6,6],["施策立案",8],["対案提示",7,5],["意思決定",8,5],["撤退基準の設定",10,7],["議論をドライブ",5,6],["効果検証"],["撤退基準の設定"],["意思決定"],["効果検証",10,7],["指標の設定",7,7],["実行計画",7,8,5],["合意形成",8,4,6],["リスク管理",7,9],["条件の統一",7,8]],[["目標の再定義",8],["範囲の明確化",9,6],["現状把握",8],["制約整理",11,6],["ゴール共有",8,7],["論点整理",9,9],["数値で裏付け",9],["仮説出し",6,8],["論点の絞り込み",7,5],["真因の特定",8,9],["施策立案",7,8],["対案提示",8,4],["優先順位づけ",10],["検証設計",8,7],["議論をドライブ",10],["業務改善"],["現場との合意"],["優先順位づけ"],["実態調査",6,8,9],["指標の設定",8,4,11],["引き継ぎ設計",4,8,8],["合意形成",11,6],["リスク管理",7,6,9],["情報管理",7,10,8]],[["言葉の定義",9],["範囲の明確化",9],["現状把握",7],["制約整理",10],["ゴール共有",6,7],["論点整理",8],["対象の絞り込み",9],["仮説出し",9,8],["反証",9],["真因の特定",9],["施策立案",9],["対案提示",8],["意思決定",7,7],["検証設計",9,4],["議論をドライブ",7],["合意形成"],["効果検証"],["優先順位づけ"],["効果検証",10,4,8],["指標の設定",8,8],["役割分担",9,8],["巻き込み",12,7],["リスク管理",10,6],["代替案の用意",6,7,6]],[["指標の定義",7],["対象の絞り込み",8,8],["数値で裏付け",7],["制約整理",10],["ゴール共有",9,8],["論点整理",5,10],["優先順位づけ",10,8],["仮説出し",6,6],["反証",10],["課題の特定",6],["施策立案",5,7],["対案提示",6,7],["意思決定",6,6],["検証設計",12,5],["議論をドライブ",5,6],["効果検証"],["人員の再配置"],["意思決定"],["仮説検証",9,9,6],["効果検証",11,4,8],["実行計画",10,4,11],["対象の拡張",5,8,8],["公平性の確保",9,5,8],["リスク管理",8,4,11]]];
 // Key the move to the actual statement, including HR probes with variable order.
 function source17(id,n){
@@ -505,7 +496,8 @@ async function unanimous17(g,data){
  const duration=Math.max(4500,1960+rows.join('').length*109);
  let last=-100,step=0;
  if(kind!=='slot'){mix.stop();mix.cue('vSeven',.91,.1)}
- mix.win17();useSiren(20,.63,.02);buzz([35,36,50,27,70]);
+ if(quiet)mix.cue('gilded',.55);
+ else{mix.win17();useSiren(20,.63,.02);buzz([35,36,50,27,70])}
  const times=[320,690,965,1510,2220];
  const beats=[
   ()=>{mix.cue('boom12',.66);mix.cue('gilded',.38);buzz(42)},
@@ -516,7 +508,7 @@ async function unanimous17(g,data){
  ];
  await playCut(g,el,duration,age=>{
   if(!quiet&&age-last>=25){draw(age);last=age}
-  while(step<times.length&&age>=times[step])beats[step++]();
+  while(!quiet&&step<times.length&&age>=times[step])beats[step++]();
   const progress=quiet?1:Math.max(0,Math.min(1,(age-1510)/710));
   const amount=Math.round(points*(1-(1-progress)**3));
   if(cash.textContent!==String(amount))cash.textContent=amount;
@@ -792,23 +784,42 @@ function tierStyle9(t){
 }
 async function offerScreen(g,offers,preview=false){
  if(game!==g)return;
- if(+hr(g.score)>=120){
+ // The gallery keeps the full intro. Players see all six offers immediately.
+ if(preview&&!reduce()&&+hr(g.score)>=120){
   await reveal18(g,offers);
   if(game!==g||screenName!=='honors18')return
  }
- g.offers=offers;g.offerPreview=preview;
+ g.offers=offers;g.offerPreview=preview;g.pick9=null;
  const tier=band9(offers[0].min);
- fx.clear();mix.stop('reel');mix.stop('reward');mix.mood('rush');mix.duck(.3,.88);mix.cue('envelope',.65);if(tier>=3){fx.finale(true);mix.cue('chorus4',.73,.28)}
- screen('offers',`<section class="decide9 ${tier>=3?"premium10":""}" style="${tierStyle9(tier)}">
- <div class="letterBox9"><div class="section9">${preview?'演出デモ　／　':''}${tier===4?"人事評価 MAX　特別選考":tier===3?"特別推薦　超難関枠解放":"GD 最終選考"}</div>
- <h1>内定 <b>６</b> 社！</h1>
- <div class="assess9">あなたの人事評価 <b>${hr(g.score)}</b></div>
- <p>入社する１社をタップ！</p>${preview&&tier===4?'<p class="choiceLegend9">どの会社を選んでも最高評価の演出！</p>':''}
- <div class="choices9">${offers.map((f,i)=>`<button data-act="accept9" data-id="${i}" style="${tierStyle9(band9(f.min))};--i:${i}">
- <span class="seal9">内定</span><span><small>${f.industry}　·　${f.min>=130?'伝説枠':f.min>=120?'超難関枠':f.role}</small><b>${pretty9(f.name)}</b></span><span class="need9">必要評価<b>${f.min}.0</b></span></button>`).join('')}</div>
- <small class="fiction9">${offerNote}</small>
- ${preview?'<button class="textlink" data-act="backGallery">演出一覧へ</button>':''}</div></section>`);
- for(let i=0;i<6;i++)mix.cue('lock'+i%3,.58,.16+i*.128,'reward',.94+i*.08)
+ fx.clear();mix.stop('reel');mix.stop('reward');mix.mood('rush');mix.duck(.3,.88);mix.cue('envelope',.65);
+ if(tier>=3)mix.cue('chorus4',.73,.28);
+ screen('offers',`<section class="decide9 shortlist9">
+ <div class="offerList9">
+  <div class="offerHeading9">
+   <div><small>${preview?'演出デモ':tier===4?'伝説枠 解放':tier===3?'超難関枠 解放':'最終評価'}</small><h1>６社内定！</h1></div>
+   <div><small>人事評価</small><strong>${hr(g.score)}</strong></div>
+  </div>
+  <h2>入社する１社を選ぼう</h2>
+  <div class="candidates9" role="group" aria-label="入社先の候補">
+  ${offers.map((f,i)=>`<button data-act="pick9" data-id="${i}" aria-pressed="false">
+   <span class="check9" aria-hidden="true"></span>
+   <span><small>${f.industry}　${f.min>=130?'伝説枠':f.min>=120?'超難関枠':f.role}</small><b>${pretty9(f.name)}</b></span>
+   <span><small>必要評価</small><b>${f.min}.0</b></span>
+  </button>`).join('')}</div>
+  <small class="fiction9">${offerNote}</small>
+  ${preview?'<button class="textlink" data-act="backGallery">演出一覧へ</button>':''}
+  <div class="decideAction9"><button class="next9" data-act="accept9" disabled>入社先を選択してください</button></div>
+ </div></section>`);
+ for(let i=0;i<6;i++)mix.cue('lock'+i%3,.46,.05+i*.08,'reward',.94+i*.08)
+}
+function pick9(i){
+ const g=game;
+ if(screenName!=='offers'||!g?.offers?.[i])return;
+ g.pick9=i;
+ document.querySelectorAll('.candidates9 button').forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
+ const btn=$('[data-act="accept9"]');
+ btn.textContent=g.offers[i].name+'に決める';
+ btn.disabled=false
 }
 function pretty9(name){
  const splitNames={'マッキンゼー・アンド・カンパニー':['マッキンゼー・','アンド・カンパニー'],'ボストン コンサルティング グループ':['ボストン','コンサルティング','グループ'],'サントリーホールディングス':['サントリー','ホールディングス'],'ソニー・インタラクティブエンタテインメント':['ソニー・','インタラクティブ','エンタテインメント'],'ベイン・アンド・カンパニー':['ベイン・アンド・','カンパニー']};
@@ -827,16 +838,15 @@ function tryOffer9(i){
  
  offerScreen(g,firms,true)
 }
-async function accept9(i){
- const g=game;
- if(screenName!=='offers'||!g?.offers?.[i])return;
- const f=g.offers[i];
- g.accepted=f.id;if(!g.offerPreview){
+async function accept9(){
+ const g=game,f=g?.offers?.[g.pick9];
+ if(screenName!=='offers'||!f)return;
+ g.accepted=f.id;
+ if(!g.offerPreview){
   const collection=new Set(read('offerBook9',[]));
-  g.offers.forEach(n=>collection.add(n.id));save('offerBook9',[...collection]);
-  g.accepted=f.id
+  g.offers.forEach(n=>collection.add(n.id));save('offerBook9',[...collection])
  }
- if(+hr(g.score)>=120){
+ if(g.offerPreview&&!reduce()&&+hr(g.score)>=120){
   await reveal18(g,g.offers,f);
   if(game!==g||screenName!=='decision18')return
  }
@@ -859,12 +869,12 @@ function openSeal(g,f){
  <canvas class="coins9"></canvas><button class="btn primary showSheet9" data-act="sheet9" disabled>総合結果を見る ▶</button></section>`);
  const root=$('.signing9'),can=root.querySelector('canvas'),coins=$('.coins9');
  const alive=()=>game===g&&screenName==='signing'&&root.isConnected;
- const start=performance.now(),openAt=quiet||rare?0:1220;
+ const start=performance.now(),openAt=quiet||rare?0:g.offerPreview?1220:300;
  let ready=false,burst=false,stamped=false,finished=false;
  function frame(now){
   if(!alive())return;
   const elapsed=Math.max(0,now-start),u=elapsed-openAt;
-  if(!ready&&(quiet||rare||elapsed>=273)){
+  if(!ready&&(quiet||rare||!g.offerPreview||elapsed>=273)){
    ready=true;root.classList.add('delivered9');mix.cue('envelope',rare?.49:.76,0,'reward',rare?1.08:1.23);
   }
   if(u>=0&&!burst){
@@ -883,11 +893,11 @@ function openSeal(g,f){
    if(rare){fx.finale(true);mix.cue('winCoins',.68)}
    if(max){mix.cue('gilded',.74,.83);mix.cue('vOffer',.95,.9,'offerVoice')}
   }
-  if(!finished&&(quiet||u>(rare?2700:2140))){
+  if(!finished&&elapsed>=500){
    finished=true;const button=root.querySelector('button');button.disabled=false;
-   if(!g.offerPreview)button.focus({preventScroll:true})
+   if(!g.offerPreview&&document.activeElement===app)button.focus({preventScroll:true})
   }
-  if(!finished||!quiet&&u<5200)requestAnimationFrame(frame)
+  if(!finished||!quiet&&u<(g.offerPreview?5200:2200))requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame)
 }
@@ -1022,6 +1032,7 @@ async function topic18(g,practice=false){
  let drawn=-100,k=0;
  mix.stop();mix.mood('battle');mix.sting(id%3);mix.cue('rushIn',.58);buzz(22);
  await playCut(g,el,4140,age=>{
+  if(quiet)return;
   if(k===0&&age>=274){k++;mix.cue('boom12',.66);mix.cue('vGo',.78);buzz(55)}
   if(k===1&&age>=672){k++;mix.cue('glass12',.62);useSiren(3,.46);buzz([21,29,60])}
   if(k===2&&age>=1110){k++;mix.cue('lock2',.55)}
@@ -1107,9 +1118,26 @@ function map11(g,t,focus=-1){
  <div class="hint11">${t>=10?'<s>× '+nodes[3]+'</s>': ''}${t>=5?g.info.goal[Math.min(2,Math.floor(t/5)-1)]:'条件をそろえよう　・　タップで状況を見る'}</div></button>`
 }
 function details11(){
- const g=game;if(!g?.info)return;
- const n=g.log.length-15*g.st;
- modal(g.info.title,`<p>架空のケース</p><p>${g.info.context}</p>${stages11.map((s,k)=>`<article class="entry"><b>${s}</b><p>${n>=5*(k+1)?g.info.goal[k]:'議論中'}</p></article>`).join('')}<p>人事メモ　論理 IQ ${g.iq}　協働 EQ ${g.eq}</p><button class="btn" data-act="close">議論へ戻る</button>`)
+ const g=game;
+ if(!g?.info)return;
+ const n=g.log.length,[judge,weight]=judges11[g.judge];
+ const stats=skillNames.map((name,j)=>{
+  const value=g.stats[j];
+  return `<span>${name} <b>${value}</b>　${letters[stages.filter(x=>value>=x).length-1]}</span>`;
+ }).join('');
+ const notes=g.log.map((hit,i)=>{
+  const {scene,role,id}=g.rounds[i];
+  return `<article class="entry"><small>${i+1} / 15　${role}・${nameOf23(id)}　＋${hit.points}点</small><p>${scene[0]}</p><b>あなた「${scene[hit.tier+1]}」</b></article>`;
+ }).reverse().join('');
+ modal('今回の議事録',`<div class="minutes">
+  <small>卓 #${g.code}　／　${n} 発言</small><h3>${g.info.title}</h3><p>${g.info.context}</p>
+  ${stages11.map((s,k)=>`<article class="entry"><b>${s}</b><p>${n>=5*(k+1)?g.info.goal[k]:n>=5*k?'議論中':'これから'}</p></article>`).join('')}
+  <h3>人事の注目ポイント</h3>
+  <p>${judge}　論理 ${weight}：協働 ${10-weight}</p>
+  <p>IQ ${g.iq}　EQ ${g.eq}　合計 ${g.score}点</p>
+  <div class="skillTotals">${stats}</div>
+  <h3>今回の発言</h3>${notes||'<p>判定後に発言が残ります。</p>'}
+  <button class="btn primary" data-act="close">戻る</button></div>`);
 }
 function interruption11(g,n){
  const type=idx11(g),nodes=nodes11[type];
@@ -1122,7 +1150,7 @@ function interruption11(g,n){
 }
 function judge11(g,h,i){
  if(g.demo)return h;
- const n=i%15+1,k=h.tier,ratio=judges11[g.judge][1]/10,avg=h.points/6;
+ const n=i%15+1,k=h.tier,ratio=judges11[g.judge][1]/10;
  const iqRaw=h.gains[0]+h.gains[4]+h.gains[5],eqRaw=h.points-iqRaw;
  let iq=iqRaw*2,eq=eqRaw*2,bonus=0,move='';
  if(k<=1&&/3C|MECE|横文字/i.test(g.rounds[i].scene[k+1]))iq*=.35;
@@ -1138,69 +1166,10 @@ function judge11(g,h,i){
  }
  const base=Math.round((iq*ratio+eq*(1-ratio))*1.5);
  const points=Math.max(0,base+bonus);
- g.iq+=Math.round(iq/2);g.eq+=Math.round(eq/2);
  return {...h,points,move,delta:points-base,axes:[Math.round(iq/2),Math.round(eq/2)]}
-}
-function impact12(el,glass=false,power=1){
- mix.cue(glass?'glass12':'boom12',.86,0,'effect',glass?1.22:.71);
- mix.cue(glass?'coins':'crack',.58,.045,'effect',glass?1.5:.63);
- mix.cue(glass?'answerUp':'rewardWave',.53,.13);
- buzz(glass?[18,30,24]:[42,20,38]);
- if(reduce())return;
- const layer=document.createElement('div');layer.className='debris12';el.append(layer);
- const count=Math.floor(34*power);
- for(let i=0;i<count;i++){
-  const a=i/count*6.283,r=(.22+Math.random()*.55)*Math.min(innerWidth*1.6,innerHeight);
-  const shard=document.createElement('i');layer.append(shard);
-  shard.style.cssText=`--h:${glass?180+chance(55):20+chance(44)};width:${5+chance(glass?29:15)}px;height:${14+chance(65)}px`;
-  const tr=(p,y)=>`translate(${Math.cos(a)*r*p}px,${Math.sin(a)*r*p+y}px) rotate(${a*57+90+p*250}deg) rotateY(${p*425}deg)`;
-  shard.animate([{transform:tr(.04,0),opacity:1},{transform:tr(.79,12),opacity:1,offset:.42},{transform:tr(1,148),opacity:0}],{duration:640+chance(540),fill:'both'})
- }
- setTimeout(()=>layer.remove(),1240)
-}
-async function card11(g,title,body,mode,ms,sub='',who=null){
- const el=document.createElement('div');
- el.className='impact12 '+mode+(who!==null?' with12':'');
- el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
- app.append(el);
- if(mode==='alarm'){mix.cue('brake',.65);mix.cue('glass12',.43);}
- else if(mode==='save')mix.cue('letter',.72);
- else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
- await waitMs(ms);el.remove()
-}
-// The teammate behind a 援護 line, from the first name it starts with.
-function helper11(g,name){
- const k=names11[idx11(g)%3].indexOf(name);
- return k<0?null:g.ids[k]
 }
 // Rivals go by their 二つ名 only (no first names).
 const nameOf23=id=>cast[id]?.[0]??'';
-const names11=[['タクミ','ケント','レイカ','ミホ','ハルキ'],['ユウト','ショウ','アヤカ','ナナ','リク'],['ダイキ','レン','ソラ','カホ','マナ']];
-async function pre11(g,i){
- const evt=interruption11(g,i+1);
- if(!i)await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
- if(evt&&game===g&&screenName==='battle')await invade16(g,i,evt)
-}
-async function resolve11(g,i,h){
- const n=i+1,evt=interruption11(g,n),nodes=nodes11[idx11(g)],live=()=>game===g&&screenName==='battle';
- if(n%5===0){
-  $('.path11').innerHTML=map11(g,n);
-  await card11(g,n===15?'最終提案！':'合意成立！',g.info.goal[n/5-1],'gold',2640,stages11[n/5-1]+(h.delta===10?'　＋10点':''));
-  return
- }
- if(evt&&h.tier>=3){
-  const k=evt[0];
-  await card11(g,['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass',1950)
- }else if(h.tier<2&&n-(g.lastSave11??-9)>=3&&Math.random()<.3){
-  // Teammates step in now and then, not after every low roll (display only; scores are unchanged).
-  g.lastSave11=n;
-  const [name,line]=g.rounds[i].save.split('「');
-  const who=helper11(g,name);
-  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',2450,'',who)
- }
- if(live()&&h.move.startsWith('クラッシャー'))await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(h.delta>=0?'＋':'')+h.delta+'点')
-}
-
 const drama14=[
  ['司会','話が止まらない！','要点を一言で！','長話を一言に要約！','要点','letter'],
  ['戦コン','勝手に予算追加！','予算内に戻せ！','追加予算を撤回！','予算内','brake'],
@@ -1242,7 +1211,7 @@ function counter14(box,g,t,weak,strong){
  scene.innerHTML=`<div class="before14">${emblem16(t,false)}<s>${rivals16[t][2]}</s></div><b class="arrow14">▶</b><div class="after14">${emblem16(t,true)}<b>${weak?'仲間が援護！':def[3]}</b></div>`;
  if(t===3&&!weak)scene.insertAdjacentHTML('beforeend',`<div class="team14">${[0,...g.ids].map((id,i)=>`<div style="--n:${i}">${sprite(id)}</div>`).join('')}</div>`);
  mix.cue('signed',.48);
- if(reduce())return;
+ if(reduce()||!g.practice)return;
  const sweep=document.createElement('div');sweep.className='sweep14 sweep'+t%4;box.append(sweep);
  const y=scene.getBoundingClientRect();
  sweep.style.top=y.top+y.height/2+'px';
@@ -1577,7 +1546,12 @@ async function film15(g,part,data={}){
  else if(rival){mix.cue(['brake','alert','thump','rushIn'][t%4],.78);buzz([23,32,14])}
  else{mix.cue(['crack','gilded','glass12','chorus3'][t%4],.72);buzz([32,22,32])}
  await playCut(g,cut,start+duration,age=>{
-  if(boss&&!quiet&&!glasses&&age>678){
+  if(quiet){
+   cut.classList.add('live15');
+   if(reply){cut.classList.add('pay15');counter.textContent=data.bonus}
+   return
+  }
+  if(boss&&!glasses&&age>678){
    glasses=true;cut.classList.add('glint15');mix.cue('letter',.72,0,'effect',1.54)
   }
   if(age<start)return;
@@ -1610,6 +1584,27 @@ async function film15(g,part,data={}){
 }
 
 
+// Wait for a pause before assigning a different meaning to a tap. This is
+// only used at state boundaries, never inside the timed vote.
+async function freshInput16(alive,delay=280){
+ let until=performance.now()+delay;
+ const held=new Set();
+ function activity(e){
+  if(e.type==='keydown'&&![' ','Enter'].includes(e.key))return;
+  if(e.type==='blur'||e.type==='visibilitychange')held.clear();
+  if(e.type==='pointerdown')held.add(e.pointerId);
+  else if(e.type.startsWith('pointer'))held.delete(e.pointerId);
+  until=Math.max(until,performance.now()+240)
+ }
+ const types=['pointerdown','pointerup','pointercancel','keydown','blur','visibilitychange'];
+ for(const type of types)window.addEventListener(type,activity,true);
+ try{
+  while(alive()&&(held.size||performance.now()<until))await waitMs(Math.max(50,until-performance.now()));
+  return alive()
+ }finally{
+  for(const type of types)window.removeEventListener(type,activity,true)
+ }
+}
 async function exam11(g,k){
  if(game!==g)return;
  if(k===0)agenda16(g);
@@ -1619,33 +1614,23 @@ async function exam11(g,k){
  const {line}=g.agenda[k];
  const ex=g.exam={k,type,answer,question,simple,source,last,ready:false};
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.42,1);
- screen('exam11',`<section class="ex11 ex12 qn${last?2:k%2}">
- <div class="exTop">${judges11[g.judge][0]}　${k+1}/${g.agenda.length} <small>評価 ${hr(g.score)}</small></div>
- ${map11(g,15,focus)}
- <div class="ask11">${examiner16(g)}<h2>${question}</h2></div>
+ screen('exam11',`<section class="ex11 ex12 hrRound ${last?'lastQuestion':''}">
+ <div class="exTop"><span>人事質問　${k+1} / ${g.agenda.length}</span><small>人事評価 ${hr(g.score)}</small></div>
+ <button class="agreement16" data-act="details11"><span>${stages11[focus]}での合意</span>${g.info.goal[focus]}</button>
+ <div class="ask11">${examiner16(g)}<div><small>${judges11[g.judge][0]}</small><h2>${question}</h2></div></div>
  ${scene14(g,type,line)}
- <div class="exReels">${skillNames.map((s,j)=>`<div class="s${j}"><small>${s}</small><b>${numeral(7)}</b></div>`).join('')}</div>
- <div class="response11" aria-live="polite"> <div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
- <button class="btn primary" data-act="exTap11" disabled>人事が注目中…</button></section>`);
- const box=$('.ex11'),alive=()=>game===g&&box.isConnected;
- if(k===0)await film15(g,'boss');
+ <div class="exReels" aria-hidden="true">${skillNames.map((s,j)=>`<div class="s${j}"><small>${s}</small><b>–</b></div>`).join('')}</div>
+ <div class="response11" aria-live="polite" aria-atomic="true"><div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
+ <button class="btn primary" data-act="exTap11" disabled>質問中…</button></section>`);
+ const box=$('.ex11'),alive=()=>game===g&&g.exam===ex&&box.isConnected;
+ if(g.practice&&k===0&&!reduce())await film15(g,'boss');
  if(!alive())return;
- mix.cue('letter',.69);mix.duck(.62,1.5);
- box.classList.add('focus15');
- await waitMs(1250);if(!alive())return;
- box.classList.remove('focus15');
- // The rival's cut-in before an HR question plays about half the time.
- if(Math.random()<.5){await film15(g,'rival',{line});if(!alive())return}
+ mix.cue('letter',.59);mix.duck(.62,1.5);
+ if(g.practice&&!reduce()&&Math.random()<.5){await film15(g,'rival',{line});if(!alive())return}
  enter14(box,type);
- const button=$('[data-act=exTap11]');button.disabled=false;button.textContent=rivals16[type][1];
- box.classList.add('whirl11');ex.ready=true;
- mix.spinStart(last);
- setTimeout(()=>{if(alive()&&ex.ready)mix.stop('reel')},2900);
- function spinDigits(){
-  if(!alive()||!ex.ready)return;
-  box.querySelectorAll('.exReels b').forEach(b=>b.innerHTML=numeral(chance(10)));if(!reduce())setTimeout(spinDigits,93)
- }
- spinDigits()
+ if(!await freshInput16(alive))return;
+ const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent='答える';
+ ex.ready=true
 }
 async function exTap11(){
  const g=game;if(screenName!=='exam11'||!g?.exam?.ready||popup.open)return;
@@ -1659,14 +1644,14 @@ async function exTap11(){
  const digits=Array.from({length:6},()=>jackpot?7:chance(10)),sum=digits.reduce((x,y)=>x+y,0),strong=sum>=27,weak=sum<16;
  const box=$('.ex11'),alive=()=>g===game&&box.isConnected;
  const reels=box.querySelectorAll('.exReels b');
- mix.stop('reel');mix.cue('winding',.44);
+ mix.spinStart(last);mix.cue('winding',.44);box.classList.add('whirl11');
  for(let i=0;i<6;i++){
-  await waitMs(reduce()?30:i===5?380:102);if(!alive())return;
-  for(let j=i;j<6;j++)reels[j].innerHTML=numeral(j===i?digits[i]:chance(10));
+  await waitMs(reduce()?24:i===5?260:110);if(!alive())return;
+  for(let j=i;j<(reduce()?i+1:6);j++)reels[j].innerHTML=numeral(j===i?digits[i]:chance(10));
   reels[i].classList.add('locked12');mix.lock(i);buzz(12);
   if(i===4&&strong)mix.cue('rise',.7)
  }
- box.classList.remove('whirl11');box.classList.add('solve'+type, strong?'win12':'hit12');
+ mix.stop('reel');box.classList.remove('whirl11');box.classList.add('solve'+type, strong?'win12':'hit12');
  const credit=strong&&type===2?10:0;
  g.exRaw+=sum*2+credit+(jackpot?55:0);
  const bonus=Math.round(g.exRaw*3/g.agenda.length)+(last?15:0)-g.exScore;
@@ -1675,16 +1660,15 @@ async function exTap11(){
  button.textContent=weak?'仲間がフォロー！':'あなたの切り返し！';
  if(strong&&!g.practice)save('quotes7',[{stage:stageName(g.st)+' EX'+(k+1),name:'人事',pts:bonus,q:question,a:answer,move:jackpot?winData17(g,'hr',k,answer,bonus).name:null},...read('quotes7',[])].slice(0,100));
  if(jackpot)await unanimous17(g,winData17(g,'hr',k,outcome,bonus));
- // HR answers below 好回答 (sum 27) skip the cut-in and go straight to the result.
- else if(strong)await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
+ else if(strong&&g.practice&&!reduce())await film15(g,'answer',{weak,strong,jackpot,bonus,outcome});
  if(!alive())return;
  counter14(box,g,type,weak,strong);
  const area=box.querySelector('.response11');
  area.classList.add('reveal14');
  area.innerHTML=`<div class="answer14">${sprite(weak?g.ids[4]:0)}<b>${weak?'２番手':jackpot?'あなた・大当たり':'あなた'}　＋<em>${bonus}</em>点</b></div><div>${outcome}</div>`;
- $('.exTop small').textContent='評価 '+hr(g.score);
- await waitMs(350);if(!alive())return;
- button.textContent=last?'最終評価を見る！':'次の質問へ ▶';button.disabled=false;g.exam.done=true;g.exam.ready=true
+ $('.exTop small').textContent='人事評価 '+hr(g.score);
+ if(!await freshInput16(alive,330))return;
+ button.textContent=last?'最終評価を見る':'次の質問へ';button.disabled=false;g.exam.done=true;g.exam.ready=true
 }
 
 const samples16=[[4,2],[0,4],[3,4],[4,4],[0,6],[0,9],[0,13],[4,13]];
@@ -1903,33 +1887,38 @@ async function guestDemo(id){
  if(game===g&&screenName==='guestDemo')backGallery();
 }
 // Random votes interrupt the 15 turns. HR questions close the game.
-async function collect(g,hit,index,priority){
- const active=()=>game===g&&screenName==='battle';
- g.paying=true;
- const btn=$('.drive span');
- btn.textContent='人事評価中！';
+async function collect(g,hit,index,passed){
+ const turn=index+1,vote=g.votes.find(v=>v.turn===turn);
+ const final=turn===TURNS,checkpoint=turn%5===0;
  logLine(g,hit,index);
- if(!reduce()&&!hit.jackpot&&!hit.awaken)await waitMs(priority?1150:hit.tier>2?720:440);
- if(!active())return;
- // The word barrage plays for every キレキレ and only now and then for 好印象; never on 満場一致, which has its own show.
- const barrage=!hit.jackpot&&(hit.tier>=3||hit.tier===2&&Math.random()<.25);
- if(barrage){await speech7(g,hit,index);if(!active())return}
- const id=g.showOrder[index],layer=hit.tier>2||hit.factor===2?(id+11+g.st)%36:-1;
- // Low rolls just add their points: the score cut-in plays from 好印象 up, and not right after a word barrage.
- if(!barrage&&(hit.tier>=2||hit.jackpot||hit.awaken)){
-  await scoreCinema(id,hit.points,g.score-hit.points,g.score,active,layer,false,false,hit,g.rounds[index].scene[hit.tier+1]);
-  if(!active())return
+ const note=$('.turnNote');
+ const boost=g.boost?'次の'+g.boost+'回は得点２倍':'';
+ const assist=hit.tier<2&&turn-(g.lastSave11??-9)>=3&&Math.random()<.3;
+ if(checkpoint){
+  note.textContent=(final?'最終提案':'合意')+'　'+g.info.goal[turn/5-1];
+ }else if(turn===1&&!boost){
+  note.textContent='次からは回転中に１回だけ予約できます';
+ }else if(boost||passed||hit.move){
+  note.textContent=boost||(passed?'選考突破！':hit.move);
+ }else if(assist){
+  g.lastSave11=turn;
+  note.textContent='仲間「'+g.rounds[index].save.split('「').at(-1);
+ }else{
+  note.textContent=turn<5?'盤面のタップでも次の発言へ':'合意　'+g.info.goal[Math.floor(index/5)-1];
  }
- curtain(g);updateGoal(g);
- if(!reduce())countTo($('.live strong'),g.score-hit.points,g.score,270);
- const turn=index%15+1;
- await resolve11(g,index,hit);
- if(!active())return;
- const vote=g.votes.find(v=>v.turn===turn);
- if(vote){g.queue=false;signalLoss(g,vote.heart);return}
- if(turn===15){g.queue=false;exam11(g,0);return}
- btn.textContent=g.boost?'FEVER ×２':turn===14?'ラスト！':'回す！';
- g.paying=false;
+ if(checkpoint&&boost)$('.self-line b').textContent='あなた　'+boost;
+ const hold=checkpoint?850:vote||g.queue?760:170;
+ await waitMs(hold);
+ if(game!==g||screenName!=='battle')return;
+ // Keep the journal open until the reader decides to return.
+ if(popup.open)await new Promise(resolve=>popup.addEventListener('close',resolve,{once:true}));
+ if(game!==g||screenName!=='battle')return;
+ if(vote){g.voteCancelled=!!g.queue;g.queue=false;signalLoss(g,vote.heart);return}
+ if(final){g.queue=false;exam11(g,0);return}
+ const next=g.queue&&!document.hidden;
+ g.busy=g.paying=g.queue=false;
+ turnAction(g,'次の発言へ');
+ if(next)spin();
 }
 // Omen, entrance and backing scene travel together with an actual GD question.
 const interrogations=[
@@ -2089,6 +2078,7 @@ function revealQuestion(g,kind){
  const {index,phase,row,call}=prompt16(g,kind);
  const [question,...answers]=[row.scene[0],'えっと…',...row.scene.slice(1)];
  g.question8={kind,who,index,title:stages11[phase]+"　"+call,question,answers,bg,second,tint};
+ if(!g.practice||reduce()){mash(g);return}
  screen('question',`<section class="question8 q${kind}" style="--a:${tint.a};--b:${tint.b}">
  <canvas></canvas><div class="split8"></div><div class="arc8"></div>
  <div class="challenger8">${sprite(who)}</div>
@@ -2124,11 +2114,18 @@ async function signalLoss(g,heart){
  popup.close();fx.clear();mix.stop();mix.duck(0,3.48);
  screenName='signal';g.paying=true;g.queue=false;
  const alive=()=>g===game&&screenName==='signal';
+ // The demo gallery still includes the complete dramatic introductions.
+ if(!g.practice||reduce()){
+  screen('signal',`<section class="voteIntro16"><div><span>${stages11[phase]}</span><h1>全員投票！</h1>
+  <p>4秒間、連打で賛成を集めよう</p>${g.voteCancelled?'<small>次の発言の予約を解除しました</small>':''}</div></section>`);
+  mix.cue('tube',.57);buzz(18);
+  if(await freshInput16(alive,reduce()?350:700))revealQuestion(g,kind);
+  return
+ }
  const tv=document.createElement('div');
  tv.className='powerOff';tv.setAttribute('aria-hidden','true');
  tv.innerHTML='<i></i><div class="heartPulse"><svg viewBox="0 0 320 92"><path d="M0 48H94L108 42L119 48H133L143 77L158 5L170 87L184 38L194 48H211Q225 27 239 48H320"/></svg></div>';
  app.append(tv);mix.cue('tube',.98);buzz(18);
- if(reduce()){await waitMs(170);if(alive())revealQuestion(g,kind);return}
  await waitMs(kind===0?1000:633);
  if(!alive())return;
  if(phrases){
@@ -2194,7 +2191,8 @@ function cutStorm(canvas,ms,kind,tint){
 async function voteBank(g,taps,bonus){
  if(g!==game||screenName!=='mash')return;
  if(!g.practice&&taps===mashMax)earn(4);g.tableTaps=taps;g.tableBonus=bonus;
- function settle17(){
+ async function settle17(){
+ if(!await freshInput16(()=>g===game&&['mash','voteResult'].includes(screenName),250))return;
  if(g.practice){showFinish(g,taps,bonus);return}
  g.totalTaps+=taps;g.totalBonus+=bonus;g.question8=null;
  if(g.log.length===15){exam11(g,0);return}
@@ -2212,7 +2210,8 @@ async function voteBank(g,taps,bonus){
   if(game===g&&screenName==='voteResult')settle17();
   return
  }
- const award='賛成票獲得！',duration=reduce()?620:2090;
+ if(!g.practice||reduce()){settle17();return}
+ const award='賛成票獲得！',duration=2090;
  screen('voteResult',`<section class="voteResult"><canvas></canvas>
  <div class="vBurst"><div class="vRow">${g.ids.map((id,i)=>`<span style="--i:${i}">${sprite(id)}</span>`).join('')}</div>
  <h1>${award}</h1><div class="voteCaption">${taps}連打</div>
@@ -2246,39 +2245,38 @@ function mash(g){
  popup.close();fx.clear();mix.stop();mix.duck(.19,1.03);mix.mood('rush');
  const phase=g.st,q=g.question8;
  const m=g.mash={st:phase,count:0,deadline:0,ended:false};
- screen('mash',`<section class="beatBox duel8" data-tier="0" style="--key:${tones8[0]};--accent:${q.tint.a}">
- <canvas></canvas><div class="shade"></div><div class="wave8"></div>
+ screen('mash',`<section class="beatBox duel8 vote16" data-tier="0" style="--key:${tones8[0]};--accent:${q.tint.a}">
+ <canvas aria-hidden="true"></canvas>
  <div class="beatStage">
  <div class="duelTop"><span>${g.lastEX?observer10():sprite(q.who)}</span><div><small>${stageName(phase)}　${q.title}</small><p>${q.question}</p></div></div>
- <h1>連打せよ！</h1>
+ <h1>全員投票！</h1>
  <div class="speechMeter"><div class="tierName"><b>Lv.0</b>　<span>地蔵</span></div><strong aria-live="polite">${q.answers[0]}</strong></div>
- <div class="voters">${g.ids.map(id=>`<span>${sprite(id)}</span>`).join('')}</div>
+ <div class="voters">${g.ids.map(id=>`<span>${sprite(id)}</span>`).join('')}<b>賛成 0 / 5</b></div>
  <div class="clock8"><div class="timeBar"><i></i></div><div class="tapTime"><span>4.00</span> 秒</div></div>
- <div class="orb"><div class="meterCircle"></div><button aria-label="連打する" class="smash">PUSH</button></div>
+ <div class="orb"><div class="meterCircle"></div><button aria-label="連打する" class="smash">連打する</button></div>
  <div class="tapPoints"><span>0</span><small> 連打</small>　<b>＋0</b><small> 点</small></div>
- <div class="tapRule">最初のタップで４秒スタート</div>
- <div class="tapMini">連打で回答進化　${mashMax}連打で＋${mashBonus}点</div>
+ <div class="tapRule">最初のタップから4秒間！</div>
+ <div class="tapMini">画面のどこでもOK　${mashMax}連打で追加＋${mashBonus}点</div>
  </div></section>`);
  const zone=$('.beatBox'),clock=$('.tapTime span'),bar=$('.timeBar i'),button=$('.smash'),counter=$('.tapPoints span'),gain=$('.tapPoints b'),hint=$('.tapRule'),ring=$('.meterCircle'),canvas=zone.querySelector('canvas');
  const meter=$('.speechMeter'),reply=meter.querySelector('strong'),rank=meter.querySelector('.tierName span');
  const alive=()=>game===g&&screenName==='mash'&&!m.ended&&zone.isConnected;
- const start=performance.now(),quiet=reduce();
+ const quiet=reduce();let lastPaint=0;
  mix.cue('enter4',.78);mix.cue('vVote',.91,.12,'speech',1.12);
- lightshow.draw(canvas,q.bg,.8);
+ if(!quiet)lightshow.draw(canvas,q.bg,.8);
  function evolve(step){
   zone.dataset.tier=step;zone.style.setProperty('--key',tones8[step]);
   zone.querySelectorAll('.voters span')[step-1].classList.add('voted');
-  reply.innerHTML=spoken8(q.answers[step]);reply.style.fontSize=q.answers[step].length>25?'1em':q.answers[step].length>18?'1.2em':'';
+  reply.textContent=q.answers[step];
+  zone.querySelector('.voters b').textContent='賛成 '+step+' / 5';
   rank.textContent=tiers8[step];meter.querySelector('b').textContent=step===5?'MAX':'Lv.'+step;
   if(step===5)zone.querySelector('h1').textContent='満場一致！';
   else if(step===4)zone.querySelector('h1').textContent='あと'+(mashMax-m.count)+'連打！';
   mix.cue('answerUp',.8,0,'tap',.78+step*.105);buzz([29,17,31]);
   if(quiet)return;
-  const startPose=['scale(1.57)','translateX(68%) skewX(-23deg)','translateY(80%) rotate(12deg)','perspective(600px) rotateX(84deg)','scale(2.3) rotate(-11deg)'][step-1];
   meter.getAnimations().forEach(a=>a.cancel());
-  meter.animate([{transform:startPose,opacity:.32},{transform:'scale(.93)',opacity:1,offset:.52},{transform:'scale(1.06)',offset:.76},{transform:'none'}],{duration:step===5?365:235,easing:'ease-out'});
-  zone.querySelector('.wave8').animate([{scale:.05,opacity:.94},{scale:1.6,opacity:0}],{duration:548,easing:'ease-out'});
-  if(step>=3)fx.finale(false);else fx.strike();
+  meter.animate([{transform:'translateY(4px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
+  if(step===5)fx.finale(false);
  }
  function end(){
   if(!alive())return;
@@ -2292,15 +2290,16 @@ function mash(g){
   if(max){
    zone.querySelector('.tapTime').textContent='MAX';
    bar.style.transform='scaleX(1)'
-  }
+  }else{clock.textContent='0.00';bar.style.transform='scaleX(0)'}
   zone.querySelector('.tapMini').textContent=g.practice?'演出デモ　戦績には反映されません':mashTier(m.count)>=3?'この回答を名発言集に保存しました':mashTier(m.count)+'人が賛成！';
-  hint.textContent=max?'全員賛成！ 追加で＋'+mashBonus+'点！':'タイムアップ！';
+  hint.textContent=max?'全員賛成！ 追加で＋'+mashBonus+'点！':'人事評価 '+hr(g.score)+'　獲得 '+bonus+'点';
+  reply.setAttribute('aria-label',reply.textContent+'。'+mashTier(m.count)+'人が賛成、'+bonus+'点。人事評価'+hr(g.score));
   if(!max)zone.querySelector('h1').textContent='投票終了！';
   button.textContent=max?'MAX!!':'終了';button.disabled=true;
   mix.stop();mix.duck(.1,.81);mix.cue('crack',.86);
   if(max){mix.cue('gilded',.79);mix.cue('answerUp',.53,0,'tap',1.3)}
-  mix.cue(max?'vMax':'vFinish',.89);fx.strike();
-  setTimeout(()=>{if(game===g&&screenName==='mash'&&zone.isConnected)voteBank(g,m.count,bonus)},max?1860:1270);
+  mix.cue(max?'vMax':'vFinish',.89);if(!quiet&&max)fx.strike();
+  setTimeout(()=>{if(game===g&&screenName==='mash'&&zone.isConnected)voteBank(g,m.count,bonus)},max?520:890);
  }
  function tap(){
   if(!alive()||popup.open)return;
@@ -2319,13 +2318,12 @@ function mash(g){
   mix.cue('knock',.74,0,'tap',.72+n*30/mashMax*.034,n%2?.27:-.27);buzz(13);
   if(next)evolve(tier);
   if(tier===4)zone.querySelector('h1').textContent='あと'+(mashMax-n)+'連打！';
-  if(n===10||n===20){zone.classList.add('gear'+n);useSiren(3,.53)}
+  if(n===10||n===20)mix.cue('coins',.44);
   if(!quiet){
    button.getAnimations().forEach(a=>a.cancel());
-   button.animate([{scale:'.83',translate:'0 7px'},{scale:'1.06'},{scale:'1'}],{duration:164});
-   const chip=document.createElement('i');chip.className='flyingPoint';chip.textContent='+'+(mashPoints(n)-mashPoints(n-1));
-   const side=n%2?1:-1;zone.append(chip);
-   chip.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate('+side*(55+chance(96))+'px,-155px) scale(1.35)'}],{duration:477,easing:'ease-out'}).onfinish=()=>chip.remove();
+   button.animate([{scale:'.92',translate:'0 3px'},{scale:'1'}],{duration:116});
+   gain.getAnimations().forEach(a=>a.cancel());
+   gain.animate([{opacity:.65},{opacity:1}],{duration:100});
   }
   if(n===mashMax)end()
  }
@@ -2339,9 +2337,10 @@ function mash(g){
    clock.textContent=(left/1000).toFixed(2);bar.style.transform='scaleX('+Math.min(1,left/4000)+')';
    if(!left){end();return}
   }
-  if(!quiet){
+  if(!quiet&&m.deadline&&now-lastPaint>=50){
+   lastPaint=now;
    const step=mashTier(m.count);
-   lightshow.draw(canvas,q.bg,(now-start)*(.00048+step*.00012)+m.count*.026,step>=4?q.second:step>=2?15:-1)
+   lightshow.draw(canvas,q.bg,(now-(m.deadline-4000))*(.00048+step*.00012)+m.count*.026,step>=4?q.second:step>=2?15:-1)
   }
   requestAnimationFrame(loop)
  }
@@ -2352,8 +2351,14 @@ function showFinish(g,taps,bonus,force){
  const type=force??(10+chance(5)),def=chapters9[type],shot=lightshow.shots[def[2]];
  const st=g.st,base=g.score-g.base-bonus,earned=base+bonus;
  g.reports.push({taps,bonus,base,earned,type,ex:g.exScore||0});
+ // Keep chapter replays for practice. In live games the result owns the breakdown.
+ if(!g.practice){
+  const offers=offerRoll(g);
+  if(offers.length)offerScreen(g,offers);else finish();
+  return
+ }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
- const next=g.exPreview?'練習一覧へ':g.practice?'演出一覧へ':(g.score>=g.target?'内定通知を開く':'総合結果を見る');
+ const next=g.exPreview?'練習一覧へ':'演出一覧へ';
  screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[lead22(g).art+st]})">
  <div class="finishArt"></div>
  <canvas></canvas>
@@ -2396,8 +2401,9 @@ function showFinish(g,taps,bonus,force){
 }
 function advance(){
  if(screenName!=='recap'||$('.onward').disabled)return;
- if(game.practice){if(game.exPreview){home();exList11();return}if(game.endPreview){home();shows9(1);return}if(game.votePreview){home();repertoire(true)}else backGallery();return}
- const offers=offerRoll(game);if(offers.length)offerScreen(game,offers);else finish();
+ if(game.exPreview){home();exList11();return}
+ if(game.endPreview){home();shows9(1);return}
+ if(game.votePreview){home();repertoire(true)}else backGallery()
 }
 function demo(){
  begin('2029',true);
@@ -2430,7 +2436,7 @@ function final10(g,r){
   if(!bg.isConnected||game!==g)return;
   const a=Math.max(0,t-start)/1000;
   lightshow.draw(bg,r.pass?peak?31:32:6,a*.55,r.pass?5:11);
-  if(a<5.2)requestAnimationFrame(frame)
+  if(a<2)requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame)
 }
@@ -3296,6 +3302,7 @@ function header(){
 let screenName,game,toastTimer;
 function screen(name,html){
  screenName=name;
+ document.body.dataset.screen=name;
  document.body.classList.toggle('play',name!=='home');
  header();
  app.innerHTML=html;app.focus({preventScroll:true});window.scrollTo(0,0);
@@ -3409,38 +3416,53 @@ function sendWords(root,type){
  }
  return contacts.sort((a,b)=>a-b)
 }
-// One timeline per cut. A tap changes its slope, never its position.
+// Only the dedicated skip control can finish a cut early.
 async function playCut(g,el,ms,render){
  app.append(el);
+ const quiet=reduce();
+ const duration=quiet?360:Math.min(ms,2200);
+ const rate=ms/duration;
+ const start=performance.now();
+ const skip=document.createElement('button');
+ skip.className='skipScene';
+ skip.textContent='結果を見る';
+ skip.hidden=true;
+ el.append(skip);
+ function setRate(animations){
+  for(const a of animations)if(a.playbackRate!==rate)a.playbackRate=rate;
+ }
  await new Promise(resolve=>{
-  let clock=performance.now(),age=0,rate=1;
-  function syncMotion(){
-   for(const a of el.getAnimations({subtree:true})){
-    if(a.playbackRate!==rate)a.playbackRate=rate
-   }
-  }
-  function tick(now){
-   age+=Math.max(0,now-clock)*rate;
-   clock=Math.max(clock,now)
-  }
-  // The x2 fast-forward was removed: a tap during a cut is simply swallowed.
-  function speedUp(){}
-  g.speedCut=speedUp;
-  el.addEventListener('click',e=>{e.stopPropagation();speedUp()});
+  let raf;
   function finish(){
-   if(g.speedCut===speedUp)g.speedCut=null;
-   el.remove();mix.stop('barrage8');if(game===g&&el.classList.contains('film15'))mix.stop('sting');resolve()
+   cancelAnimationFrame(raf);
+   if(g.speedCut===onSkip)g.speedCut=null;
+   el.remove();
+   if(g===game){
+    mix.stop('barrage8');
+    if(el.classList.contains('film15'))mix.stop('sting');
+   }
+   resolve();
   }
-  function run(t){
+  function onSkip(){if(!skip.hidden)finish()}
+  g.speedCut=onSkip;
+  el.addEventListener('click',e=>e.stopPropagation());
+  skip.onclick=onSkip;
+  function frame(now){
    if(!el.isConnected||game!==g){finish();return}
-   tick(t);
-   render(Math.min(age,ms));
-   if(rate===2)syncMotion();
-   if(age>=ms){requestAnimationFrame(finish);return}
-   requestAnimationFrame(run)
+   const elapsed=Math.max(0,now-start);
+   if(elapsed>=500&&skip.hidden)skip.hidden=false;
+   if(!quiet)render(Math.min(ms,elapsed*rate));
+   if(elapsed>=duration){finish();return}
+   raf=requestAnimationFrame(frame);
   }
-  requestAnimationFrame(run)
- })
+  if(quiet)render(ms);
+  else{
+   setRate(el.getAnimations({subtree:true}));
+   // Later CSS phases add animations. Only inspect the element that changed.
+   el.addEventListener('animationstart',e=>setRate(e.target.getAnimations()));
+  }
+  frame(start);
+ });
 }
 const speedLabel='';
 
@@ -3510,7 +3532,7 @@ const groups9=['発言 FEVER','ラウンド決着','内定演出'];
 const total9=()=>samples16.length+rivals16.length+lightshow.shots.length+spotlights.length+volleys.length+interrogations.length+fever9.length+chapters9.length+bands9.length;
 function shows9(k){
  const list=[fever9,chapters9,bands9][k];
- modal(groups9[k]+'　'+list.length+'種',`<div class="fine">${['好回答３連続・全７から突入。','各GDで５パターンのうち１つが登場。','デモでは６社から選択できます。最上位の演出は人事評価130.0の企業を選んでください。'][k]}</div><div class="repertoire8">
+ modal(groups9[k]+'　'+list.length+'種',`<div class="fine">${['好回答３連続・全７から突入。','３段階の決着演出を再生できます。','デモでは６社から選択できます。最上位の演出は人事評価130.0の企業を選んでください。'][k]}</div><div class="repertoire8">
  ${list.map(([n,d,a],i)=>`<button style="--a:${k===2?a:lightshow.shots[a].a}" data-act="${['feverDemo','endingDemo','offerDemo'][k]}" data-id="${i}"><small>${k===1?stageName(Math.floor(i/5)):pad(i+1)}</small><span><b>${n}</b>${d}</span><i>▶</i></button>`).join('')}</div>
  <button class="btn" data-act="gallery">演出デモに戻る</button>`)
 }
@@ -3670,7 +3692,7 @@ async function speech7(g,h,i,forced){
  let landed=false,drawn=false,beat=0;
  const duration=reduce()?1500:Math.max(h.tier>=3?2790:2440,contacts.at(-1)+360);
  await playCut(g,el,duration,age=>{
-  while(beat<13&&age>=113*beat){
+  while(contacts&&beat<13&&age>=113*beat){
    const k=beat++;
    mix.cue(k%4===3?'letter':'knock',.28,0,'barrage8',.75+k*.061,k%2?.52:-.52)
   }
@@ -3682,8 +3704,25 @@ async function speech7(g,h,i,forced){
  if(fever&&game===g)toast('FEVER！ 次の'+h.remaining+'回 獲得ポイント ×２')
 }
 
+// A drag or a touch begun on an earlier screen must never trigger a new action.
+let pointerOrigin;
+document.addEventListener('pointerdown',e=>{
+ if(e.isPrimary)pointerOrigin={x:e.clientX,y:e.clientY,screen:app.firstElementChild,dialog:popup.open};
+},true);
+document.addEventListener('pointercancel',()=>{pointerOrigin=null},true);
+document.addEventListener('pointermove',e=>{
+ const p=pointerOrigin;
+ if(p&&e.isPrimary&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10)p.drag=true;
+},true);
 document.addEventListener('click',e=>{
- if(popup.open||e.target.closest('button,header,dialog,a'))return;
+ const p=pointerOrigin;
+ pointerOrigin=null;
+ if(e.detail&&p&&(p.drag||p.screen!==app.firstElementChild||p.dialog!==popup.open)){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+document.addEventListener('click',e=>{
+ if(popup.open||e.target.closest('button,header,dialog,a,input,select,textarea,summary'))return;
  // HR questions: a tap anywhere does what the big button says (answer, then next).
  if(screenName==='exam11'){exTap11();return}
  if(screenName!=='battle'||game.demo)return;
@@ -3700,12 +3739,21 @@ function home(){
  homeCode23=String(Math.floor(Math.random()*10000)).padStart(4,'0');
  const topic=cases11[Number(homeCode23)%6].title;
  const bolt='<svg viewBox="0 0 100 140"><path d="M3 8h29v9h14v16h13v16h13v13H52l43 72-66-56v-9H18v-9H8V47h22z" fill="#ffab18" stroke="#0a0728" stroke-width="9"/><path d="M3 8h29v9h14v16h13v16h13v5H38l40 60-49-46H18V58H8V47h22z" fill="#ffe836"/></svg>';
- screen('home',`<section class="home">
- <h1 class="brand" aria-label="GDバトルロワイヤル"><span class="bolt">${bolt}</span><span class="bolt flip">${bolt}</span>${$('#logo').innerHTML}
+ screen('home',`<section class="lobby">
+ <h1 class="lobbyLogo" aria-label="GDバトルロワイヤル"><span class="bolt">${bolt}</span><span class="bolt flip">${bolt}</span>${$('#logo').innerHTML}
  <i class="star" style="top:2%;left:2%"></i><i class="star" style="top:81%;right:-5%;animation-delay:-2s"></i><i class="star" style="top:0;right:-2%;--size:4%"></i></h1>
- <div class="lineup" aria-hidden="true">${[19,18,0,1,22].map((id,i)=>`<div class="fighter" style="--delay:-${i*.37}s">${sprite(id)}${id?icon(['dots','wow','','glint','mad'][i],'emote'):`<span class="player">${tag22()}</span>`}</div>`).join('')}</div>
- ${journalNav}<div class="home-menu"><div class="topic23"><small>今回のお題</small><b>${topic}</b></div><div class="startModes"><button class="btn primary start" data-act="start"><b>スロットを回す！</b><small>人事評価 80 で内定</small></button></div>
- <div class="nav"><button data-act="gallery"><svg class="icon" viewBox="0 0 16 16"><path fill="#ff556e" d="M1 3h14v10H1z"/><path d="M6 5l5 3-5 3z" fill="#fff"/></svg>演出デモ</button><i></i><button data-act="help">${icon('book')}遊び方</button><i></i><button data-act="collection">${icon('people')}キャラ図鑑</button></div></div>
+ <div class="team" role="img" aria-label="今回の主人公は${lead22().name}">${[19,18,0,1,22].map((id,i)=>`<div class="fighter" style="--delay:-${i*.37}s">${sprite(id)}${id?icon(['dots','wow','','glint','mad'][i],'emote'):`<span class="player">${tag22()}</span>`}</div>`).join('')}</div>
+ <div class="lobbyMenu">
+  <div class="brief"><small>今回のお題</small><h2>${topic}</h2>
+  <p>発言15回＋人事質問　評価 <b>80.0</b> 以上で内定！</p></div>
+  <button class="start mainAction" data-act="start"><span>発言する</span></button>
+  <nav class="quickNav" aria-label="ゲームメニュー">
+   <button data-act="help">${icon('book')}遊び方</button>
+   <button data-act="library">${icon('cup')}記録</button>
+   <button data-act="collection">${icon('people')}キャラ図鑑</button>
+   <button data-act="gallery"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="#ff647c" d="M1 3h14v10H1z"/><path d="M6 5l5 3-5 3z" fill="#fff"/></svg>演出デモ</button>
+  </nav>
+ </div>
  </section>`);
 }
 home();
@@ -3878,6 +3926,7 @@ function lines(id,v,[shop,when,issue,plan,who]){
  return v===2&&extra[id]?extra[id]:source[id][v%2];
 }
 function modal(title,html){
+ cancelQueue();
  popup.innerHTML=`<div class="modal-head row"><h2 id="popupTitle">${title}</h2><button data-act="close" aria-label="閉じる">${icon('close')}</button></div><div class="modal-body">${html}</div>`;
  if(!popup.open)popup.showModal();
  popup.scrollTop=0;
@@ -3887,14 +3936,14 @@ function codeForm(){
 }
 function help(){
  modal('遊び方',`<button class="btn" data-act="settings">BGM・効果音・ボイスの設定</button><div class="guide" style="margin-top:18px"><p><b>01</b>１卓 × 15回の発言スロット</p>
- 主人公は地蔵ちゃんか熱血ルーキーを毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況と合意を確認できます。回すだけで自動回答！ リールは毎回最後まで回ります。全６題からランダムで１題。
+ 主人公は地蔵ちゃんか熱血ルーキーを毎回ランダムに決定。前提確認、課題の特定、施策立案を５回ずつ。最後は人事５タイプのうち１人が４〜６問を出題。質問数の差は得点換算で調整します。お題をタップすると状況、合意と今回の全発言を確認できます。回すだけで自動回答！ リールは毎回最後まで回ります。全６題からランダムで１題。
  <p><b>02</b>人事の注目ポイント</p>６リールの論理（IQ）と協働（EQ）を担当人事の比率で評価し、15発言用に得点を換算します。IQ・EQの表示は重み付け前の値です。
- <p><b>03</b>突然の全員投票！</p>15発言の途中で平均１回、ランダムに暗転。赤いボタンが出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ１点。５〜６連打ごとに回答が進化して１人が賛成。17連打から回答が名発言集に残ります。28連打で全員賛成。さらに12点！ スペースキーでも遊べます。
- <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で130.0。その先も上限なしで上がり、全国ランキングで競えます。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選び、結果をシェアできます。${offerNote}
+ <p><b>03</b>突然の全員投票！</p>15発言の途中で平均１回、ランダムに暗転。「連打する」が出たら、最初のタップで４秒間の連打スタート。画面のどこでも１タップ１点。５〜６連打ごとに回答が進化して１人が賛成。17連打から回答が名発言集に残ります。28連打で全員賛成。さらに12点！ スペースキーでも遊べます。
+ <p><b>04</b>内定をつかもう！</p>人事評価は30.0から。発言・連打・人事質問の合計が1020点で80.0、1250点で100.0、1500点で130.0。その先も上限なしで上がり、全国ランキングで競えます。120.0以上で超難関枠が登場！ 選考突破で内定６社から１社を選んで確定し、結果をシェアできます。${offerNote}
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
  <div>${symbols[0]}<span>６発言目以降、直近５発言の合計が150点以下なら一度だけ地蔵覚醒！ 全０が全８に変わり、次の発言は２倍。連打点は判定外。</span></div></div>
- 好回答は出目の合計27以上。連打で次の回転を予約できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
+ 好回答は出目の合計27以上。２〜14発言目の回転中にタップすると次の１回を予約できます。取消や議事録の表示で予約を解除できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
  </div>${screenName==='home'?codeForm():''}<p class="fine">架空の選考を題材にした１人用ゲームです。実際の採用評価とは関係ありません。</p>${privatePreview()&&location.protocol!=="file:"?'<a class="textlink center" href="./GD-Battle-Royale.html" download="GD-Battle-Royale.html">ゲーム本体を保存（HTML）</a>':''}`);
 }
 function history(){
@@ -3993,7 +4042,8 @@ async function wake21(g,i,hit){
  <div class="speech21"><small>${stages11[Math.floor(i/5)]}　／　${lead22(g).name}の発言</small><b style="--size:${line.length<=18?9.1:line.length<29?7.25:6.3}">${spoken8(line)}</b></div>
  <div class="pay21">＋<em>${hit.points}</em>点</div>
  </div>${shards18()}<canvas></canvas><div class="wipe18"></div></div>${speedLabel}`;
- mix.stop();mix.duck(0,.51);fx.clear();mix.cue('tube',.95);buzz(18);
+ mix.stop();mix.duck(0,.51);fx.clear();
+ if(!quiet){mix.cue('tube',.95);buzz(18)}
  const draw=paint17(el.querySelector('canvas'),0);
  let launched=false,lock=0,last=-100,paid=false;
  await playCut(g,el,intro+Math.max(3380,1460+line.length*96),age=>{
@@ -4001,10 +4051,13 @@ async function wake21(g,i,hit){
   if(time<0)return;
   if(!launched){
    launched=true;el.classList.add('lit21');
-   mix.mood('rush');mix.sting(2);mix.cue('glass12',.86);mix.cue('boom12',.73);
+   mix.mood('rush');
+   if(quiet){mix.cue('vAwake',.82);return}
+   mix.sting(2);mix.cue('glass12',.86);mix.cue('boom12',.73);
    mix.cue('vAwake',1,.03);useSiren(10,.62,.12);buzz([70,33,45])
   }
-  if(!quiet&&time-last>=28){draw(time+230);last=time}
+  if(quiet)return;
+  if(time-last>=28){draw(time+230);last=time}
   if(lock<hit.digits.length&&time>=260+lock*78){
    mix.cue('lock'+lock%3,.5,0,'reward',1+lock*.08);lock++
   }
@@ -4064,66 +4117,75 @@ function begin(code=codeOf(chance(10000)),preview=false,difficulty=0,direct=fals
  if(preview){renderBattle(g);return}
  Object.assign(g,g.groups[0]);
  // From the first screen's slot button: the お題 was already on screen, so go straight to the table and spin.
- if(direct){g.busy=false;renderBattle(g);requestAnimationFrame(()=>{if(game===g&&screenName==='battle')spin()});return}
+ if(direct){g.busy=false;renderBattle(g);spin();return}
  g.busy=true;topic18(g);
 }
 function renderBattle(g){
  const {topic,ids}=g.groups[g.st];g.ids=ids;g.topic=topic;g.info=g.groups[g.st].info;g.judge=g.groups[g.st].judge;g.exScore??=0;g.crashed??=false;
-
- screen('battle',`<section class="arcade hard six gd${g.st} ${g.boost?'hot':''}" aria-label="発言スロット">
- <div class="rays" aria-hidden="true"></div><div class="hud3">
- <div class="topline"><span class="kicker"></span><div class="rounds">${g.ids.map(id=>`<span title="${cast[id][0]}">${sprite(id)}</span>`).join('')}</div></div>
- <div class="totals"><div class="rank-badge">${letters[gradeOf(g.score)]}</div><div class="live"><small>人事評価</small><strong>30.0</strong></div><div class="milestone"><span></span><div class="gauge3"><i></i></div></div></div></div>
- <div class="path11"></div>
- <div class="exchange rival-line"><div class="actor"></div><div class="bubble"><b></b><p></p></div></div>
- <div class="machine" id="machine">
- <button class="arm24" data-act="spin" aria-label="レバーを引く"><i class="rail24"></i><i class="stick24"></i><i class="knob24"></i><small>TAP</small></button>
- <div class="board display" aria-live="polite"></div>
- <div class="edge-lamps" aria-hidden="true"></div><div class="reelbox">${skillNames.slice(0,g.width).map((skill,j)=>`<div class="stack s${j}"><div class="skill">${skillIcons[j]}${skill}</div>
- <div class="window" aria-hidden="true">${resting(g.prepared?g.log.at(-1).digits[j]:7)}</div>
- <div class="tally"><b>0</b><em></em><span>D</span></div><div class="bar"><i></i></div></div>`).join('')}</div>
- <div class="lights"></div>
- <div class="cut" aria-hidden="true"></div></div>
- <div class="exchange self-line"><div class="actor">${sprite(0)}</div><div class="bubble"><b>あなた</b><p aria-live="polite"></p></div></div>
- <div class="lever"><button class="drive" data-act="spin"><span>回す！</span></button></div>
- <div class="dimmer" aria-hidden="true"></div>
+ screen('battle',`<section class="arcade hard six tableStage ${g.boost?'hot':''}" aria-label="発言スロット">
+  <button class="topicBar" data-act="details11"><strong>${g.info.title}</strong><span>${icon('book')}議事録</span></button>
+  <div class="hud3">
+   <div class="turnRow"><b></b><span class="turnTrack" aria-hidden="true">${'<i></i>'.repeat(TURNS)}</span><strong></strong></div>
+   <div class="totals"><div class="live"><small>人事評価</small><strong>30.0</strong></div><div class="milestone"><span></span><div class="gauge3"><i></i></div></div></div>
+  </div>
+  <div class="exchange rival-line"><div class="actor"></div><div class="bubble"><b></b><p></p></div></div>
+  <div class="machine" id="machine">
+   <button class="arm24" data-act="spin" aria-label="レバーで発言する"><i class="rail24"></i><i class="stick24"></i><i class="knob24"></i></button>
+   <div class="board display"></div>
+   <div class="reelbox">${skillNames.slice(0,g.width).map((skill,j)=>`<div class="stack s${j}"><div class="skill">${skillIcons[j]}${skill}</div>
+    <div class="window" aria-hidden="true">${resting(g.prepared?g.log.at(-1).digits[j]:7)}</div>
+   </div>`).join('')}</div>
+  </div>
+  <div class="exchange self-line"><div class="actor">${sprite(0)}</div><div class="bubble"><b>あなた</b><p></p></div></div>
+  <div class="turnControls">
+   <div class="turnStatus">
+    <div class="turnNote"></div>
+    <button class="cancelQueue" data-act="cancelQueue" aria-label="次の発言の予約を取り消す" hidden>取消</button>
+   </div>
+   <button class="drive mainAction" data-act="spin"><span></span></button>
+  </div>
+  <div class="srOnly" role="status" aria-atomic="true"></div>
  </section>`);
- g.root=$('.arcade');g.root.querySelector('.cut').style.backgroundImage='url('+art[lead22(g).closeup]+')';
+ g.root=$('.arcade');
  showRound(g);updateGoal(g);
- g.stats.forEach((val,j)=>{
- const box=g.root.querySelector('.s'+j),k=stages.filter(x=>val>=x).length-1;
- box.querySelector('b').textContent=val;box.querySelector('.tally span').textContent=letters[k];
- box.querySelector('.tally span').dataset.lvl=k;box.querySelector('.bar i').style.width=(k===5?100:100*(val-stages[k])/(stages[k+1]-stages[k]))+'%';
- });
- if(g.boost)g.root.querySelector('.drive span').textContent='FEVER ×２';
- if(g.demo){$('.drive span').textContent='すぐに見る';$('.self-line p').textContent='大当たりの演出を体験！';}
- 
+ turnAction(g,g.demo?'すぐに見る':'発言する');
+ if(g.demo)$('.self-line p').textContent='大当たりの演出を体験！';
 }
+
+function turnAction(g,label,available=true){
+ const drive=g.root.querySelector('.drive');
+ drive.querySelector('span').textContent=label;
+ drive.disabled=!available;
+ const arm=g.root.querySelector('.arm24');
+ arm.disabled=!available;
+ arm.setAttribute('aria-label','レバー・'+label);
+ drive.classList.toggle('reserved',!!g.queue);
+ g.root.querySelector('.cancelQueue').hidden=!g.queue;
+}
+
 function showRound(g){
- const t=g.log.length%15,{id,scene}=g.rounds[g.log.length],panel=$('.rival-line');
- const last=t===14;
- $('.topline .kicker').innerHTML=g.demo?'<em class="demo">演出デモ</em>':`<em>${stageName(g.st)}</em> ${t+1}/15 <i>${stages11[Math.floor(t/5)]}</i>`;
- document.querySelectorAll('.rounds span').forEach((el,i)=>el.className=i===t%5?'now':i<t%5?'done':'');
- panel.querySelector('.actor').innerHTML=sprite(id);$('.path11').innerHTML=map11(g,t);
- panel.querySelector('b').innerHTML=(last?'<span class="boss">BOSS</span>':'')+g.rounds[g.log.length].role+'・'+nameOf23(id);
+ const t=g.log.length%TURNS,{id,scene,role}=g.rounds[g.log.length],panel=$('.rival-line');
+ $('.turnRow b').textContent=g.demo?'演出デモ':stages11[Math.floor(t/5)];
+ $('.turnRow strong').textContent=(t+1)+' / '+TURNS;
+ document.querySelectorAll('.turnTrack i').forEach((el,i)=>el.className=i===t?'now':i<t?'done':'');
+ panel.querySelector('.actor').innerHTML=sprite(id);
+ panel.querySelector('b').textContent=role+' ・ '+nameOf23(id);
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
- $('.self-line p').textContent=t?'発言中…':g.st?'ここから15発言！':'人事評価'+hr(g.target)+'で内定獲得！';
+ $('.self-line p').textContent=t?'発言中…':'出た目であなたの発言が決まる！';
  $('.self-line').classList.remove('answered');
- $('.board').textContent=last?'最終発言　全７率２倍':g.boost?'発言 FEVER ×２':t===5?'課題を特定！':t===10?'施策を立案！':'発言スロット';
+ const evt=interruption11(g,t+1);
+ $('.board').textContent=t===14?'最終発言　全７率２倍':g.boost?'発言 FEVER ×２':evt?evt[1]:'発言スロット';
+ $('.turnNote').textContent=g.boost?'得点２倍　残り'+g.boost+'回':t>=5?'合意　'+g.info.goal[Math.floor(t/5)-1]:'人事評価 80.0 で内定';
  if(!g.demo&&t<5){seen[id]=(seen[id]||0)+1;save('seen',seen)}
 }
 const stages=[0,10,25,43,65,90];
 function updateGoal(g){
- const gradeStops=g.mode.goals,k=gradeOf(g.score),remaining=(gradeStops[k+1]??g.score)-g.score;
- const badge=$('.rank-badge'),prev=badge.textContent;
- badge.textContent=letters[k];badge.className='rank-badge grade'+k;
  const next=[g.target,1417,1500].find(n=>g.score<n);
  const start=next===g.target?0:next===1417?g.target:1417;
- $('.milestone span').innerHTML=next?`${next===g.target?'内定':next===1417?'超難関':'MAX'}まで <b>あと${(+hr(next)-Number(hr(g.score))).toFixed(1)}</b>`:'最高評価 MAX！';
+ $('.milestone span').innerHTML=next?`${next===g.target?'内定':next===1417?'超難関':'評価130'}まで あと <b>${(+hr(next)-Number(hr(g.score))).toFixed(1)}</b>`:'人事評価 130.0 突破！';
  $('.gauge3 i').style.width=(next?100*(g.score-start)/(next-start):100)+'%';
  $('.live strong').textContent=hr(g.score);
- if(prev!==letters[k])badge.classList.add('level');
 }
 function countTo(node,from,to,duration=350){
  const fmt=node.closest('.live')?hr:n=>n;node.dataset.end=to;
@@ -4137,176 +4199,117 @@ function countTo(node,from,to,duration=350){
  }
  requestAnimationFrame(frame);
 }
-function pulse(g,j,value){
- const box=g.root.querySelector('.s'+j),tally=box.querySelector('.tally'),old=g.stats[j];
- const now=g.stats[j]=old+value,k=stages.filter(x=>now>=x).length-1;
- countTo(tally.querySelector('b'),old,now,265);
- tally.querySelector('em').textContent='+'+value;
- const rank=tally.querySelector('span');
- if(rank.textContent!==letters[k])rank.classList.add('level');
- rank.textContent=letters[k];rank.dataset.lvl=k;
- box.querySelector('.bar i').style.width=(k===5?100:100*(now-stages[k])/(stages[k+1]-stages[k]))+'%';
- box.classList.add('paid');
- if(!reduce()&&value)fly(box,g.root.querySelector('.live'),['#68efff','#ff8abb','#ffe145','#60ffba','#caa1ff','#ff7968'][j]);
-}
-function fly(box,target,color){
- const r=box.getBoundingClientRect(),b=target.getBoundingClientRect();
- const x=r.left+r.width/2,y=r.bottom-28,dx=b.left+b.width*.65-x,dy=b.top+b.height*.6-y;
- for(let j=0;j<5;j++){
- const dot=document.createElement('i');
- dot.className='fly';dot.style.cssText='left:'+x+'px;top:'+y+'px;color:'+color;
- const wiggle=chance(120)-60;
- app.append(dot);
- dot.animate([{transform:'scale(.2)'},{transform:'translate('+wiggle+'px,-45px) scale(1.3)',offset:.3},{transform:'translate('+dx+'px,'+dy+'px) scale(.2)',opacity:.1}],{duration:380+j*28,easing:'ease-out',fill:'backwards'}).onfinish=()=>dot.remove();
- }
-}
-function cutin(g,subtitle,title){
- const cut=g.root.querySelector('.cut');
- if(reduce())return;
- cut.innerHTML='<span>'+subtitle+'</span><b>'+title+'</b>';
- cut.classList.remove('show');void cut.offsetWidth;cut.classList.add('show');
-}
-function burst(tier){
- if(reduce()||tier<2)return;
- const machine=$('.machine');
- for(let i=0;i<(tier>2?28:12);i++){
- const angle=Math.PI*2*Math.random(),travel=85+chance(135);
- const p=document.createElement('i');
- p.className='sparkle';p.style.background=['#ffe341','#ff80bf','#fff','#63edff'][i%4];p.style.left=(18+chance(64))+'%';
- machine.append(p);
- p.animate([{transform:'translate(0,0) scale(.5)'},{opacity:1,offset:.5},{transform:'translate('+Math.cos(angle)*travel+'px,'+Math.sin(angle)*travel+'px) scale(1.3) rotate(120deg)',opacity:0}],{duration:450+chance(300),easing:'ease-out'}).onfinish=()=>p.remove();
- }
-}
-// A second press shortens the current spin without changing the draw.
-function waitStep(g,duration){
- return new Promise(resolve=>{
- const done=()=>{clearTimeout(timer);g.hurry=null;resolve()};
- const timer=setTimeout(done,g.fast?36:reduce()?75:duration);
- g.hurry=done;
- });
-}
 function buzz(ms){
  if(sound&&!reduce()&&navigator.vibrate)navigator.vibrate(ms);
 }
+// The queue holds one future intent. Changing context must never press the next screen.
+function cancelQueue(){
+ const g=game;
+ if(!g?.queue)return;
+ g.queue=false;
+ if(screenName==='battle'){
+  turnAction(g,g.reservable?'次を予約':'判定中…',g.reservable);
+  g.root.querySelector('.srOnly').textContent='予約を取り消しました';
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelQueue()});
+window.addEventListener('pagehide',cancelQueue);
+
 function spin(){
  const g=game;
- if(!g||screenName!=='battle')return;
- if(g.speedCut){g.speedCut();return}
- if(g.paying){if(!g.demo)g.queue=true;return}
- // A tap while the reels turn only reserves the next spin; the reels keep their own pace.
- if(g.busy){if(!g.demo)g.queue=true;return}
- if(g.demo&&g.log.length){begin(undefined,false,g.difficulty);return}
- if(g.log.length>=TURNS)return;
- launch(g);
+ if(!g||screenName!=='battle'||popup.open||document.hidden||g.speedCut)return;
+ if(g.busy||g.paying){
+  if(g.reservable&&!g.queue){
+   g.queue=true;
+   turnAction(g,'予約済み',false);
+   g.root.querySelector('.srOnly').textContent='次の発言を予約しました';
+  }
+  return;
+ }
+ if(g.demo&&g.log.length){begin(undefined,false,g.difficulty,true);return}
+ if(g.log.length<TURNS)launch(g);
 }
+
 async function launch(g){
- const arm=g.root?.querySelector('.arm24');
- if(arm){arm.classList.remove('pull24');void arm.offsetWidth;arm.classList.add('pull24')}
- g.busy=true;g.fast=false;g.queue=false;g.tension=false;
- const i=g.log.length,hit=judge11(g,roll(g),i),{tier,reels,points,combo,jackpot,awaken,factor}=hit;
- const root=g.root,machine=$('.machine'),btn=$('.drive span'),board=$('.board'),windows=[...root.querySelectorAll('.window')];
- const active=()=>g===game&&screenName==='battle';
- curtain(g);fx.clear();root.querySelector('.callout')?.remove();
- root.classList.remove('hype','quake','blackout');
- root.classList.toggle('last',i%15===14);$('.live').classList.remove('cashed');
- 
- note10('注目中');btn.textContent='止める！';root.classList.add('spinning');
- machine.style.removeProperty('--prize');machine.className='machine moving';
- root.querySelector('.cut').classList.remove('show');
- if(i%15&&!g.prepared)showRound(g);
- else $('.self-line p').textContent='発言中…';
+ const root=g.root,machine=$('.machine'),board=$('.board'),windows=[...root.querySelectorAll('.window')];
+ const active=()=>g===game&&screenName==='battle'&&root.isConnected;
+ const i=g.log.length,hit=judge11(g,roll(g),i);
+ const {tier,reels,points,combo,jackpot,awaken}=hit;
+ const still=reduce(),reach=reels.slice(0,-1).every(v=>v===7);
+ g.busy=true;g.queue=false;g.reservable=!g.demo&&i>0&&i<TURNS-1;
+ fx.clear();
+ if(i&&!g.prepared)showRound(g);
  g.prepared=false;
- if(!g.demo){await pre11(g,i);if(!active())return}
- if(!g.demo&&!interruption11(g,i+1)&&g.events[i]!==undefined&&!reduce()&&!g.quick){
-  g.paying=true;
-  await showGuest(g,g.rounds[i].id,g.events[i]);
-  if(!active())return;
-  g.paying=false;
- }
- root.querySelectorAll('.paid,.level').forEach(e=>e.classList.remove('paid','level'));
- root.querySelectorAll('.tally em').forEach(e=>e.textContent='');
- const still=reduce();
- mix.spinStart(i%15===14);buzz(8);
- if(i%15===14&&!g.fast)headline(g,'final','最終発言','全７率２倍');
+ if(i)$('.self-line p').textContent='発言中…';
+ note10('注目中');
+ turnAction(g,g.reservable?'次を予約':'発言中…',g.reservable);
+ root.classList.add('spinning');
+ machine.className='machine moving';
+ const arm=root.querySelector('.arm24');
+ arm.classList.remove('pull24');void arm.offsetWidth;arm.classList.add('pull24');
+ mix.spinStart(i===TURNS-1);buzz(8);
  windows.forEach((w,j)=>{
- w.className='window';
- if(!still){
- const strip=shuffled([0,1,2,3,4,5,6,7,8,9],chance).map(numeral).join('');
- w.innerHTML='<div class="rollingStrip" style="--speed:'+(460+45*j)+'ms">'+strip+strip+'</div>';
- }
+  w.className='window';
+  if(still){w.textContent='…';return}
+  const strip=shuffled([0,1,2,3,4,5,6,7,8,9],chance).map(numeral).join('');
+  w.innerHTML='<div class="rollingStrip" style="--speed:'+(460+45*j)+'ms">'+strip+strip+'</div>';
  });
- 
- const reach=reels.slice(0,-1).every(v=>v===7);
+ // Use deadlines so one slow frame doesn't add six delays.
+ const start=performance.now();
  for(let j=0;j<g.width;j++){
- await waitStep(g,j===0?(i%15===14?675:340):j===g.width-1&&reach?1250:g.difficulty?195:225);
- if(!active())return;
- if(j===g.width-1&&reach&&!g.fast&&!still){
- // No blackout before the last reel any more: just cut the reach sounds.
- mix.stop('reach');mix.stop('speech');
+  const last=j===g.width-1;
+  const due=still?75*(j+1):185+j*140+(last&&reach?510:0);
+  await waitMs(Math.max(0,start+due-performance.now()));
+  if(!active())return;
+  windows[j].innerHTML=resting(reels[j]);
+  windows[j].className='window locked'+(reels[j]===7?' red':'');
+  mix.lock(j);
+  if(!still)fx.lock(windows[j],j);
+  if(j===g.width-2&&reach&&!still){
+   machine.classList.add('reach');
+   board.textContent='全員賛成まであと１人！';
+   windows.at(-1).querySelector('.rollingStrip').getAnimations().forEach(a=>a.playbackRate=.35);
+   mix.reach();buzz([20,50,20]);
+  }
  }
- if(!active())return;
- windows[j].innerHTML=resting(reels[j]);
- windows[j].className='window locked'+(reels[j]===7?' red':'');
- mix.lock(j);fx.lock(windows[j],j);
- if(!awaken&&!reach)pulse(g,j,hit.gains[j]);
- if(j===g.width-2&&reach){
- g.tension=true;root.classList.add('tense');machine.classList.add('reach');
- board.textContent='全員賛成まであと１人！';
- if(!still&&!g.fast)windows.at(-1).querySelector('.rollingStrip').getAnimations().forEach(a=>a.playbackRate=.35);
- if(!g.fast&&!still){headline(g,'climax','合意目前！','あと１人！');mix.reach();useSiren(3,.61);}
- buzz([20,50,20]);
- }
- }
- g.tension=false;root.classList.remove('tense');root.querySelector('.climax')?.remove();
+ g.reservable=false;
+ g.paying=true;
+ if(!g.queue)turnAction(g,'判定中…',false);
  if(awaken){
- await wake21(g,i,hit);
- if(!active())return;
- windows.forEach(w=>{w.innerHTML=resting(8)});
+  await wake21(g,i,hit);
+  if(!active())return;
+  windows.forEach(w=>{w.innerHTML=resting(8)});
  }
- if(reach||awaken)hit.gains.forEach((v,j)=>pulse(g,j,v));
+ // Commit all six skill totals, IQ/EQ and the reply together. The journal can open mid-spin.
+ if(hit.axes){g.iq+=hit.axes[0];g.eq+=hit.axes[1]}
+ hit.gains.forEach((value,j)=>g.stats[j]+=value);
  const oldScore=g.score;
- note10(['様子見','メモ中','好印象','高評価','二重丸'][tier],tier>=3);
  g.log.push(hit);g.score+=points;g.combo=combo;g.bestCombo=Math.max(combo,g.bestCombo);g.boost=hit.remaining;
  const passed=oldScore<g.target&&g.score>=g.target,up=gradeOf(oldScore)<gradeOf(g.score);
  const label=awaken?'地蔵覚醒':jackpot?'満場一致！':hit.blank?'地蔵化…':['沈黙…','珍回答','好印象！','キレキレ！'][tier];
- machine.style.setProperty('--prize',['#d9c4ff','#82eaff','#ffa7c7','#ffde3b','#ffec66'][tier]);
+ const answer=g.rounds[i].scene[tier+1];
+ note10(['様子見','メモ中','好印象','高評価','二重丸'][tier],tier>=3);
  machine.className='machine landed t'+tier;
- board.innerHTML=`${label}<strong>+${points}点</strong>`;
- const tag=g.boost?'次の'+g.boost+'回は得点２倍':passed?'選考突破！':up?letters[gradeOf(g.score)]+'に昇格！':combo>1?combo+'連続！':'';
- $('.self-line b').innerHTML='あなた'+(tag?'<span class="streak">'+tag+'</span>':'');
- $('.self-line p').textContent=g.rounds[i].scene[tier+1];
+ board.innerHTML=`${label}<strong>＋${points}点</strong>`;
+ $('.self-line b').textContent=combo>1?'あなた　好回答 '+combo+'連続':'あなた';
+ $('.self-line p').textContent=answer;
  $('.self-line').classList.add('answered');
- if(g.demo){updateGoal(g);countTo($('.live strong'),oldScore,g.score)}
- root.classList.toggle('hot',g.boost>0);root.classList.remove('spinning');
+ root.classList.toggle('hot',g.boost>0);
+ root.classList.remove('spinning');
+ updateGoal(g);
+ countTo($('.live strong'),oldScore,g.score,210);
+ root.querySelector('.srOnly').textContent=answer+'　'+label+'、'+points+'点。人事評価'+hr(g.score);
+ if(tier>=2)buzz(24);
+ if(!awaken)mix.award(hit,up,passed);
+ mix.mood(g.boost||i>=11?'rush':'battle');
  if(jackpot){
- curtain(g)
- }else if(!awaken&&(passed||hit.extra)){
- fx.strike();fx.finale(false);
- const cut=root.querySelector('.cut');
- cut.classList.remove('ice');
- cut.style.backgroundImage='url('+art[lead22(g).closeup]+')';
- cutin(g,passed?'人事評価 '+hr(g.target)+'突破':combo+'連続で好回答！',passed?'選考突破！':'発言 FEVER！');
- if(passed)confetti();useSiren(passed?10:5,.63);
- buzz([25,45,35,65,60]);
- }else if(tier>=2)buzz(24);
- if(g.boost||passed||up||tier>=3)root.classList.add('hype');
- if(up||tier>=3)root.classList.add('quake');
- if(!jackpot&&!awaken&&!passed&&!hit.extra){
- if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
- else if(tier>=3)headline(g,'streakup',combo>1?combo+'連続！':'会心の発言！','＋'+points+'点');
+  await unanimous17(g,winData17(g,'slot',i,answer,points));
+  if(!active())return;
  }
- mix.mood(g.boost||i%15>=11?'rush':'battle');if(!awaken)mix.award(hit,up,passed);
- burst(tier);
- if(jackpot){
-  await unanimous17(g,winData17(g,'slot',i,g.rounds[i].scene[tier+1],points));
-  if(!active())return
+ if(g.demo){
+  g.busy=g.paying=false;turnAction(g,'本番スタート！');return;
  }
- if(g.demo)btn.textContent='本番スタート！';
- else await collect(g,hit,i,jackpot||awaken||passed||hit.extra);
- g.busy=false;
- if(!g.demo&&game===g&&screenName==='battle'&&g.queue&&!g.paying){
-  g.quick=true;spin();g.quick=false;
- }
+ await collect(g,hit,i,passed);
 }
 function outcome(g){
  const {score,log,code,bestCombo}=g,pass=score>=g.target;
@@ -4348,28 +4351,44 @@ function finish(){
  save(game.difficulty?'sixHard':'sixEasy',Math.max(bestScore(game.difficulty),r.score));save('plays',read('plays',0)+1);
  if(r.pass)save('wins',read('wins',0)+1);
  }
- mix.result(r.pass);if(r.pass)useSiren(20,.71,.13);
- screen('result',`<canvas class="finalSky10"></canvas><section class="stage result ${r.pass?"won10":""} ${r.rank==='SSS'?'legend':''}">
- <div class="kicker">${game.offerPreview?"演出デモ　":""}${game.info?.title||'GD'}　#${r.code}</div><h1 class="${r.pass?'gold':'pink'}">${r.pass?'６社内定！':'選考敗退…'}</h1>
- <div class="offerBar9">${r.pass?`<small>★　あなたの入社先　★　${firms9[r.firm].industry}</small><h2>${pretty9(firmName9(r.firm))}</h2><div class="peak10">人事評価 <b>${r.rating}</b> ${+r.rating>=130?'MAX突破':r.rank+'ランク'}</div><div class="more9">ほか５社　${r.offers.filter(id=>id!==r.firm).map(id=>safeCompany(firmName9(id))).join(' ・ ')}</div>`:`<small>内定まであと ${(+hr(game.target)-Number(r.rating)).toFixed(1)}</small><h2>人事評価 ${r.rating}</h2><div class="more9">今回の突破ライン　${hr(game.target)}</div>`}
- <button data-act="book9">内定図鑑　${read('offerBook9',[]).length} / 500 ▶</button></div>
- <div class="panel report"><div class="row hero-score"><div class="hero-wrap">${sprite(0)}</div><div><small>${fresh?'<span class="gold">NEW！ </span>':''}あなたの称号</small><h2>${r.title}</h2></div><div class="grade"><small>RANK</small><b class="${r.pass?'gold':'pink'}">${r.rank}</b></div></div>
+ mix.result(r.pass);
+ screen('result',`<canvas class="finalSky10"></canvas><section class="stage result review9 ${r.pass?'passed9':''}">
+ <div class="reviewTopic9">${game.offerPreview?'演出デモ　':''}${game.info?.title||'GD'}　#${r.code}</div>
+ <div class="reviewVerdict9">
+  <div><h1>${r.pass?'６社内定！':'選考敗退…'}</h1>
+  ${r.pass?`<small>入社先　${firms9[r.firm].industry}</small><h2>${pretty9(firmName9(r.firm))}</h2>`:
+   `<span>内定まであと <b>${(+hr(game.target)-Number(r.rating)).toFixed(1)}</b></span>`}
+  </div>
+  <div class="rating9"><small>人事評価</small><strong>${r.rating}</strong><span>${+r.rating>=130?'MAX突破':r.rank+'ランク'}</span></div>
+ </div>
+ <div class="moment9">
+  <div class="title9"><div>${sprite(0)}</div><div><small>${fresh?'NEW！　':''}あなたの称号</small><h2>${r.title}</h2></div></div>
+  <p>${r.name}「${r.question}」</p>
+  <strong>あなた「${r.quote}」</strong>
+  <p class="feedback9"><span>人事のひとこと</span>${r.comment}</p>
+ </div>
+ ${game.offerPreview?'<button class="next9" data-act="backGallery">演出一覧へ</button>':
+ `<button class="next9" data-act="again">同じ卓で再戦</button>
+ <button class="other9" data-act="${game.difficulty?'hard':'start'}">別の卓で挑戦</button>`}
+ <small class="fiction9">${offerNote}</small>
+ <div class="panel report">
  <div class="final-score">GD合計 <b>${r.score}点</b> <i></i> 好回答 <b>${r.combo?r.combo+'連続':'なし'}</b></div>
  <div class="axes21"><div><span>IQ <small>論理</small></span><b>${r.iq}</b></div><div><span>EQ <small>協働</small></span><b>${r.eq}</b></div></div>
  <div class="attributes fiveSkills">${skillNames.slice(0,game.width).map((name,j)=>`<span class="s${j}">${skillIcons[j]}${name} <b>${game.stats[j]}</b></span>`).join('')}</div>
- <div class="summaryTour">${game.reports.map((s,j)=>`<div>${game.info?.title||stageName(j)} <b>${s.earned}点</b><small>EX＋${s.ex||0}　連打＋${s.bonus}</small></div>`).join('')}</div>
- <div class="best-line"><span>${r.name}「${r.question}」</span><strong>あなた「${r.quote}」</strong></div>
- <p><span>人事のひとこと</span>${r.comment}</p></div>${table23(game,r)}${ranking23(game,r)}<small class="fiction9">${offerNote}</small>
+ ${game.reports.map(s=>`<div class="summaryTour">
+  <div>発言 <b>${s.earned-(s.ex||0)-s.bonus}点</b></div><div>連打 <b>${s.bonus}点</b></div><div>人事質問 <b>${s.ex||0}点</b></div>
+ </div>`).join('')}
+ ${r.pass?`<div class="others9">ほかの内定先<br>${r.offers.filter(id=>id!==r.firm).map(id=>safeCompany(firmName9(id))).join(' ・ ')}</div>`:''}
+ <button class="other9" data-act="book9">内定図鑑　${read('offerBook9',[]).length} / 500 ▶</button>
+ </div>${table23(game,r)}${ranking23(game,r)}
  <div class="sharing"><button class="btn x" data-act="x"><svg width="17" height="17" viewBox="0 0 20 20"><path fill="currentColor" d="M1 1h5.8L19 19h-5.8zM3.7 2.5l10.4 15h2.2l-10.4-15z" fill-rule="evenodd"/><path stroke="currentColor" stroke-width="1.8" d="M2 19L9 11M11 9L18 1"/></svg>でシェア</button><button class="btn" data-act="image">結果画像を保存</button></div>
  <button class="textlink" data-act="invite">同じ卓に友達を招待　#${r.code}</button>
- <div class="sharing"><button class="btn" data-act="again">同じ卓で再戦</button><button class="btn primary" data-act="${game.difficulty?'hard':'start'}">別の卓で挑戦</button></div>
  ${journalNav}<div class="row footlinks"><button class="textlink" data-act="titles">称号図鑑 ${learned.length}/${titles.length}</button><button class="textlink" data-act="home">タイトルへ戻る</button></div></section>`);
  final10(game,r);loadRanking23();
  if(game.offerPreview){
-  $('.result .sharing').innerHTML='<button class="btn primary" data-act="backGallery">演出一覧へ</button>';
+  $('.result .sharing').remove();
   $('.result [data-act=invite]').remove()
  }
- if(r.pass){confetti();fx.finale(true)}
 }
 // Final screen: everyone at the last table side by side, with their 二つ名 and HR rating.
 // Rivals' ratings are fixed per table code, so a rematch on the same table meets the same rivals.
@@ -4395,7 +4414,7 @@ function ranking23(g,r){
  const can=!g.offerPreview&&!g.demo&&!g.practice;
  const name=read('nick23','');
  return `<div class="panel ranking23"><h3>全国ランキング</h3>
- ${can?`<div class="entry23"><input maxlength="12" placeholder="ニックネーム（12文字まで）" value="${name.replace(/"/g,'')}" aria-label="ニックネーム"><button class="btn primary" data-act="submit23">登録する</button></div><p class="note23">名前・スコア・称号が全国ランキングに公開されます。</p>`:''}
+ ${can?`<div class="entry23"><input maxlength="12" placeholder="ニックネーム" value="${name.replace(/"/g,'')}" aria-label="ニックネーム（12文字まで）"><button class="btn primary" data-act="submit23">登録する</button></div><p class="note23">名前・スコア・称号が全国ランキングに公開されます。</p>`:''}
  <div class="board23">読み込み中…</div></div>`
 }
 async function loadRanking23(mine){
@@ -4490,11 +4509,16 @@ async function resultImage(asFile=false){
 }
 function leave(){
  if(game?.demo||screenName==='gallery'){home();return}
- if(['battle','mash','recap','exam11'].includes(screenName))modal('タイトルに戻る？','<p>進行中の議論は終了します。</p><div class="sharing"><button class="btn" data-act="quit">戻る</button><button class="btn primary" data-act="close">続ける</button></div>');
+ if(['battle','mash','recap','exam11','offers'].includes(screenName))modal('タイトルに戻る？','<p>進行中の議論は終了します。</p><div class="sharing"><button class="btn" data-act="quit">戻る</button><button class="btn primary" data-act="close">続ける</button></div>');
  else{home()}
 }
 function post9(){return shareText()}
-const actions={submit23,wakeList21,tryWake21,topicsList18,tryTopic18,winList17,testWin17,list16,preview16,exList11,tryEx11,details11,exTap11,quotes,medals,boards,volleyList:()=>repertoire(false),voteList:()=>repertoire(true),
+function library(){
+ modal('記録と図鑑',`<div class="libraryMenu">${journalNav}
+ <button class="btn" data-act="history">戦績と卓コード</button>
+ <button class="btn" data-act="titles">称号図鑑</button></div>`);
+}
+const actions={library,cancelQueue,submit23,wakeList21,tryWake21,topicsList18,tryTopic18,winList17,testWin17,list16,preview16,exList11,tryEx11,details11,exTap11,quotes,medals,boards,volleyList:()=>repertoire(false),voteList:()=>repertoire(true),
  tryVolley:async n=>{
   popup.close();const g=game=table('2029');g.demo=true;
   screen('volleyDemo','');mix.mood('rush');
@@ -4502,7 +4526,7 @@ const actions={submit23,wakeList21,tryWake21,topicsList18,tryTopic18,winList17,t
   if(game===g&&screenName==='volleyDemo'){home();repertoire(false)}
  },
  tryVote:n=>{previewBonus(0,false,n);game.votePreview=true},
- book9,accept9,sheet9,shows9,endingDemo:endPreview9,offerDemo:tryOffer9,
+ book9,pick9,accept9,sheet9,shows9,endingDemo:endPreview9,offerDemo:tryOffer9,
  feverDemo:async n=>{
  popup.close();const g=game=table('2029');g.demo=true;
  screen('feverDemo','');mix.mood('rush');
@@ -4511,8 +4535,8 @@ const actions={submit23,wakeList21,tryWake21,topicsList18,tryTopic18,winList17,t
 },
  sound:mix.toggle,demo,settings,gallery,backGallery,advance,guestDemo,practice:()=>previewBonus(),pulseDemo:()=>previewBonus(0,false,true),voteMax:()=>previewBonus(0,false,false,true),showEnd:id=>previewBonus(id,true),preview:id=>previewOne(id),previewAll:()=>previewOne(0,true),audition:n=>{if(!sound)mix.toggle();mix.stop();mix.duck(.29,n===10?2:n===20?2.8:4);if(n)useSiren(n,.78);else mix.cue('barrage',.86,0,'audition')},sample:()=>{if(!sound)mix.toggle();mix.stop();mix.cue('climb',.72);mix.cue('vHeat',1,.14)},
  titles:showTitles,home:leave,quit:()=>{popup.close();home()},help,history,collection,detail,close:()=>popup.close(),
- start:()=>screenName==='home'&&homeCode23?begin(homeCode23,false,0,true):begin(),hard:()=>begin(undefined,false,1),spin,
- again:()=>begin(game.code,false,game.difficulty),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
+ start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,true),hard:()=>begin(undefined,false,1,true),spin,
+ again:()=>begin(game.code,false,game.difficulty,true),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
  x:share19,native19,tweet19:()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post9()),'_blank','noopener,noreferrer'),
  image:()=>resultImage().catch(()=>toast('画像を作成できませんでした。'))
 };
@@ -4535,11 +4559,15 @@ popup.addEventListener('submit',e=>{
  if(/^\d{4}$/.test(code)){mix.unlock();begin(code,false,+$('#entryMode').value)}
 });
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||popup.open)return;
+ if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||popup.open)return;
+ if(e.repeat){
+  if([' ','Enter'].includes(e.key)&&!e.target.closest('input,textarea'))e.preventDefault();
+  return;
+ }
+ if(e.target.closest('button,input,textarea,select,a'))return;
  if(game?.speedCut&&[' ','Enter'].includes(e.key)){e.preventDefault();game.speedCut();return}
  if(screenName==='exam11'&&[' ','Enter'].includes(e.key)){e.preventDefault();exTap11();return}
  if(screenName==='mash'&&[' ','Enter'].includes(e.key)){e.preventDefault();game.mash.tap(e);return}
- if(e.target.closest('button'))return;
  if(e.key==='Enter'||e.key===' '){e.preventDefault();$('.start,.drive,.onward')?.click()}
 });
 const challenge=new URLSearchParams(location.search).get('table');

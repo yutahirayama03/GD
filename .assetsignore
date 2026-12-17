@@ -15,3 +15,5 @@ src/sound/cues.json
 .wrangler
 worker/
 node_modules/
+docs/
+tests/
