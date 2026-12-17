@@ -814,12 +814,12 @@ async function offerScreen(g,offers,preview=false){
   ${preview?'<button class="textlink" data-act="backGallery">演出一覧へ</button>':''}
   <div class="decideAction9"><button class="next9" data-act="accept9" disabled>入社先を選択してください</button></div>
  </div></section>`);
- // Blackout, then 「６社内定！」 slams in and the six firms burst onto the list (user, 2026-12-17).
+ // Blackout, then 「人事評価 xx.x」 slams in and the six firms burst onto the list (user, 2026-12-17).
  // The 120+ reveal already had its own show.
  if(honors||reduce()){for(let i=0;i<6;i++)mix.cue('lock'+i%3,.46,.05+i*.08,'reward',.94+i*.08);return}
  const root=$('.decide9');root.classList.add('hold9');
  const intro=document.createElement('div');intro.className='intro9';intro.setAttribute('aria-hidden','true');
- intro.innerHTML=`<div><small>選考突破</small><h1>６社<b>内定！</b></h1><p>人事評価 ${hr(g.score)}</p></div>`;
+ intro.innerHTML=`<div><small>選考突破</small><h1>人事評価<b>${hr(g.score)}</b></h1></div>`;
  app.append(intro);
  mix.cue('tube',.6);
  await waitMs(450);if(game!==g||screenName!=='offers'){intro.remove();return}
@@ -1650,8 +1650,10 @@ async function exam11(g,k){
  <div class="response11" aria-live="polite"> <div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
  <button class="btn primary" data-act="exTap11" disabled>人事が注目中…</button></section>`);
  const box=$('.ex11'),alive=()=>game===g&&g.exam===ex&&box.isConnected;
- // The HR entrance plays every game; after that at most two cuts per HR round.
+ // The HR entrance plays every game; answer cuts are capped at two per HR round.
  if(k===0){g.exFilms=0;if(!reduce())await film15(g,'boss')}
+ // A rival cuts in on every third question: Q2, Q5, Q8… (user, 2026-12-17).
+ else if(k%3===1&&!reduce())await film15(g,'rival',{line:rivals16[type][0]});
  if(!alive())return;
  mix.cue('letter',.69);mix.duck(.62,1.5);
  enter14(box,type);
@@ -4548,6 +4550,7 @@ function finish(){
   </div>
   <div class="rating9"><small>人事評価</small><strong>${r.rating}</strong><span>${+r.rating>=130?'MAX突破':r.rank+'ランク'}</span></div>
  </div>
+ <div class="sharing top9"><p>結果をシェアして拡散しよう！</p><button class="btn x" data-act="x"><svg width="17" height="17" viewBox="0 0 20 20"><path fill="currentColor" d="M1 1h5.8L19 19h-5.8zM3.7 2.5l10.4 15h2.2l-10.4-15z" fill-rule="evenodd"/><path stroke="currentColor" stroke-width="1.8" d="M2 19L9 11M11 9L18 1"/></svg>で結果をシェア</button><button class="btn" data-act="image">結果画像を保存</button></div>
  <div class="moment9">
   <div class="title9"><div>${sprite(0)}</div><div><small>${fresh?'NEW！　':''}あなたの称号</small><h2>${r.title}</h2></div></div>
   <p>${r.name}「${r.question}」</p>
@@ -4568,7 +4571,6 @@ function finish(){
  ${r.pass?`<div class="others9">ほかの内定先<br>${r.offers.filter(id=>id!==r.firm).map(id=>safeCompany(firmName9(id))).join(' ・ ')}</div>`:''}
  <button class="other9" data-act="book9">内定図鑑　${read('offerBook9',[]).length} / 500 ▶</button>
  </div>${table23(game,r)}${ranking23(game,r)}
- <div class="sharing"><button class="btn x" data-act="x"><svg width="17" height="17" viewBox="0 0 20 20"><path fill="currentColor" d="M1 1h5.8L19 19h-5.8zM3.7 2.5l10.4 15h2.2l-10.4-15z" fill-rule="evenodd"/><path stroke="currentColor" stroke-width="1.8" d="M2 19L9 11M11 9L18 1"/></svg>でシェア</button><button class="btn" data-act="image">結果画像を保存</button></div>
  <button class="textlink" data-act="invite">同じ卓に友達を招待　#${r.code}</button>
  ${journalNav}<div class="row footlinks"><button class="textlink" data-act="titles">称号図鑑 ${learned.length}/${titles.length}</button><button class="textlink" data-act="home">タイトルへ戻る</button></div></section>`);
  final10(game,r);loadRanking23();

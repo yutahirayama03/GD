@@ -321,3 +321,11 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
  .tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 615px)*.23)),100px)}
 }
 @media(max-height:620px){.tableStage .phase11 .branch11 span{padding:0;border-width:2px}.tableStage .phase11 .branch11 span small{font-size:11px}}
+/* Share to X sits right under the verdict and stands out (user, 2026-12-17: wants players to spread it). */
+.review9 .sharing.top9{grid-template-columns:1fr;gap:8px;margin:12px 0 14px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#1d1d1f,#000);border:2px solid #ffe24a;box-shadow:0 0 0 3px #000,0 0 22px rgba(255,214,60,.55);text-align:center}
+.review9 .sharing.top9 p{margin:0;color:#ffe24a;font:900 clamp(15px,4.3vw,19px) var(--body);letter-spacing:.04em}
+.review9 .sharing.top9 .btn.x{font-size:clamp(18px,5.4vw,23px);padding:16px 8px;border-radius:12px;background:#fff;color:#000;border:0;animation:shareGlow9 1.6s ease-in-out infinite}
+.review9 .sharing.top9 .btn.x svg{width:22px;height:22px;vertical-align:-3px}
+.review9 .sharing.top9 .btn:not(.x){font-size:14px;padding:9px 6px}
+@keyframes shareGlow9{0%,100%{box-shadow:0 0 0 0 rgba(255,226,74,.0)}50%{box-shadow:0 0 0 4px rgba(255,226,74,.65),0 0 24px rgba(255,226,74,.6)}}
+@media (prefers-reduced-motion:reduce){.review9 .sharing.top9 .btn.x{animation:none}}
