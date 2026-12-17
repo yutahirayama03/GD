@@ -99,7 +99,7 @@ const mix=(()=>{
  function mood(s){
  mode=s;
  if(!ac)return;
- ramp(normal,s==='rush'?0:s==='home'?.59:s==='result'?.52:1,.065);
+ ramp(normal,s==='rush'?0:s==='home'?.59:s==='result'?.52:.8,.065);
  ramp(rush,s==='rush'?1:0,.065);
  }
  function duck(depth,hold=.25){
@@ -179,7 +179,35 @@ const mix=(()=>{
  cue('lock'+(j%3),1,0,'effect',j>2?(j===3?1.41:1.47):1,(j/(game.width-1)-.5)*.86);
  if(j===game.width-1)stop('reel');
  }
+ // A bright pachislot-style blip per column, rising in pitch, with a short thump (user's reference, 2026-12-17).
+ function ping(c){
+ if(!ac||!sound)return;
+ const t=ac.currentTime,out=route(channels.fx,.5);
+ const tone=ac.createOscillator(),amp=ac.createGain();
+ tone.type='square';tone.frequency.setValueAtTime([988,1319,1760][c]||1760,t);tone.frequency.exponentialRampToValueAtTime(([988,1319,1760][c]||1760)*1.5,t+.05);
+ amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.22,t+.005);amp.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ tone.connect(amp).connect(out);tone.start(t);tone.stop(t+.18);
+ const kick=ac.createOscillator(),kg=ac.createGain();
+ kick.type='sine';kick.frequency.setValueAtTime(150,t);kick.frequency.exponentialRampToValueAtTime(48,t+.12);
+ kg.gain.setValueAtTime(.5,t);kg.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ kick.connect(kg).connect(out);kick.start(t);kick.stop(t+.18);
+ tone.onended=()=>{amp.disconnect();kg.disconnect();out.disconnect()};
+ }
+ // While the player still has columns to stop, a crisp pachislot tick keeps the energy up (user's reference video).
+ let ticker=0,tickN=0;
+ function ticking(on){
+ clearInterval(ticker);ticker=0;
+ if(!on||!ac||!sound)return;
+ ticker=setInterval(()=>{
+  if(!ac||!sound||document.hidden)return;
+  const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain(),out=route(channels.fx,.32);
+  o.type='square';o.frequency.setValueAtTime(tickN++%2?2350:2960,t);
+  a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(.12,t+.003);a.gain.exponentialRampToValueAtTime(.0001,t+.035);
+  o.connect(a).connect(out);o.start(t);o.stop(t+.04);o.onended=()=>{a.disconnect();out.disconnect()};
+ },88);
+ }
  function reach(){
+ ticking(false);
  stop('reel');duck(.075,1.55);
  cue('alert',.55,0,'reach');cue('rise',.96,.04,'reach');
  cue('vHeat',.96,.1,'speech',1.02);
@@ -238,7 +266,7 @@ const mix=(()=>{
   node.start(ac.currentTime,(performance.now()-start)/1000)
  })
  }
- return {win17,sting,preload,unlock,cue,mood,duck,stop,volume,fresh,spinStart,lock,reach,award,toggle,result};
+ return {ticking,win17,sting,preload,unlock,cue,mood,duck,stop,volume,fresh,spinStart,lock,ping,reach,award,toggle,result};
 })();
 mix.preload();
 popup.addEventListener('close',()=>{if(screenName==='home'){mix.stop('audition');mix.stop('reward');mix.duck(1,0)}});
@@ -936,6 +964,8 @@ async function accept9(){
 function openSeal(g,f){
  const t=+hr(g.score)>=120?band9(+hr(g.score)):band9(f.min),rare=t>=3,max=t===4;
  const [label,,a,b,bg,extra]=bands9[t],quiet=reduce();
+ // Six offers get the loudest show in the game; the lone offer never comes here (user, 2026-12-17).
+ const six=g.offers?.length===6;
  mix.stop('reel');mix.stop('reward');fx.clear();if(!rare){mix.duck(0,1.22);mix.cue('tube',.75)}
  const card=`<div class="doc9"><div class="docTop9">GD バトルロワイヤル　／　内定通知書</div>
  <div class="medal9"><span>${max?'★':rare?'特':'祝'}</span></div>
@@ -943,10 +973,12 @@ function openSeal(g,f){
  <h2 class="${f.name.length>15?'long9':''}">${pretty9(f.name)}</h2>
  <div class="verdict9">${max?'伝説の内定':rare?'特別推薦':'内定獲得'}<i>！</i></div>
  <div class="grade9">人事評価 <b>${hr(g.score)}</b>${max?'<small> MAX</small>':''}</div><div class="signed9">内定</div></div>`;
- screen('signing',`<section class="signing9 grade9-${t}" style="${tierStyle9(t)}">
+ screen('signing',`<section class="signing9 grade9-${t}${six?' six9on':''}" style="${tierStyle9(t)}">
  <canvas></canvas><div class="sun9"></div><div class="rings9"></div>
  <div class="mail9"><div class="mailBody9"><i></i><b>GD</b></div><p>${rare?'人事部から特別通知':'人事部からの通知'}</p></div>
  <div class="regalia9">${rare?wing9():''}${card}</div><div class="slogan9">${['採用決定','採用会議突破','役員推薦','人事特別推薦','人事評価 MAX'][t]}</div>
+ ${six?`<div class="six9" aria-hidden="true">${g.offers.map((o,i)=>`<i style="--i:${i}" class="${o.id===f.id?'pick9':''}"><b>内定</b><small>${safeCompany(o.name.length>9?o.name.slice(0,8)+'…':o.name)}</small></i>`).join('')}</div>
+ <div class="mega9" aria-hidden="true"><b>６社</b><b>内定</b><small>全社制覇！</small></div>`:''}
  <canvas class="coins9"></canvas><button class="btn primary showSheet9" data-act="sheet9" disabled>総合結果を見る ▶</button></section>`);
  const root=$('.signing9'),can=root.querySelector('canvas'),coins=$('.coins9');
  const alive=()=>game===g&&screenName==='signing'&&root.isConnected;
@@ -962,12 +994,18 @@ function openSeal(g,f){
    burst=true;root.classList.add('unsealed9');climax9(root,t);mix.mood('rush');mix.duck(.21,3.1);
    mix.cue('signed',.79);mix.cue(max?'vHighest':rare?'vLegend':'vOffer',1,.06);
    if(rare)useSiren(5,.46,.07);else useSiren([3,5,10][t],.56,.06);
-   fx.strike();fx.finale(true);buzz([42,60,72,90,130])
+   fx.strike();fx.finale(true);buzz([42,60,72,90,130]);
+   if(six&&!quiet){
+    // Six 内定 stamps land one by one, then 「６社内定」 slams across the screen.
+    for(let k=0;k<6;k++)mix.cue('lock'+k%3,.72,.08+k*.12,'reward',1+k*.1);
+    setTimeout(()=>{if(!alive())return;root.classList.add('mega9on');mix.cue('boom12',.9);mix.cue('jack',.8,.05,'reward');mix.cue('winCoins',.8,.2);useSiren(10,.6);fx.finale(true);buzz([60,40,90])},880);
+    setTimeout(()=>{if(alive()){fx.finale(true);mix.cue('gilded',.7)}},1700);
+   }
   }
   if(burst&&!quiet){
    lightshow.draw(can,bg,u*.00076+.4,extra);
    cutStorm(can,u,t+2,{a,b});
-   if(rare)throwGold(coins,(u+180)%2300);
+   if(rare||six)throwGold(coins,(u+180)%2300);
   }
   if(!stamped&&(quiet||u>1780)){
    stamped=true;root.classList.add('sealed9');mix.cue('crack',.77);mix.cue('applause',.74);buzz(77);
@@ -3549,7 +3587,7 @@ function header(){
 }
 let screenName,game,toastTimer;
 function screen(name,html){
- screenName=name;
+ screenName=name;mix.ticking(false);
  document.body.dataset.screen=name;
  document.body.classList.toggle('play',name!=='home');
  header();
@@ -3996,7 +4034,7 @@ function home(){
  <div class="team" role="img" aria-label="今回の主人公は${lead22().name}">${[19,18,0,1,22].map((id,i)=>`<div class="fighter" style="--delay:-${i*.37}s">${sprite(id)}${id?icon(['dots','wow','','glint','mad'][i],'emote'):`<span class="player">${tag22()}</span>`}</div>`).join('')}</div>
  <div class="lobbyMenu">
   <div class="brief"><small>今回のお題</small><h2>${topic}</h2>
-  <p>発言15回＋人事質問　評価 <b>80.0</b> 以上で内定！</p></div>
+  <p>発言15回＋人事質問　評価 <b>80.0</b> 以上で６社内定！</p></div>
   <button class="start mainAction" data-act="start"><span>発言する</span></button>
   <nav class="quickNav" aria-label="ゲームメニュー">
    <button data-act="help">${icon('book')}遊び方</button>
@@ -4423,21 +4461,23 @@ function showRound(g){
  document.querySelectorAll('.turnTrack i').forEach((el,i)=>el.className=i===t?'now':i<t?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);
  $('.phase11').innerHTML=phases11(g,t);
- panel.querySelector('b').textContent=role+' ・ '+nameOf23(id);
- panel.querySelector('p').textContent=scene[0];
+ const evt=interruption11(g,t+1);
+ // On an interruption turn the speaker really says the off-track line the cut names
+ // (施策乱入 says a 施策), and the player's answer is the comeback (user, 2026-12-17).
+ panel.querySelector('b').textContent=role+' ・ '+nameOf23(id)+(evt&&!g.demo?'　'+evt[1]:'');
+ panel.querySelector('p').textContent=evt&&!g.demo?evt[2]:scene[0];
  $('.self-line b').textContent='あなた';
  $('.self-line p').textContent=t?'発言中…':'出た目であなたの発言が決まる！';
  $('.self-line').classList.remove('answered');
- const evt=interruption11(g,t+1);
  $('.board').textContent=t===14?'最終発言　全７率２倍':g.boost?'発言 FEVER ×２':evt?evt[1]:'発言スロット';
- $('.turnNote').textContent=g.boost?'得点２倍　残り'+g.boost+'回':t>=5?'合意　'+g.info.goal[Math.floor(t/5)-1]:'人事評価 80.0 で内定';
+ $('.turnNote').textContent=g.boost?'得点２倍　残り'+g.boost+'回':t>=5?'合意　'+g.info.goal[Math.floor(t/5)-1]:'人事評価 80.0 で６社内定';
  if(!g.demo&&t<5){seen[id]=(seen[id]||0)+1;save('seen',seen)}
 }
 const stages=[0,10,25,43,65,90];
 function updateGoal(g){
  const next=[g.target,1417,1500].find(n=>g.score<n);
  const start=next===g.target?0:next===1417?g.target:1417;
- $('.milestone span').innerHTML=next?`${next===g.target?'内定':next===1417?'超難関':'評価130'}まで あと <b>${(+hr(next)-Number(hr(g.score))).toFixed(1)}</b>`:'人事評価 130.0 突破！';
+ $('.milestone span').innerHTML=next?`${next===g.target?'６社内定':next===1417?'超難関':'評価130'}まで あと <b>${(+hr(next)-Number(hr(g.score))).toFixed(1)}</b>`:'人事評価 130.0 突破！';
  $('.gauge3 i').style.width=(next?100*(g.score-start)/(next-start):100)+'%';
  $('.live strong').textContent=hr(g.score);
 }
@@ -4472,6 +4512,9 @@ window.addEventListener('pagehide',cancelQueue);
 function spin(){
  const g=game;
  if(!g||screenName!=='battle'||popup.open||document.hidden||g.speedCut)return;
+ // Three taps make one turn: the first starts the reels, each tap stops the next column (user, 2026-12-17).
+ if(g.stopWait){const go=g.stopWait;g.stopWait=null;go();return}
+ if(g.stopping){g.stopQueued=true;return}
  if(g.busy||g.paying){
   if(g.reservable&&!g.queue){
    g.queue=true;
@@ -4498,7 +4541,7 @@ async function launch(g){
  root.classList.remove('quake');root.querySelector('.callout')?.remove();
  if(!g.demo){g.paying=true;await pre11(g,i);g.paying=false;if(!active())return}
  note10('注目中');
- turnAction(g,g.reservable?'次を予約':'発言中…',g.reservable);
+ turnAction(g,g.demo?'発言中…':'止める！',!g.demo);
  root.classList.add('spinning');
  machine.className='machine moving';
  const arm=root.querySelector('.arm24');
@@ -4511,29 +4554,47 @@ async function launch(g){
   const strip=shuffled([0,1,2,3,4,5,6,7,8,9],chance).map(numeral).join('');
   w.innerHTML='<div class="rollingStrip" style="--speed:'+(460+45*j)+'ms">'+strip+strip+'</div>';
  });
- // Use deadlines so one slow frame doesn't add six delays.
- const start=performance.now();
- for(let j=0;j<g.width;j++){
+ // Columns stop one per tap: left (reels 0 and 3), middle, right. The score creeps up a third each time.
+ const cols=g.width/2,order=[];
+ for(let c=0;c<cols;c++)order.push(c,c+cols);
+ const live=$('.live strong'),before=g.score;
+ const auto=still||g.demo;
+ g.stopping=true;g.stopQueued=false;
+ for(let c=0;c<cols;c++){
+  if(c===0)await waitMs(auto?75:300);
+  else if(auto)await waitMs(still?75:260);
+  else if(g.stopQueued){g.stopQueued=false;await waitMs(90)}
+  else{turnAction(g,'止める！',true);mix.ticking(true);await new Promise(go=>{g.stopWait=go});mix.ticking(false)}
+  if(!active())return;
+  turnAction(g,c<cols-1?'止める！':(g.reservable?'次を予約':'発言中…'),c<cols-1||g.reservable);
+  // Once the last column is called, further taps reserve the next turn as before.
+  if(c===cols-1)g.stopping=false;
+  for(const j of [c,c+cols]){
+  if(j!==c)await waitMs(still?0:85);
+  if(!active())return;
   const last=j===g.width-1;
   // On a reach the last reel holds 1.25s, as before the mobile rewrite, so 合意目前！ reads in full.
-  const due=still?75*(j+1):185+j*140+(last&&reach?1250:0);
-  await waitMs(Math.max(0,start+due-performance.now()));
+  if(last&&reach&&!still)await waitMs(1250);
   if(!active())return;
   windows[j].innerHTML=resting(reels[j]);
   windows[j].className='window locked'+(reels[j]===7?' red':'');
   mix.lock(j);
   if(!still)fx.lock(windows[j],j);
-  if(j===g.width-2&&reach&&!still){
+  if(j===c+cols){mix.ping(c);countTo(live,before+Math.round(points*c/cols),before+Math.round(points*(c+1)/cols),160)}
+  if(j===2&&reach&&!still){
    machine.classList.add('reach');
    board.textContent='全員賛成まであと１人！';
    windows.at(-1).querySelector('.rollingStrip').getAnimations().forEach(a=>a.playbackRate=.35);
    mix.reach();buzz([20,50,20]);
    headline(g,'climax','合意目前！','あと１人！');useSiren(3,.61);
   }
+  }
  }
- g.reservable=false;
+ g.stopping=false;g.stopWait=null;g.stopQueued=false;
+ // With three taps a turn, a quick thumb may still be tapping while the answer lands:
+ // the next turn can be reserved until this one has finished.
  g.paying=true;
- if(!g.queue)turnAction(g,'判定中…',false);
+ if(!g.queue)turnAction(g,g.reservable?'次を予約':'判定中…',g.reservable);
  if(awaken){
   await wake21(g,i,hit);
   if(!active())return;
@@ -4557,7 +4618,8 @@ async function launch(g){
  root.classList.toggle('hot',g.boost>0);
  root.classList.remove('spinning');
  updateGoal(g);
- countTo($('.live strong'),oldScore,g.score,210);
+ // The columns already counted the score up a third at a time.
+ countTo($('.live strong'),g.score,g.score,0);
  root.querySelector('.srOnly').textContent=answer+'　'+label+'、'+points+'点。人事評価'+hr(g.score);
  if(tier>=2)buzz(24);
  if(!awaken)mix.award(hit,up,passed);

@@ -72,20 +72,34 @@ def settled(page, turn):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+AUTO_STOP = """() => { clearInterval(window.__stopper);
+    window.__stopper = setInterval(() => { if (game?.stopWait) { const go = game.stopWait; game.stopWait = null; go() } }, 30) }"""
+
+
 def reservations(page):
     # Cuts (書記, rivals, guests, barrages) are random. Keep them out of the queue timing checks.
     page.evaluate("pre11 = async () => {}; rare11 = () => false")
-    # The first answer stays visible even if the player taps repeatedly on arrival.
+    # One turn takes three taps: the first starts the reels and stops the left column,
+    # the next two stop the middle and right columns (user, 2026-12-17).
+    page.locator(".arcade").evaluate("b => b.click()")
+    page.wait_for_function("!!game.stopWait")
+    assert page.evaluate("game.log.length") == 0
+    expect(page.locator(".window.locked")).to_have_count(2)
+    page.locator(".arcade").evaluate("b => b.click()")
+    page.wait_for_function("!!game.stopWait && document.querySelectorAll('.window.locked').length === 4")
+    assert page.evaluate("game.log.length") == 0
     page.locator(".arcade").evaluate("b => b.click()")
     settled(page, 1)
     expect(page.locator(".self-line p")).not_to_be_empty()
+    # The rest of these checks are about the turn queue, so a helper takes the column stops.
+    page.evaluate(AUTO_STOP)
 
     def reserve():
         # A steady thumb doesn't wait for the animated reels to settle between taps.
         rect = page.locator(".drive").bounding_box()
         x, y = rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2
         page.touchscreen.tap(x, y)
-        assert page.locator(".drive").text_content() == "次を予約"
+        page.wait_for_function("document.querySelector('.drive').textContent.trim() === '次を予約'", polling="raf")
         page.touchscreen.tap(x, y)
         assert page.evaluate("!!game.queue")
 
@@ -104,7 +118,9 @@ def reservations(page):
     # control must never replace a portion of the main touch target.
     rect = page.locator(".drive").bounding_box()
     x, y = rect["x"] + rect["width"] * .86, rect["y"] + rect["height"] / 2
-    for _ in range(3):
+    page.touchscreen.tap(x, y)
+    page.wait_for_function("document.querySelector('.drive').textContent.trim() === '次を予約'", polling="raf")
+    for _ in range(2):
         page.touchscreen.tap(x, y)
     assert page.evaluate("!!game.queue")
     page.locator(".arcade").evaluate("b => { for(let i=0;i<10;i++) b.click() }")
@@ -163,12 +179,14 @@ def vote(page, maximum):
 
 def complete(page, win):
     code = page.evaluate("game.code")
+    page.evaluate(AUTO_STOP)
     for turn in range(1, 16):
         if win and turn == 2:
             # Interrupt a live reservation. The vote must start at zero.
             rect = page.locator(".drive").bounding_box()
-            for _ in range(2):
-                page.touchscreen.tap(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2)
+            page.touchscreen.tap(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2)
+            page.wait_for_function("document.querySelector('.drive').textContent.trim() === '次を予約'", polling="raf")
+            page.touchscreen.tap(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2)
             assert page.evaluate("!!game.queue")
         elif turn != 1:
             tap(page, ".drive")
