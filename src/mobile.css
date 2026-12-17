@@ -329,3 +329,18 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .review9 .sharing.top9 .btn:not(.x){font-size:14px;padding:9px 6px}
 @keyframes shareGlow9{0%,100%{box-shadow:0 0 0 0 rgba(255,226,74,.0)}50%{box-shadow:0 0 0 4px rgba(255,226,74,.65),0 0 24px rgba(255,226,74,.6)}}
 @media (prefers-reduced-motion:reduce){.review9 .sharing.top9 .btn.x{animation:none}}
+/* 1社しか受からなかった…: five firms fall into shadow, one rises (user, 2026-12-17). */
+.lone9 .offerHeading9 h1{font-size:clamp(26px,7.4vw,38px);line-height:1.15;color:#c9d4ff}
+.lone9 h2 b{color:#ff8fb8}
+.lone9 .candidates9 button{position:relative;cursor:pointer;transition:filter .45s,opacity .45s,transform .45s,box-shadow .45s,background .45s}
+.lone9 .stamp9{justify-self:end;font:400 15px/1 var(--display);padding:5px 8px;border:2px solid currentColor;border-radius:6px;transform:rotate(-8deg) scale(1.6);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.25,1.3)}
+.lone9 .candidates9 button.out9{filter:grayscale(1) brightness(.35);opacity:.55;transform:scale(.97)}
+.lone9 .candidates9 button.out9 .stamp9{color:#ff5a6e;opacity:1;transform:rotate(-8deg) scale(1)}
+.lone9.dim9 .candidates9 button.out9{opacity:.35}
+.lone9 .candidates9 button.rise9{z-index:2;transform:scale(1.06) translateY(-2px);background:#1d3c5e;border-color:#ffe24a;box-shadow:0 0 0 2px #ffe24a,0 0 28px rgba(255,226,74,.65);animation:rise9 1.6s ease-in-out .5s infinite}
+.lone9 .candidates9 button.rise9 .check9{background:#ffe24a;border-color:#ffe24a}
+.lone9 .candidates9 button.rise9 .stamp9{color:#ffe24a;opacity:1;transform:rotate(-8deg) scale(1)}
+@keyframes rise9{0%,100%{box-shadow:0 0 0 2px #ffe24a,0 0 18px rgba(255,226,74,.45)}50%{box-shadow:0 0 0 3px #ffe24a,0 0 34px rgba(255,226,74,.8)}}
+@media(prefers-reduced-motion:reduce){.lone9 .candidates9 button,.lone9 .stamp9{transition:none}.lone9 .candidates9 button.rise9{animation:none}}
+.review9 .reviewVerdict9 h1.lone9h{font-size:clamp(15px,4.5vw,24px);line-height:1.2;white-space:nowrap}
+.review9 .reviewVerdict9 .lone9f{display:block;color:#ffe24a;font-weight:900;margin:2px 0}

@@ -204,6 +204,12 @@ def complete(page, win):
         expect(confirm).to_be_enabled()
         confirm.tap()
         tap(page, "[data-act=sheet9]")
+    else:
+        # Below the bar one entry-level firm survives out of six; a tap opens the result.
+        page.wait_for_function("screenName === 'lone9' && game.lone")
+        expect(page.locator(".lone9 .candidates9 button")).to_have_count(6)
+        expect(page.locator(".lone9 .keep9")).to_have_count(1)
+        tap(page, ".lone9 .next9")
 
     page.wait_for_function("screenName === 'result'")
     assert page.evaluate("game.result.pass") is win

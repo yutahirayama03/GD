@@ -781,6 +781,48 @@ function offerRoll(g){
  }
  return selected
 }
+// Below the bar: six entry-level firms show up, five fall into shadow and only one stays lit
+// (user, 2026-12-17: 「1社しか受からなかった…」 instead of 選考敗退).
+async function lone9(g){
+ if(game!==g)return;
+ const pool=firms9.filter(f=>f.min===80),six=[];
+ // Walk the pool from a random start so a fixed random source can never loop forever.
+ for(let n=0,at=chance(pool.length);n<pool.length&&six.length<6;n++){const f=pool[(at+n*7)%pool.length];if(!six.some(a=>a.sector===f.sector))six.push(f)}
+ const keep=chance(6),firm=six[keep];
+ g.offers=[firm];g.accepted=firm.id;g.offerPreview=false;g.lone=false;
+ const collection=new Set(read('offerBook9',[]));collection.add(firm.id);save('offerBook9',[...collection]);
+ fx.clear();mix.stop('reel');mix.stop('reward');mix.mood('rush');mix.duck(.3,.88);mix.cue('envelope',.65);
+ screen('lone9',`<section class="decide9 shortlist9 lone9">
+ <div class="offerList9">
+  <div class="offerHeading9">
+   <div><small>選考結果</small><h1>1社しか<br>受からなかった…</h1></div>
+   <div><small>人事評価</small><strong>${hr(g.score)}</strong></div>
+  </div>
+  <h2>６社内定まで あと <b>${(+hr(g.target)-+hr(g.score)).toFixed(1)}</b></h2>
+  <div class="candidates9" aria-label="選考結果">
+  ${six.map((f,i)=>`<button tabindex="-1" data-act="lone9" class="${i===keep?'keep9':''}" style="--i:${i}">
+   <span class="check9" aria-hidden="true"></span>
+   <span><small>${f.industry}　${f.role}</small><b>${pretty9(f.name)}</b></span>
+   <span class="stamp9">${i===keep?'内定':'不採用'}</span>
+  </button>`).join('')}</div>
+  <small class="fiction9">${offerNote}</small>
+  <div class="decideAction9"><button class="next9" data-act="lone9" disabled>結果発表中…</button></div>
+ </div></section>`);
+ const root=$('.lone9'),done=()=>{root.classList.add('done9');const b=root.querySelector('.next9');b.disabled=false;b.textContent='結果を見る ▶';g.lone=true};
+ if(reduce()){root.querySelectorAll('.candidates9 button:not(.keep9)').forEach(b=>b.classList.add('out9'));root.querySelector('.keep9').classList.add('rise9');done();return}
+ await waitMs(900);
+ const order=[...root.querySelectorAll('.candidates9 button:not(.keep9)')].sort(()=>Math.random()-.5);
+ for(const b of order){
+  if(game!==g||screenName!=='lone9')return;
+  b.classList.add('out9');mix.cue('lock0',.45,0,'reward',.7);buzz(20);
+  await waitMs(420)
+ }
+ await waitMs(350);if(game!==g||screenName!=='lone9')return;
+ root.classList.add('dim9');root.querySelector('.keep9').classList.add('rise9');
+ mix.cue('lock2',.6,0,'reward',1.05);mix.cue('chorus4',.45,.1);buzz([30,40,30]);
+ await waitMs(900);if(game!==g||screenName!=='lone9')return;
+ done()
+}
 function tierStyle9(t){
  const [, ,a,b]=bands9[t];
  return '--gold9:'+a+';--ink9:'+b
@@ -2053,7 +2095,8 @@ async function spectacle11(g,hit,index,passed,assist){
  }else if(assist&&rare11()){
   const [name,line]=g.rounds[index].save.split('「');
   const who=helper11(g,name);
-  await card11(g,(who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save',2450,'',who)
+  // Flows in with sound like the phase banners; the next spin is never held (user, 2026-12-17).
+  banner11((who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save','',who,2450)
  }
  if(live()&&hit.move?.startsWith('クラッシャー')&&rare11())await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(hit.delta>=0?'＋':'')+hit.delta+'点')
 }
@@ -2530,7 +2573,7 @@ function showFinish(g,taps,bonus,force){
  // Live games go straight from the last HR question to the offers (user, 2026-12-17).
  if(!g.practice){
   const offers=offerRoll(g);
-  if(offers.length)offerScreen(g,offers);else finish();
+  if(offers.length)offerScreen(g,offers);else lone9(g);
   return
  }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
@@ -2577,7 +2620,7 @@ function showFinish(g,taps,bonus,force){
 }
 function advance(){
  if(screenName!=='recap'||$('.onward').disabled)return;
- if(!game.practice){const offers=offerRoll(game);if(offers.length)offerScreen(game,offers);else finish();return}
+ if(!game.practice){const offers=offerRoll(game);if(offers.length)offerScreen(game,offers);else lone9(game);return}
  if(game.exPreview){home();exList11();return}
  if(game.endPreview){home();shows9(1);return}
  if(game.votePreview){home();repertoire(true)}else backGallery()
@@ -3438,7 +3481,7 @@ function highlight22(g,title){
 }
 function caption10(r,url){
  const firm=firmName9(r.firm);
- const intro=r.pass?'GDバトルロワイヤルで'+firm+'に内定しました！':'GDバトルロワイヤルで選考敗退…！';
+ const intro=r.pass?'GDバトルロワイヤルで'+firm+'に内定しました！':r.firm!=null?'GDバトルロワイヤルで'+firm+'の1社しか受からなかった…！':'GDバトルロワイヤルで選考敗退…！';
  const end='\n#GDバトルロワイヤル\n#グループディスカッション'+(url||'\n卓コード '+r.code);
  const score='人事評価 '+r.rating+'／'+r.rank+'\nIQ '+r.iq+'　EQ '+r.eq;
  const line='人事からのひとこと：'+r.comment+'\n称号「'+r.title+'」';
@@ -3904,6 +3947,7 @@ document.addEventListener('click',e=>{
  if(screenName==='exam11'){exTap11();return}
  // 内定 letter: a tap anywhere opens the result once its button is ready.
  if(screenName==='signing'){const b=$('[data-act=sheet9]');if(b&&!b.disabled)sheet9();return}
+ if(screenName==='lone9'){if(game?.lone){game.lone=false;finish()}return}
  if(screenName!=='battle'||game.demo)return;
  spin()
 });
@@ -4544,9 +4588,9 @@ function finish(){
  screen('result',`<canvas class="finalSky10"></canvas><section class="stage result review9 ${r.pass?'passed9':''}">
  <div class="reviewTopic9">${game.offerPreview?'演出デモ　':''}${game.info?.title||'GD'}　#${r.code}</div>
  <div class="reviewVerdict9">
-  <div><h1>${r.pass?'６社内定！':'選考敗退…'}</h1>
+  <div><h1${!r.pass&&r.firm!=null?' class="lone9h"':''}>${r.pass?'６社内定！':r.firm!=null?'1社しか受からなかった…':'選考敗退…'}</h1>
   ${r.pass?`<small>入社先　${firms9[r.firm].industry}</small><h2>${pretty9(firmName9(r.firm))}</h2>`:
-   `<span>内定まであと <b>${(+hr(game.target)-Number(r.rating)).toFixed(1)}</b></span>`}
+   `${r.firm!=null?`<small class="lone9f">内定　${safeCompany(firmName9(r.firm))}</small>`:''}<span>６社内定まであと <b>${(+hr(game.target)-Number(r.rating)).toFixed(1)}</b></span>`}
   </div>
   <div class="rating9"><small>人事評価</small><strong>${r.rating}</strong><span>${+r.rating>=130?'MAX突破':r.rank+'ランク'}</span></div>
  </div>
@@ -4681,9 +4725,9 @@ async function resultImage(asFile=false){
  }
  rect(50,127,1100,465,lav);rect(56,133,1088,453,ink);
  const player=imgs[1],pw=386*player.naturalWidth/player.naturalHeight;c.drawImage(player,204.5-pw/2,165,pw,386);
- text(r.pass?'ゲームで６社内定！':'選考敗退…',594,225,46,r.pass?yellow:pink);
+ text(r.pass?'ゲームで６社内定！':r.firm!=null?'1社しか受からなかった…':'選考敗退…',594,225,46,r.pass?yellow:pink);
  text('RANK',979,174,20,lav,'Pixel');text(r.rank,979,246,r.rank==='SSS'?48:59,r.pass?yellow:pink,'Pixel');
- text(r.pass?firmName9(r.firm):r.title,726,305,55,white,'Dela','center',800);
+ text(r.firm!=null?firmName9(r.firm):r.title,726,305,55,white,'Dela','center',800);
  text('人事評価 '+r.rating+'　'+(r.pass?r.title:'あと'+(+hr(g.target)-Number(r.rating)).toFixed(1)),720,361,36,yellow,'Dela','center',800);
  for(const [x,label,amount,color] of [[334,'IQ  論理',r.iq,'#56eaff'],[728,'EQ  協働',r.eq,'#ff88ca']]){
   rect(x,384,380,66,'#241d52');rect(x,445,380,5,color);
@@ -4716,7 +4760,7 @@ const actions={library,cancelQueue,submit23,wakeList21,tryWake21,topicsList18,tr
   if(game===g&&screenName==='volleyDemo'){home();repertoire(false)}
  },
  tryVote:n=>{previewBonus(0,false,n);game.votePreview=true},
- book9,pick9,accept9,sheet9,shows9,endingDemo:endPreview9,offerDemo:tryOffer9,
+ book9,pick9,accept9,sheet9,lone9:()=>{if(game?.lone){game.lone=false;finish()}},shows9,endingDemo:endPreview9,offerDemo:tryOffer9,
  feverDemo:async n=>{
  popup.close();const g=game=table('2029');g.demo=true;
  screen('feverDemo','');mix.mood('rush');
