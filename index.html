@@ -2480,7 +2480,7 @@ body[data-screen="battle"] .star{display:none}
 @supports (height:100dvh){
  .tableStage.arcade.hard.six{
   --playable:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  --rollheight:clamp(34px,min(21vw,calc((var(--playable) - 475px)*.23)),100px);
+  --rollheight:clamp(34px,min(21vw,calc((var(--playable) - 545px)*.23)),100px);
  }
 }
 /* 合意目前！ and the other callouts fit the phone width instead of running off the right edge. */
@@ -2529,7 +2529,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 @media(prefers-reduced-motion:reduce){.decide9.burst9 .candidates9 button{animation:none}}
 /* Make room for the phase strip: the reels give up the height it takes. */
 @supports (height:100dvh){
- .tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 615px)*.23)),100px)}
+ .tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 545px)*.23)),100px)}
 }
 @media(max-height:620px){.tableStage .phase11 .branch11 span{padding:0;border-width:2px}.tableStage .phase11 .branch11 span small{font-size:11px}}
 /* Share to X sits right under the verdict and stands out (user, 2026-12-17: wants players to spread it). */
@@ -2555,6 +2555,12 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 @media(prefers-reduced-motion:reduce){.lone9 .candidates9 button,.lone9 .stamp9{transition:none}.lone9 .candidates9 button.rise9{animation:none}}
 .review9 .reviewVerdict9 h1.lone9h{font-size:clamp(15px,4.5vw,24px);line-height:1.2;white-space:nowrap}
 .review9 .reviewVerdict9 .lone9f{display:block;color:#ffe24a;font-weight:900;margin:2px 0}
+/* The 1/15 dashed turn track is gone (user, 2026-12-17); the phase strip below shows progress and the reels take the space. */
+.tableStage .hud3 .turnRow{display:none}
+/* Phones up to 760px tall: the space freed by the turn track goes to the reels. */
+@media (max-height:760px){@supports(height:100dvh){.tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 470px)*.23)),100px)}}}
+/* Phones up to 620px tall get a smaller share so the button still fits. */
+@media (max-height:620px){@supports(height:100dvh){.tableStage.arcade.hard.six{--rollheight:clamp(24px,min(21vw,calc((var(--playable) - 430px)*.23)),100px)}}}
 
 /* Human resources — keep the question in view while the answer lands. */
 .hrRound.ex11{
@@ -3381,8 +3387,8 @@ async function unanimous17(g,data){
  el.style.setProperty('--cut','url('+art[lead22(g).closeup]+')');
  el.innerHTML=stage17(data);
  const draw=paint17(el.querySelector('canvas')),cash=el.querySelector('.cash17 b');
- // 0.5s shorter than before (user, 2026-12-17).
- const duration=Math.max(4000,1460+rows.join('').length*109);
+ // 1.5s shorter than the original (user, 2026-12-17: −0.5s, then −1s more).
+ const duration=Math.max(3000,460+rows.join('').length*109);
  let last=-100,step=0;
  if(kind!=='slot'){mix.stop();mix.cue('vSeven',.91,.1)}
  if(quiet)mix.cue('gilded',.55);

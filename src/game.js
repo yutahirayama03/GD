@@ -495,8 +495,8 @@ async function unanimous17(g,data){
  el.style.setProperty('--cut','url('+art[lead22(g).closeup]+')');
  el.innerHTML=stage17(data);
  const draw=paint17(el.querySelector('canvas')),cash=el.querySelector('.cash17 b');
- // 0.5s shorter than before (user, 2026-12-17).
- const duration=Math.max(4000,1460+rows.join('').length*109);
+ // 1.5s shorter than the original (user, 2026-12-17: −0.5s, then −1s more).
+ const duration=Math.max(3000,460+rows.join('').length*109);
  let last=-100,step=0;
  if(kind!=='slot'){mix.stop();mix.cue('vSeven',.91,.1)}
  if(quiet)mix.cue('gilded',.55);
