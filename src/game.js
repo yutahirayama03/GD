@@ -834,7 +834,8 @@ async function lone9(g){
  for(const b of order){
   if(game!==g||screenName!=='lone9')return;
   b.classList.add('out9');mix.cue('lock0',.45,0,'reward',.7);buzz(20);
-  await waitMs(420)
+  // Three times faster than first built (user, 2026-12-17).
+  await waitMs(140)
  }
  await waitMs(350);if(game!==g||screenName!=='lone9')return;
  root.classList.add('dim9');root.querySelector('.keep9').classList.add('rise9');
