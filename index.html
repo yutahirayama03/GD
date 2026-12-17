@@ -4956,15 +4956,6 @@ function impact12(el,glass=false,power=1){
  }
  setTimeout(()=>layer.remove(),1240)
 }
-async function card11(g,title,body,mode,ms,sub='',who=null){
- const el=document.createElement('div');
- el.className='impact12 '+mode+(who!==null?' with12':'');
- el.innerHTML=`<div class="stamp12">${who!==null?`<div class="who12">${sprite(who)}</div>`:''}<small>${sub}</small><h2>${title}</h2><p>${body}</p></div>`;
- app.append(el);
- if(mode==='save')mix.cue('letter',.72);
- else{impact12(el,mode==='glass');if(mode==='gold'){useSiren(3,.56);fx.finale(false)}}
- await waitMs(ms);el.remove()
-}
 // A card that flows across the top of the table with its sound, without stopping play.
 function banner11(title,body,mode,sub='',who=null,ms=2600){
  const el=document.createElement('div');
@@ -5014,7 +5005,7 @@ function rare11(){return Math.random()<1/3}
 async function pre11(g,i){
  if(reduce())return;
  const evt=interruption11(g,i+1),live=()=>game===g&&screenName==='battle';
- if(!i&&rare11())await card11(g,'書記だけ決めよう！','進行はみんなで。','save',1810,'隠れファシリ',0);
+ if(!i&&rare11())banner11('書記だけ決めよう！','進行はみんなで。','save','隠れファシリ',0,1810);
  if(!live())return;
  if(evt){if(rare11())await invade16(g,i,evt);return}
  if(g.events[i]!==undefined&&rare11())await showGuest(g,g.rounds[i].id,g.events[i]);
@@ -5054,16 +5045,23 @@ async function spectacle11(g,hit,index,passed,assist){
  }
  // Right before the final proposal: who presents it?
  if(turn===14)presenter11(g);
+ // Table cards flow in as banners and never hold the next spin (user, 2026-12-17).
+ let flowing=false;
  if(evt&&tier>=3&&rare11()){
-  const k=evt[0];
-  await card11(g,['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass',1950)
+  const k=evt[0];flowing=true;
+  banner11(['飛躍ブレイク！','前提奪還！','核心突破！','横文字一掃！'][k],['その案、後半で使おう！','ゴールと制約に戻ろう！','本命は「'+nodes[1]+'」','同じ軸で比べよう！'][k],'glass','',null,1950)
  }else if(assist&&rare11()){
   const [name,line]=g.rounds[index].save.split('「');
   const who=helper11(g,name);
   // Flows in with sound like the phase banners; the next spin is never held (user, 2026-12-17).
+  flowing=true;
   banner11((who!==null?nameOf23(who):'仲間')+'が援護！',line.replace(/」$/,''),'save','',who,2450)
  }
- if(live()&&hit.move?.startsWith('クラッシャー')&&rare11())await card11(g,'論点反転！',nodes[1]+'を先に解決！','glass',2060,judges11[g.judge][0]+'　'+(hit.delta>=0?'＋':'')+hit.delta+'点')
+ if(live()&&hit.move?.startsWith('クラッシャー')&&rare11()){
+  const flip=()=>{if(live())banner11('論点反転！',nodes[1]+'を先に解決！','glass',judges11[g.judge][0]+'　'+(hit.delta>=0?'＋':'')+hit.delta+'点',null,2060)};
+  // A second banner in the same turn waits for the first one to pass.
+  if(flowing)setTimeout(flip,1500);else flip()
+ }
 }
 // Random votes interrupt the 15 turns. HR questions close the game.
 async function collect(g,hit,index,passed){
