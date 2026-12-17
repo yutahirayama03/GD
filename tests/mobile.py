@@ -186,9 +186,8 @@ def complete(page, win):
     assert not page.evaluate("!!game.queue")
 
     for k in range(questions):
-        page.wait_for_function("k => game.exam.k === k && game.exam.ready && !game.exam.done", arg=k)
-        tap(page, "[data-act=exTap11]")
-        page.wait_for_function("game.exam.done && game.exam.ready")
+        # The reels answer by themselves once the question is shown.
+        page.wait_for_function("k => game.exam.k === k && game.exam.done && game.exam.ready", arg=k)
         assert page.evaluate("game.exam.k") == k
         assert page.evaluate("""game.score === game.totalBonus + game.exScore +
             game.log.reduce((sum, hit) => sum + hit.points, 0)""")

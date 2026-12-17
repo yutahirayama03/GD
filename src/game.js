@@ -1616,23 +1616,30 @@ async function exam11(g,k){
  const {line}=g.agenda[k];
  const ex=g.exam={k,type,answer,question,simple,source,last,ready:false};
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.42,1);
- screen('exam11',`<section class="ex11 ex12 hrRound ${last?'lastQuestion':''}">
- <div class="exTop"><span>人事質問　${k+1} / ${g.agenda.length}</span><small>人事評価 ${hr(g.score)}</small></div>
- <button class="agreement16" data-act="details11"><span>${stages11[focus]}での合意</span>${g.info.goal[focus]}</button>
- <div class="ask11">${examiner16(g)}<div><small>${judges11[g.judge][0]}</small><h2>${question}</h2></div></div>
+ screen('exam11',`<section class="ex11 ex12 qn${last?2:k%2}">
+ <div class="exTop">${judges11[g.judge][0]}　${k+1}/${g.agenda.length} <small>評価 ${hr(g.score)}</small></div>
+ ${map11(g,15,focus)}
+ <div class="ask11">${examiner16(g)}<h2>${question}</h2></div>
  ${scene14(g,type,line)}
- <div class="exReels" aria-hidden="true">${skillNames.map((s,j)=>`<div class="s${j}"><small>${s}</small><b>–</b></div>`).join('')}</div>
- <div class="response11" aria-live="polite" aria-atomic="true"><div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
- <button class="btn primary" data-act="exTap11" disabled>質問中…</button></section>`);
+ <div class="exReels">${skillNames.map((s,j)=>`<div class="s${j}"><small>${s}</small><b>${numeral(7)}</b></div>`).join('')}</div>
+ <div class="response11" aria-live="polite"> <div class="player14">${sprite(0)}<div><small>あなたの出番</small><b>${drama14[type][2]}</b></div></div></div>
+ <button class="btn primary" data-act="exTap11" disabled>人事が注目中…</button></section>`);
  const box=$('.ex11'),alive=()=>game===g&&g.exam===ex&&box.isConnected;
- if(k===0)g.exFilms=0;
+ // The HR entrance plays every game; after that at most two cuts per HR round.
+ if(k===0){g.exFilms=0;if(!reduce())await film15(g,'boss')}
  if(!alive())return;
- mix.cue('letter',.59);mix.duck(.62,1.5);
- // HR keeps a brisk pace: no pause or rival cut before a question (user, 2026-12-17).
+ mix.cue('letter',.69);mix.duck(.62,1.5);
  enter14(box,type);
- if(!await freshInput16(alive))return;
- const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent='答える';
- ex.ready=true
+ const button=box.querySelector('[data-act=exTap11]');button.disabled=false;button.textContent=rivals16[type][1];
+ // No stop at the question: the reels whirl while it is read and answer by themselves,
+ // or sooner on a tap (user, 2026-12-17).
+ box.classList.add('whirl11');mix.spinStart(last);ex.ready=true;
+ (function spinDigits(){
+  if(!alive()||!ex.ready||ex.done)return;
+  box.querySelectorAll('.exReels b').forEach(b=>b.innerHTML=numeral(chance(10)));if(!reduce())setTimeout(spinDigits,93)
+ })();
+ await waitMs(reduce()?150:1100);
+ if(alive()&&ex.ready&&!ex.done)exTap11()
 }
 async function exTap11(){
  const g=game;if(screenName!=='exam11'||!g?.exam?.ready||popup.open)return;
@@ -1646,10 +1653,10 @@ async function exTap11(){
  const digits=Array.from({length:6},()=>jackpot?7:chance(10)),sum=digits.reduce((x,y)=>x+y,0),strong=sum>=27,weak=sum<16;
  const box=$('.ex11'),alive=()=>g===game&&box.isConnected;
  const reels=box.querySelectorAll('.exReels b');
- mix.spinStart(last);mix.cue('winding',.44);box.classList.add('whirl11');
+ mix.cue('winding',.44);
  for(let i=0;i<6;i++){
-  await waitMs(reduce()?24:i===5?260:110);if(!alive())return;
-  for(let j=i;j<(reduce()?i+1:6);j++)reels[j].innerHTML=numeral(j===i?digits[i]:chance(10));
+  await waitMs(reduce()?30:i===5?380:102);if(!alive())return;
+  for(let j=i;j<6;j++)reels[j].innerHTML=numeral(j===i?digits[i]:chance(10));
   reels[i].classList.add('locked12');mix.lock(i);buzz(12);
   if(i===4&&strong)mix.cue('rise',.7)
  }
@@ -1669,9 +1676,9 @@ async function exTap11(){
  const area=box.querySelector('.response11');
  area.classList.add('reveal14');
  area.innerHTML=`<div class="answer14">${sprite(weak?g.ids[4]:0)}<b>${weak?'２番手':jackpot?'あなた・大当たり':'あなた'}　＋<em>${bonus}</em>点</b></div><div>${outcome}</div>`;
- $('.exTop small').textContent='人事評価 '+hr(g.score);
- if(!await freshInput16(alive,330))return;
- button.textContent=last?'最終評価を見る':'次の質問へ';button.disabled=false;g.exam.done=true;g.exam.ready=true
+ $('.exTop small').textContent='評価 '+hr(g.score);
+ await waitMs(350);if(!alive())return;
+ button.textContent=last?'最終評価を見る！':'次の質問へ ▶';button.disabled=false;g.exam.done=true;g.exam.ready=true
 }
 
 const samples16=[[4,2],[0,4],[3,4],[4,4],[0,6],[0,9],[0,13],[4,13]];
@@ -1997,18 +2004,12 @@ async function spectacle11(g,hit,index,passed,assist){
  if(up||tier>=3){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
  sparkle11(machine,tier);
  // The word barrage mostly comes with キレキレ, now and then with 好印象; never on 満場一致.
- const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25)&&rare11();
- // 満場一致 already counted its points up on screen, so it gets no second score cut-in.
- const score=!barrage&&!jackpot&&(tier>=2||awaken)&&rare11();
+ // A ninth of the original rate; the score-only cut-in is gone from the table (user, 2026-12-17).
+ const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25)&&Math.random()<1/9;
  // Hold the answer on screen a moment only when a cut follows.
- if(barrage||score||passed||hit.extra)await waitMs(passed||hit.extra?1150:tier>2?720:440);
+ if(barrage||passed||hit.extra)await waitMs(passed||hit.extra?1150:tier>2?720:440);
  if(!live())return;
  if(barrage){await speech7(g,hit,index);if(!live())return}
- if(score){
-  const id=g.showOrder[index],layer=tier>2||hit.factor===2?(id+11+g.st)%36:-1;
-  await scoreCinema(id,hit.points,g.score-hit.points,g.score,live,layer,false,false,hit,g.rounds[index].scene[tier+1]);
-  if(!live())return
- }
  const evt=interruption11(g,turn),nodes=nodes11[idx11(g)];
  // Phase banners slide across with their sound; the table keeps going underneath.
  if(turn%5===0){
