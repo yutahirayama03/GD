@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="684" viewBox="0 0 1120 684" lang="ja">
+<title>GDバトルロワイヤル　片手操作のワイヤーフレーム</title>
+<desc>ホーム、最初の発言、次の発言を予約した状態、結果から同じ卓へ戻るまでの情報配置。</desc>
+<style>
+text{fill:#18263a;font:600 15px "Noto Sans CJK JP",sans-serif;text-anchor:middle}
+.title{font-size:26px;text-anchor:start}.left{text-anchor:start}.label{font-weight:bold;font-size:18px}
+.small{font-size:13px}.inverse{fill:#fff}.frame{fill:white;stroke:#56677d;stroke-width:2}
+.box{fill:#e8edf3}.key{fill:#283b53}.wire{fill:none;stroke:#8e9fb3;stroke-width:1.5}
+</style>
+<defs>
+<g id="phone"><rect width="242" height="472" class="frame" rx="24"/>
+<text x="18" y="31" class="left small">最高評価</text><text x="202" y="31" class="small">音量</text>
+<path d="M16 46h210" class="wire"/></g>
+<g id="slot"><rect width="212" height="120" rx="12" class="box"/>
+<path d="M71 8v104M141 8v104M8 60h196" class="wire"/>
+<text x="36" y="36">論理力</text><text x="106" y="36">共感力</text><text x="176" y="36">推進力</text>
+<text x="36" y="95">傾聴力</text><text x="106" y="95">発想力</text><text x="176" y="95">決断力</text></g>
+<g id="status"><rect y="60" x="15" width="212" height="42" rx="9" class="box"/>
+<text x="121" y="86">お題　／　議事録を開く</text>
+<path d="M16 145h210" class="wire"/><use href="#slot" x="15" y="207"/></g>
+<rect id="cta" width="212" height="50" rx="12" class="key"/>
+</defs>
+<rect width="1120" height="684" fill="#f5f8fc"/>
+<text x="34" y="46" class="title">GDバトルロワイヤル　｜　片手で遊ぶための情報配置</text>
+<g transform="translate(34 110)"><text x="121" y="-18" class="label">01　ホーム</text><use href="#phone"/>
+<text x="121" y="103" class="label">ゲームロゴ</text>
+<rect x="15" y="141" width="212" height="101" rx="10" class="box"/>
+<text x="121" y="196">参加者とあなた</text>
+<text x="121" y="284">今回のお題</text><text x="121" y="313" class="small">評価80.0で内定</text>
+<use href="#cta" x="15" y="339"/><text x="121" y="370" class="inverse">発言する</text>
+<text x="121" y="433" class="small">遊び方　記録　図鑑　演出</text>
+<text x="121" y="503">開始操作は1回</text></g>
+<g transform="translate(304 110)"><text x="121" y="-18" class="label">02　最初の答え</text><use href="#phone"/><use href="#status"/>
+<text x="121" y="131">前提確認 1/15　評価 31.7</text><text x="121" y="180">司会からの問い</text>
+<text x="121" y="355">珍回答　＋35点</text><text x="121" y="380">「笑顔とゆるキャラ！」</text>
+<use href="#cta" x="15" y="402"/><text x="121" y="433" class="inverse">次の発言へ</text>
+<text x="121" y="503">タップするまで答えを残す</text></g>
+<g transform="translate(574 110)"><text x="121" y="-18" class="label">03　2回目以降</text><use href="#phone"/><use href="#status"/>
+<text x="121" y="131">前提確認 2/15　評価 31.7</text><text x="121" y="180">次の問い</text>
+<text x="86" y="370">発言中…</text>
+<rect x="162" y="345" width="65" height="42" rx="12" class="wire"/><text x="194" y="371" class="small">取消</text>
+<use href="#cta" x="15" y="402"/><text x="121" y="433" class="inverse">予約済み</text>
+<text x="121" y="503">予約は1件、投票時は解除</text></g>
+<g transform="translate(844 110)"><text x="121" y="-18" class="label">04　結果</text><use href="#phone"/>
+<text x="121" y="94" class="label">合否・評価</text><text x="121" y="138">入社先 ／ 内定との差</text>
+<rect x="15" y="181" width="212" height="126" rx="10" class="box"/>
+<text x="121" y="230">あなたの称号</text><text x="121" y="263">印象的な一言</text>
+<use href="#cta" x="15" y="339"/><text x="121" y="370" class="inverse">同じ卓で再戦</text>
+<text x="121" y="433">別の卓へ</text><text x="121" y="503">内訳や共有は下に続く</text></g>
+<text x="35" y="658" class="left small">15発言（途中で全員投票） → 人事質問 → 突破時のみ6社から選択・確定 → 結果へ。再戦は同じお題と参加者で第1発言を開始。</text>
+</svg>

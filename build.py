@@ -27,7 +27,11 @@ images = sorted(Path('assets').glob('*.webp'))
 sounds = sorted(Path('sound').glob('*.mp3'))
 
 html = read('template.html')
-for key, path in [('game', 'game.js'), ('style', 'style.css'), ('logo', 'logo.svg'), ('numbers', 'numbers.svg')]:
+for key, path in [
+    ('game', 'game.js'), ('style', 'style.css'), ('mobile', 'mobile.css'),
+    ('events', 'events.css'), ('finale', 'finale.css'),
+    ('logo', 'logo.svg'), ('numbers', 'numbers.svg'),
+]:
     html = html.replace('{{' + key + '}}', read(path))
 html = html.replace("{{cues}}", read("sound/cues.json"))
 html = html.replace('{{licenses}}', '\n'.join(read(p) for p in sorted(Path('.').glob('*.license'))))
