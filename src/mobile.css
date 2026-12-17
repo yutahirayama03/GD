@@ -272,3 +272,6 @@ body[data-screen="battle"] .star{display:none}
   --rollheight:clamp(34px,min(21vw,calc((var(--playable) - 475px)*.23)),100px);
  }
 }
+/* 合意目前！ and the other callouts fit the phone width instead of running off the right edge. */
+.tableStage .machine .callout.climax b{font-size:clamp(40px,12.6vw,80px)}
+.tableStage .machine .callout:not(.climax) b{font-size:clamp(26px,7.6vw,46px)}

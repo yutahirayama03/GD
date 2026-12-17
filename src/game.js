@@ -18,7 +18,7 @@ const icon=(id,cls='icon')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="0 
 // The protagonist is drawn independently of the table seed and kept for the full playthrough.
 const leads22=[
  {name:'熱血ルーキー',face:0,art:'gd',closeup:'cutin',win:'win',theme:'bolt22'},
- {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',theme:'crystal22'}
+ {name:'地蔵ちゃん',face:26,art:'jizo',closeup:'ice',win:'jizo3',wins:['jizo3','jizo4','jizo5'],theme:'crystal22'}
 ];
 const drawLead22=()=>Math.random()<.8?1:0; // 地蔵ちゃん 80%, 熱血ルーキー 20%
 let lobby22;
@@ -489,7 +489,9 @@ async function unanimous17(g,data){
  const el=document.createElement('section'),quiet=reduce();
  el.className='show17 '+lead22(g).theme+' style17-'+group+(quiet?' calm17':'');
  el.setAttribute('aria-label','満場一致　必殺技 '+data.name+'　'+rows.join('')+'　＋'+points+'点');
- el.style.setProperty('--art','url('+art[lead22(g).win]+')');
+ // 地蔵ちゃん has three 満場一致 portraits; pick one each time.
+ const lead=lead22(g),win=lead.wins?lead.wins[chance(lead.wins.length)]:lead.win;
+ el.style.setProperty('--art','url('+art[win]+')');
  el.style.setProperty('--cut','url('+art[lead22(g).closeup]+')');
  el.innerHTML=stage17(data);
  const draw=paint17(el.querySelector('canvas')),cash=el.querySelector('.cash17 b');
@@ -1983,7 +1985,8 @@ async function spectacle11(g,hit,index,passed,assist){
  const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25);
  if(barrage){await speech7(g,hit,index);if(!live())return}
  // The score cut-in plays from 好印象 up, and not right after a word barrage.
- if(!barrage&&(tier>=2||jackpot||awaken)){
+ // 満場一致 already counted its points up on screen, so it gets no second score cut-in.
+ if(!barrage&&!jackpot&&(tier>=2||awaken)){
   const id=g.showOrder[index],layer=tier>2||hit.factor===2?(id+11+g.st)%36:-1;
   await scoreCinema(id,hit.points,g.score-hit.points,g.score,live,layer,false,false,hit,g.rounds[index].scene[tier+1]);
   if(!live())return
@@ -4379,7 +4382,8 @@ async function launch(g){
  const start=performance.now();
  for(let j=0;j<g.width;j++){
   const last=j===g.width-1;
-  const due=still?75*(j+1):185+j*140+(last&&reach?510:0);
+  // On a reach the last reel holds 1.25s, as before the mobile rewrite, so 合意目前！ reads in full.
+  const due=still?75*(j+1):185+j*140+(last&&reach?1250:0);
   await waitMs(Math.max(0,start+due-performance.now()));
   if(!active())return;
   windows[j].innerHTML=resting(reels[j]);
