@@ -286,3 +286,38 @@ body[data-screen="battle"] .star{display:none}
 .flow12 .who12{width:min(23vw,150px)}
 @keyframes flow12{0%{translate:110% 0;opacity:0}12%{translate:-3% 0;opacity:1}18%{translate:0 0}84%{translate:0 0;opacity:1}100%{translate:-115% 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.flow12 .stamp12{animation:none}}
+/* No double-tap zoom, no text selection or blue tap highlight while tapping fast. */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+/* 前提確認 → 課題の特定 → 施策立案: the current phase is framed and glows. */
+.tableStage .phase11 .branch11{margin:0;gap:6px}
+.tableStage .phase11 .branch11 span{border:2px solid #4b5b8f;border-radius:10px;padding:3px 0;background:#0e1636e6;color:#8f9cc4;line-height:1.25}
+.tableStage .phase11 .branch11 span small{font:900 clamp(12px,3.4vw,15px) var(--body)}
+.tableStage .phase11 .branch11 span b{font:700 clamp(11px,3vw,13px) var(--body)}
+.tableStage .phase11 .branch11 span.now11{border:3px solid var(--gold);color:#fff;background:linear-gradient(#2b5fd0,#16307a);box-shadow:0 0 0 2px #0b1230,0 0 16px #ffdd53cc;animation:phaseGlow11 1.3s ease-in-out infinite}
+.tableStage .phase11 .branch11 span.now11 small{color:var(--gold)}
+.tableStage .phase11 .branch11 span.lock11{border-color:#c98d2a;background:#3b2412;color:#ffe08a}
+@keyframes phaseGlow11{50%{box-shadow:0 0 0 2px #0b1230,0 0 26px 4px #ffdd53}}
+@media(max-height:760px){.tableStage .phase11 .branch11 span b{display:none}}
+@media(prefers-reduced-motion:reduce){.tableStage .phase11 .branch11 span.now11{animation:none}}
+/* Offers: blackout → 「６社内定！」 → the six firms burst in. */
+.intro9{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#000;text-align:center;pointer-events:none;transition:opacity .35s}
+.intro9>div{opacity:0}
+.intro9.go9>div{animation:introSlam9 .55s cubic-bezier(.2,.9,.25,1.2) both}
+.intro9.go9{background:radial-gradient(circle,#4a2a00 0,#120800 45%,#000 75%)}
+.intro9.out9{opacity:0}
+.intro9 small{display:block;color:#ffdd53;font:900 clamp(16px,4.6vw,24px) var(--body);letter-spacing:.3em}
+.intro9 h1{margin:.1em 0;font:400 clamp(54px,17vw,110px)/1.15 var(--display);color:#fff;-webkit-text-stroke:.07em #a3120f;paint-order:stroke fill;text-shadow:0 .07em #ff5a00,0 0 30px #ffb300}
+.intro9 h1 b{display:block;color:#ffe24a}
+.intro9 p{color:#fff;font:700 clamp(16px,4.5vw,22px) var(--body)}
+@keyframes introSlam9{0%{opacity:0;scale:3;filter:blur(6px)}60%{opacity:1;scale:.92;filter:none}80%{scale:1.05}100%{opacity:1;scale:1}}
+.decide9.hold9 .candidates9 button{opacity:0}
+.decide9.burst9 .candidates9 button{animation:firmIn9 .5s cubic-bezier(.2,.9,.25,1.25) both;animation-delay:calc(var(--i,0) * .13s)}
+@keyframes firmIn9{0%{opacity:0;translate:-60% 0;scale:.7;box-shadow:0 0 0 #ffdd53}55%{opacity:1;translate:3% 0;scale:1.04;box-shadow:0 0 26px #ffdd53}100%{translate:0;scale:1;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.decide9.burst9 .candidates9 button{animation:none}}
+/* Make room for the phase strip: the reels give up the height it takes. */
+@supports (height:100dvh){
+ .tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 615px)*.23)),100px)}
+}
+@media(max-height:620px){.tableStage .phase11 .branch11 span{padding:0;border-width:2px}.tableStage .phase11 .branch11 span small{font-size:11px}}

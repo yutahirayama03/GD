@@ -788,7 +788,8 @@ function tierStyle9(t){
 async function offerScreen(g,offers,preview=false){
  if(game!==g)return;
  // The gallery keeps the full intro. Players see all six offers immediately.
- if(!reduce()&&+hr(g.score)>=120){
+ const honors=!reduce()&&+hr(g.score)>=120;
+ if(honors){
   await reveal18(g,offers);
   if(game!==g||screenName!=='honors18')return
  }
@@ -813,7 +814,22 @@ async function offerScreen(g,offers,preview=false){
   ${preview?'<button class="textlink" data-act="backGallery">演出一覧へ</button>':''}
   <div class="decideAction9"><button class="next9" data-act="accept9" disabled>入社先を選択してください</button></div>
  </div></section>`);
- for(let i=0;i<6;i++)mix.cue('lock'+i%3,.46,.05+i*.08,'reward',.94+i*.08)
+ // Blackout, then 「６社内定！」 slams in and the six firms burst onto the list (user, 2026-12-17).
+ // The 120+ reveal already had its own show.
+ if(honors||reduce()){for(let i=0;i<6;i++)mix.cue('lock'+i%3,.46,.05+i*.08,'reward',.94+i*.08);return}
+ const root=$('.decide9');root.classList.add('hold9');
+ const intro=document.createElement('div');intro.className='intro9';intro.setAttribute('aria-hidden','true');
+ intro.innerHTML=`<div><small>選考突破</small><h1>６社<b>内定！</b></h1><p>人事評価 ${hr(g.score)}</p></div>`;
+ app.append(intro);
+ mix.cue('tube',.6);
+ await waitMs(450);if(game!==g||screenName!=='offers'){intro.remove();return}
+ intro.classList.add('go9');mix.cue('boom12',.8);mix.cue('chorus4',.7,.1);useSiren(5,.6);buzz([40,30,60]);fx.finale(true);
+ await waitMs(1350);
+ intro.classList.add('out9');setTimeout(()=>intro.remove(),400);
+ if(game!==g||screenName!=='offers')return;
+ root.classList.remove('hold9');root.classList.add('burst9');
+ root.querySelectorAll('.candidates9 button').forEach((b,i)=>b.style.setProperty('--i',i));
+ for(let i=0;i<6;i++)mix.cue('lock'+i%3,.6,.12+i*.13,'reward',.94+i*.08)
 }
 function pick9(i){
  const g=game;
@@ -1112,6 +1128,13 @@ const fixes11=[
  ['軸ズレ','天秤ロック','横文字を訳し、同じ軸で比較！','同じ軸で比較']
 ];
 const idx11=g=>g.caseId??(g.difficulty*3+g.st);
+// The table's 前提確認 → 課題の特定 → 施策立案 strip; the current phase lights up.
+function phases11(g,t){
+ const nodes=nodes11[idx11(g)],phase=Math.min(2,Math.floor(t/5));
+ return `<div class="branch11">${stages11.map((l,k)=>{
+  const lock=t>=5*(k+1);
+  return `<span class="${lock?'lock11':k===phase?'now11':''}"><small>${lock?'🔒 ':''}${l}</small><b>${lock?nodes[k]:k===phase?'今ココ '+(t%5+1)+'/5':'？'}</b></span>`}).join('')}</div>`
+}
 function map11(g,t,focus=-1){
  const [name,iq]=judges11[g.judge],nodes=nodes11[idx11(g)],phase=Math.min(2,Math.floor(t/5));
  return `<button class="map11" data-act="details11"><div class="topic11"><b>${g.info.title}</b><small>${name}　IQ${iq}：EQ${10-iq}</small></div>
@@ -1542,7 +1565,7 @@ async function film15(g,part,data={}){
  ${speedLabel}`;
  const start=boss?(quiet?460:1070):0;
  // HR cuts run 0.5s shorter than before (user, 2026-12-17).
- const duration=boss?2820:rival?1990:Math.max(2780,1430+data.outcome.length*62);
+ const duration=boss?2820:rival?1990:Math.max(2280,930+data.outcome.length*62);
  const canvas=cut.querySelector('canvas'),counter=cut.querySelector('.points15 em');
  let glasses=false,played=false,landed=false,pay=false,last=-100;
  fx.clear();mix.stop();mix.duck(boss?0:.33,boss?3:.94);
@@ -2016,6 +2039,7 @@ async function spectacle11(g,hit,index,passed,assist){
  const evt=interruption11(g,turn),nodes=nodes11[idx11(g)];
  // Phase banners slide across with their sound; the table keeps going underneath.
  if(turn%5===0){
+  const strip=root.querySelector('.phase11');if(strip)strip.innerHTML=phases11(g,turn);
   banner11(turn===15?'最終提案！':'合意成立！',g.info.goal[turn/5-1],'gold',stages11[turn/5-1]+(hit.delta===10?'　＋10点':''));
   return
  }
@@ -4281,6 +4305,7 @@ function renderBattle(g){
    <div class="turnRow"><b></b><span class="turnTrack" aria-hidden="true">${'<i></i>'.repeat(TURNS)}</span><strong></strong></div>
    <div class="totals"><div class="live"><small>人事評価</small><strong>30.0</strong></div><div class="milestone"><span></span><div class="gauge3"><i></i></div></div></div>
   </div>
+  <div class="phase11" aria-hidden="true"></div>
   <div class="exchange rival-line"><div class="actor"></div><div class="bubble"><b></b><p></p></div></div>
   <div class="machine" id="machine">
    <button class="arm24" data-act="spin" aria-label="レバーで発言する"><i class="rail24"></i><i class="stick24"></i><i class="knob24"></i></button>
@@ -4323,6 +4348,7 @@ function showRound(g){
  $('.turnRow strong').textContent=(t+1)+' / '+TURNS;
  document.querySelectorAll('.turnTrack i').forEach((el,i)=>el.className=i===t?'now':i<t?'done':'');
  panel.querySelector('.actor').innerHTML=sprite(id);
+ $('.phase11').innerHTML=phases11(g,t);
  panel.querySelector('b').textContent=role+' ・ '+nameOf23(id);
  panel.querySelector('p').textContent=scene[0];
  $('.self-line b').textContent='あなた';
