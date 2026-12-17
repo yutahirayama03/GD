@@ -178,9 +178,14 @@ def complete(page, win):
             vote(page, maximum=turn == 2)
         if turn < 15:
             settled(page, turn)
-    page.wait_for_function("screenName === 'exam11'")
-    questions = 6 if win else 4
-    assert page.evaluate("game.agenda.length") == questions
+    # Too far below the bar even with half the HR maximum: HR is skipped (user, 2026-12-17).
+    questions = 6 if win else 0
+    if win:
+        page.wait_for_function("screenName === 'exam11'")
+        assert page.evaluate("game.agenda.length") == questions
+    else:
+        page.wait_for_function("screenName === 'lone9'")
+        assert page.evaluate("game.cut && !game.exScore && game.score + HRMAX11 / 2 < game.target")
     assert page.evaluate("game.totalBonus") == (42 if win else 0)
     assert page.evaluate("game.log.length") == 15
     assert not page.evaluate("!!game.queue")
@@ -205,7 +210,7 @@ def complete(page, win):
         confirm.tap()
         tap(page, "[data-act=sheet9]")
     else:
-        # Below the bar one entry-level firm survives out of six; a tap opens the result.
+        # One entry-level firm survives out of six; a tap opens the result.
         page.wait_for_function("screenName === 'lone9' && game.lone")
         expect(page.locator(".lone9 .candidates9 button")).to_have_count(6)
         expect(page.locator(".lone9 .keep9")).to_have_count(1)
@@ -214,7 +219,11 @@ def complete(page, win):
     page.wait_for_function("screenName === 'result'")
     assert page.evaluate("game.result.pass") is win
     # These totals also cover the awakening, FEVER, and HR weighting rules.
-    assert page.evaluate("game.result.score") == (1367 if win else 611)
+    if win:
+        assert page.evaluate("game.result.score") == 1367
+    else:
+        # No HR points: the score is the 15 turns alone.
+        assert page.evaluate("game.result.score === game.log.reduce((sum, hit) => sum + hit.points, 0) + game.totalBonus")
     assert page.evaluate("read('plays',0) === 1 && read('records',[]).length === 1")
     if win:
         assert page.evaluate("game.result.firm === game.offers[1].id")

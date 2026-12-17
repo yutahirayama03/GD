@@ -4639,6 +4639,14 @@ async function freshInput16(alive,delay=280){
   for(const type of types)window.removeEventListener(type,activity,true)
  }
 }
+// The most an HR round can add: every answer a 満場一致 (7×6 digits ×2, ＋10, ＋55), ×3, ＋15 at the end.
+const HRMAX11=Math.round((42*2+10+55)*3)+15;
+// After the 15th turn, a live game that could not reach the bar even with half the HR maximum
+// skips HR and ends on 「1社しか受からなかった…」 (user, 2026-12-17).
+function toHR11(g){
+ if(!g.practice&&g.score+HRMAX11/2<g.target){g.cut=true;showFinish(g,g.totalTaps||0,g.totalBonus||0);return}
+ exam11(g,0)
+}
 async function exam11(g,k){
  if(game!==g)return;
  if(k===0)agenda16(g);
@@ -5094,7 +5102,7 @@ async function collect(g,hit,index,passed){
  if(popup.open)await new Promise(resolve=>popup.addEventListener('close',resolve,{once:true}));
  if(game!==g||screenName!=='battle')return;
  if(vote){g.voteCancelled=!!g.queue;g.queue=false;signalLoss(g,vote.heart);return}
- if(final){g.queue=false;exam11(g,0);return}
+ if(final){g.queue=false;toHR11(g);return}
  const next=g.queue&&!document.hidden;
  g.busy=g.paying=g.queue=false;
  turnAction(g,'次の発言へ');
@@ -5375,7 +5383,7 @@ async function voteBank(g,taps,bonus){
  if(!await freshInput16(()=>g===game&&['mash','voteResult'].includes(screenName),250))return;
  if(g.practice){showFinish(g,taps,bonus);return}
  g.totalTaps+=taps;g.totalBonus+=bonus;g.question8=null;
- if(g.log.length===15){exam11(g,0);return}
+ if(g.log.length===15){toHR11(g);return}
  g.paying=false;g.busy=false;g.mash=null;g.prepared=true;
  mix.mood(g.boost||g.log.length%15>=11?'rush':'battle');fx.clear();renderBattle(g);
  $('.self-line p').textContent='投票で＋'+bonus+'点！ 議論再開！';
@@ -5537,7 +5545,8 @@ function showFinish(g,taps,bonus,force){
  // Live games go straight from the last HR question to the offers (user, 2026-12-17).
  if(!g.practice){
   const offers=offerRoll(g);
-  if(offers.length)offerScreen(g,offers);else lone9(g);
+  // 「1社しか」 is for the early cut only; missing the bar after HR is a plain 選考敗退.
+  if(offers.length)offerScreen(g,offers);else if(g.cut)lone9(g);else finish();
   return
  }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
@@ -5584,7 +5593,7 @@ function showFinish(g,taps,bonus,force){
 }
 function advance(){
  if(screenName!=='recap'||$('.onward').disabled)return;
- if(!game.practice){const offers=offerRoll(game);if(offers.length)offerScreen(game,offers);else lone9(game);return}
+ if(!game.practice){const offers=offerRoll(game);if(offers.length)offerScreen(game,offers);else if(game.cut)lone9(game);else finish();return}
  if(game.exPreview){home();exList11();return}
  if(game.endPreview){home();shows9(1);return}
  if(game.votePreview){home();repertoire(true)}else backGallery()
