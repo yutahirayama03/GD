@@ -2192,3 +2192,56 @@ body:has(.film15) header{visibility:hidden}
 .pull24 .knob24{animation:knobPull24 .5s cubic-bezier(.3,0,.3,1)}
 @keyframes stick24{40%,55%{transform:scaleY(-1)}}
 @keyframes knobPull24{40%,55%{top:84%}}
+
+/* 満場一致 variants (user, 2026-12-17). A is the original look above. */
+/* B 異議なし: the table's five faces pop in across the top, each with a word; the hero steps in after. */
+.v17-b .wash17:before{background:radial-gradient(ellipse at 50% 30%,#2b2a63,#0a0820 70%);opacity:.92}
+.v17-b .crest17,.v17-b .tech17{display:none}
+.v17-b .portrait17{animation-delay:.15s}
+.agree17{position:absolute;top:44%;left:50%;translate:-50% 0;width:104%;display:flex;justify-content:center;gap:.6em;z-index:4;pointer-events:none}
+.agree17>div{width:19.6em;display:flex;flex-direction:column;align-items:center;animation:agree17 .3s calc(.12s + var(--i)*.17s) cubic-bezier(.2,1.5,.45,1) both}
+.agree17 figure{margin:0;width:100%;height:17em;overflow:hidden;border-radius:2em 2em 0 0;background:linear-gradient(#ffe36b,#ff8a1f);border:.5em solid #fff;box-shadow:0 .6em 0 #2a0b2f}
+.agree17 img{display:block;width:118%;margin:-1em 0 0 -9%;height:auto}
+.agree17 p{margin:0 0 .5em;padding:.45em .5em;background:#fff;color:#1a0d38;border-radius:1em;font:900 3.3em/1.1 Zen,sans-serif;white-space:nowrap;position:relative;box-shadow:0 .15em 0 #2a0b2f}
+.agree17 p:after{content:"";position:absolute;left:50%;bottom:-.45em;translate:-50% 0;border:.3em solid transparent;border-top-color:#fff;border-bottom:0}
+.agree17>div:nth-child(even){margin-top:2em}
+@keyframes agree17{from{transform:translateY(-60%) scale(.4);opacity:0}to{transform:none;opacity:1}}
+/* C 挙手: five hands shoot up from the bottom with light behind; they reach once more at the end. */
+.v17-c .wash17:before{background:repeating-conic-gradient(from -5deg at 50% 100%,#fffbe0cc 0deg,#fff0 3deg 9deg),radial-gradient(ellipse at 50% 100%,#fff6c0,var(--low) 45%,#1a0330 80%);opacity:.85}
+.v17-c .crest17{display:none}
+.hands17{position:absolute;inset:auto -4% 0;height:62%;display:flex;justify-content:space-around;align-items:flex-end;z-index:1;pointer-events:none}
+.hands17 i{display:block;width:17em;transform-origin:50% 100%;rotate:calc((var(--i) - 2) * 7deg);animation:hands17 .42s calc(.22s + var(--i)*.05s) cubic-bezier(.2,1.4,.45,1) both,reach17 .35s 2.15s ease-out both}
+.hands17 i:nth-child(odd){width:19em}
+.hands17 svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2em #fff8c8)}
+@keyframes hands17{from{transform:translateY(105%)}to{transform:none}}
+@keyframes reach17{50%{transform:translateY(-7%)}to{transform:translateY(-3%)}}
+/* D 議事録ハンコ: a white minutes sheet; your words are written on it and a big red seal slams down. */
+.v17-d .wash17:before{background:radial-gradient(ellipse at 50% 45%,#3c3452,#120a1d 75%);opacity:.95}
+.v17-d :is(.crest17,.tech17){display:none}
+.v17-d .title17{top:34%}
+.paper17{position:absolute;left:50%;top:61%;translate:-50% -50%;width:88em;height:38%;background:repeating-linear-gradient(#fffdf4 0 6.2em,#c8d6ee 6.2em 6.45em);border-radius:1em;box-shadow:0 1.5em 0 #0006,0 0 0 .6em #e9dcc0;z-index:1;rotate:-2deg;animation:paper17 .35s .1s cubic-bezier(.2,1.2,.4,1) both,shake17 .4s 1.3s both}
+.paper17 small{position:absolute;top:3em;left:5em;font:900 5em/1 Zen,sans-serif;color:#2b2550;letter-spacing:.2em;border-bottom:.12em solid #2b2550}
+.v17-d .quote17{top:62%;height:30%;animation:paper17 .3s .35s both}
+.v17-d .quote17:before,.v17-d .quote17:after{display:none}
+.v17-d .sash17{background:#2b2550;color:#fff;clip-path:none;border-radius:.3em;top:0}
+.v17-d .words17 span{color:#151033;text-shadow:none;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",Zen,sans-serif;font-weight:900}
+.v17-d .words17 span:last-child{color:#c01030;text-shadow:none}
+.seal17{position:absolute;left:74%;top:70%;width:32em;aspect-ratio:1;translate:-50% -50%;z-index:5;border-radius:50%;border:1.8em double #d8102a;box-shadow:inset 0 0 0 .8em #d8102a33;display:grid;place-items:center;color:#d8102a;font:400 1em/1.05 var(--display);rotate:-14deg;mix-blend-mode:multiply;animation:seal17 .32s 1.25s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+.seal17 span{font-size:8.8em;letter-spacing:.04em}
+@keyframes paper17{from{transform:translateY(40%) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes seal17{from{transform:scale(3.2);opacity:0}60%{opacity:1}to{transform:none;opacity:.92}}
+@keyframes shake17{20%{transform:translate(1.2em,-.8em)}45%{transform:translate(-1em,.7em)}70%{transform:translate(.5em,.3em)}}
+/* E レア: a spinning rainbow, 超必殺, and the move name bursts out a second time. */
+.v17-e .wash17{background:radial-gradient(ellipse at center,transparent 20%,#190024ac 93%),var(--art) center 47% / cover;filter:saturate(1.6)}
+.v17-e .wash17:before{background:repeating-conic-gradient(from 0deg at 50% 42%,#ff4d6d 0deg 10deg,#ffb63b 10deg 20deg,#fff35a 20deg 30deg,#4dff9a 30deg 40deg,#3fc8ff 40deg 50deg,#b066ff 50deg 60deg);opacity:.8;animation:rainbow17 1.6s linear infinite}
+.v17-e .tech17 strong{animation:burst17 .45s 1.2s cubic-bezier(.2,1.6,.4,1) both}
+.v17-e .tech17 strong:after{background:linear-gradient(90deg,#ff4d6d,#ffb63b,#fff35a,#4dff9a,#3fc8ff,#b066ff) 0 0/200% 100%;background-clip:text;-webkit-background-clip:text;animation:gloss17e 1s 1.2s linear infinite}
+.v17-e .techInner17 span{background:linear-gradient(#ffcf2e,#ff4fb1)}
+.rare17{position:absolute;top:6%;right:6%;z-index:6;padding:.3em .8em;font:400 7em/1.1 var(--display);color:#fff;background:linear-gradient(90deg,#ff4d6d,#ffb63b,#4dff9a,#3fc8ff,#b066ff);border:.12em solid #fff;border-radius:.3em;rotate:8deg;box-shadow:0 0 1.2em #fff;animation:pop17 .3s .4s cubic-bezier(.2,1.6,.46,1) both}
+@keyframes rainbow17{to{filter:hue-rotate(360deg)}}
+@keyframes burst17{0%{transform:none}45%{transform:scale(1.35);filter:brightness(1.8)}to{transform:scale(1.12)}}
+@keyframes gloss17e{to{background-position:200% 0}}
+.calm17 :is(.agree17>div,.hands17 i,.paper17,.seal17,.rare17){animation:none!important}
+.v17-e .sweep17{background:repeating-conic-gradient(from 0deg at 50% 42%,#ff4d6d 0deg 10deg,#ffb63b 10deg 20deg,#fff35a 20deg 30deg,#4dff9a 30deg 40deg,#3fc8ff 40deg 50deg,#b066ff 50deg 60deg);opacity:.3;mix-blend-mode:screen;animation:rainbow17 1.6s linear infinite,spin17 6s linear infinite}
+@keyframes spin17{to{rotate:360deg}}
+.v17-e .sweep17{inset:-60%;width:auto;height:auto}

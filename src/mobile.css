@@ -269,7 +269,7 @@ body[data-screen="battle"] .star{display:none}
 @supports (height:100dvh){
  .tableStage.arcade.hard.six{
   --playable:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  --rollheight:clamp(34px,min(21vw,calc((var(--playable) - 475px)*.23)),100px);
+  --rollheight:clamp(34px,min(21vw,calc((var(--playable) - 545px)*.23)),100px);
  }
 }
 /* 合意目前！ and the other callouts fit the phone width instead of running off the right edge. */
@@ -318,6 +318,35 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 @media(prefers-reduced-motion:reduce){.decide9.burst9 .candidates9 button{animation:none}}
 /* Make room for the phase strip: the reels give up the height it takes. */
 @supports (height:100dvh){
- .tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 615px)*.23)),100px)}
+ .tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 545px)*.23)),100px)}
 }
 @media(max-height:620px){.tableStage .phase11 .branch11 span{padding:0;border-width:2px}.tableStage .phase11 .branch11 span small{font-size:11px}}
+/* Share to X sits right under the verdict and stands out (user, 2026-12-17: wants players to spread it). */
+.review9 .sharing.top9{grid-template-columns:1fr;gap:8px;margin:12px 0 14px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#1d1d1f,#000);border:2px solid #ffe24a;box-shadow:0 0 0 3px #000,0 0 22px rgba(255,214,60,.55);text-align:center}
+.review9 .sharing.top9 p{margin:0;color:#ffe24a;font:900 clamp(15px,4.3vw,19px) var(--body);letter-spacing:.04em}
+.review9 .sharing.top9 .btn.x{font-size:clamp(18px,5.4vw,23px);padding:16px 8px;border-radius:12px;background:#fff;color:#000;border:0;animation:shareGlow9 1.6s ease-in-out infinite}
+.review9 .sharing.top9 .btn.x svg{width:22px;height:22px;vertical-align:-3px}
+.review9 .sharing.top9 .btn:not(.x){font-size:14px;padding:9px 6px}
+@keyframes shareGlow9{0%,100%{box-shadow:0 0 0 0 rgba(255,226,74,.0)}50%{box-shadow:0 0 0 4px rgba(255,226,74,.65),0 0 24px rgba(255,226,74,.6)}}
+@media (prefers-reduced-motion:reduce){.review9 .sharing.top9 .btn.x{animation:none}}
+/* 1社しか受からなかった…: five firms fall into shadow, one rises (user, 2026-12-17). */
+.lone9 .offerHeading9 h1{font-size:clamp(26px,7.4vw,38px);line-height:1.15;color:#c9d4ff}
+.lone9 h2 b{color:#ff8fb8}
+.lone9 .candidates9 button{position:relative;cursor:pointer;transition:filter .45s,opacity .45s,transform .45s,box-shadow .45s,background .45s}
+.lone9 .stamp9{justify-self:end;font:400 15px/1 var(--display);padding:5px 8px;border:2px solid currentColor;border-radius:6px;transform:rotate(-8deg) scale(1.6);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.25,1.3)}
+.lone9 .candidates9 button.out9{filter:grayscale(1) brightness(.35);opacity:.55;transform:scale(.97)}
+.lone9 .candidates9 button.out9 .stamp9{color:#ff5a6e;opacity:1;transform:rotate(-8deg) scale(1)}
+.lone9.dim9 .candidates9 button.out9{opacity:.35}
+.lone9 .candidates9 button.rise9{z-index:2;transform:scale(1.06) translateY(-2px);background:#1d3c5e;border-color:#ffe24a;box-shadow:0 0 0 2px #ffe24a,0 0 28px rgba(255,226,74,.65);animation:rise9 1.6s ease-in-out .5s infinite}
+.lone9 .candidates9 button.rise9 .check9{background:#ffe24a;border-color:#ffe24a}
+.lone9 .candidates9 button.rise9 .stamp9{color:#ffe24a;opacity:1;transform:rotate(-8deg) scale(1)}
+@keyframes rise9{0%,100%{box-shadow:0 0 0 2px #ffe24a,0 0 18px rgba(255,226,74,.45)}50%{box-shadow:0 0 0 3px #ffe24a,0 0 34px rgba(255,226,74,.8)}}
+@media(prefers-reduced-motion:reduce){.lone9 .candidates9 button,.lone9 .stamp9{transition:none}.lone9 .candidates9 button.rise9{animation:none}}
+.review9 .reviewVerdict9 h1.lone9h{font-size:clamp(15px,4.5vw,24px);line-height:1.2;white-space:nowrap}
+.review9 .reviewVerdict9 .lone9f{display:block;color:#ffe24a;font-weight:900;margin:2px 0}
+/* The 1/15 dashed turn track is gone (user, 2026-12-17); the phase strip below shows progress and the reels take the space. */
+.tableStage .hud3 .turnRow{display:none}
+/* Phones up to 760px tall: the space freed by the turn track goes to the reels. */
+@media (max-height:760px){@supports(height:100dvh){.tableStage.arcade.hard.six{--rollheight:clamp(28px,min(21vw,calc((var(--playable) - 470px)*.23)),100px)}}}
+/* Phones up to 620px tall get a smaller share so the button still fits. */
+@media (max-height:620px){@supports(height:100dvh){.tableStage.arcade.hard.six{--rollheight:clamp(24px,min(21vw,calc((var(--playable) - 430px)*.23)),100px)}}}
