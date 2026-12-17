@@ -3124,6 +3124,20 @@ const mix=(()=>{
  cue('lock'+(j%3),1,0,'effect',j>2?(j===3?1.41:1.47):1,(j/(game.width-1)-.5)*.86);
  if(j===game.width-1)stop('reel');
  }
+ // A bright pachislot-style blip per column, rising in pitch, with a short thump (user's reference, 2026-12-17).
+ function ping(c){
+ if(!ac||!sound)return;
+ const t=ac.currentTime,out=route(channels.fx,.5);
+ const tone=ac.createOscillator(),amp=ac.createGain();
+ tone.type='square';tone.frequency.setValueAtTime([988,1319,1760][c]||1760,t);tone.frequency.exponentialRampToValueAtTime(([988,1319,1760][c]||1760)*1.5,t+.05);
+ amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.22,t+.005);amp.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ tone.connect(amp).connect(out);tone.start(t);tone.stop(t+.18);
+ const kick=ac.createOscillator(),kg=ac.createGain();
+ kick.type='sine';kick.frequency.setValueAtTime(150,t);kick.frequency.exponentialRampToValueAtTime(48,t+.12);
+ kg.gain.setValueAtTime(.5,t);kg.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ kick.connect(kg).connect(out);kick.start(t);kick.stop(t+.18);
+ tone.onended=()=>{amp.disconnect();kg.disconnect();out.disconnect()};
+ }
  function reach(){
  stop('reel');duck(.075,1.55);
  cue('alert',.55,0,'reach');cue('rise',.96,.04,'reach');
@@ -3183,7 +3197,7 @@ const mix=(()=>{
   node.start(ac.currentTime,(performance.now()-start)/1000)
  })
  }
- return {win17,sting,preload,unlock,cue,mood,duck,stop,volume,fresh,spinStart,lock,reach,award,toggle,result};
+ return {win17,sting,preload,unlock,cue,mood,duck,stop,volume,fresh,spinStart,lock,ping,reach,award,toggle,result};
 })();
 mix.preload();
 popup.addEventListener('close',()=>{if(screenName==='home'){mix.stop('audition');mix.stop('reward');mix.duck(1,0)}});
@@ -7417,6 +7431,9 @@ window.addEventListener('pagehide',cancelQueue);
 function spin(){
  const g=game;
  if(!g||screenName!=='battle'||popup.open||document.hidden||g.speedCut)return;
+ // Three taps make one turn: the first starts the reels, each tap stops the next column (user, 2026-12-17).
+ if(g.stopWait){const go=g.stopWait;g.stopWait=null;go();return}
+ if(g.stopping){g.stopQueued=true;return}
  if(g.busy||g.paying){
   if(g.reservable&&!g.queue){
    g.queue=true;
@@ -7443,7 +7460,7 @@ async function launch(g){
  root.classList.remove('quake');root.querySelector('.callout')?.remove();
  if(!g.demo){g.paying=true;await pre11(g,i);g.paying=false;if(!active())return}
  note10('注目中');
- turnAction(g,g.reservable?'次を予約':'発言中…',g.reservable);
+ turnAction(g,g.demo?'発言中…':'止める！',!g.demo);
  root.classList.add('spinning');
  machine.className='machine moving';
  const arm=root.querySelector('.arm24');
@@ -7456,29 +7473,47 @@ async function launch(g){
   const strip=shuffled([0,1,2,3,4,5,6,7,8,9],chance).map(numeral).join('');
   w.innerHTML='<div class="rollingStrip" style="--speed:'+(460+45*j)+'ms">'+strip+strip+'</div>';
  });
- // Use deadlines so one slow frame doesn't add six delays.
- const start=performance.now();
- for(let j=0;j<g.width;j++){
+ // Columns stop one per tap: left (reels 0 and 3), middle, right. The score creeps up a third each time.
+ const cols=g.width/2,order=[];
+ for(let c=0;c<cols;c++)order.push(c,c+cols);
+ const live=$('.live strong'),before=g.score;
+ const auto=still||g.demo;
+ g.stopping=true;g.stopQueued=false;
+ for(let c=0;c<cols;c++){
+  if(c===0)await waitMs(auto?75:300);
+  else if(auto)await waitMs(still?75:260);
+  else if(g.stopQueued){g.stopQueued=false;await waitMs(90)}
+  else{turnAction(g,'止める！',true);await new Promise(go=>{g.stopWait=go})}
+  if(!active())return;
+  turnAction(g,c<cols-1?'止める！':(g.reservable?'次を予約':'発言中…'),c<cols-1||g.reservable);
+  // Once the last column is called, further taps reserve the next turn as before.
+  if(c===cols-1)g.stopping=false;
+  for(const j of [c,c+cols]){
+  if(j!==c)await waitMs(still?0:85);
+  if(!active())return;
   const last=j===g.width-1;
   // On a reach the last reel holds 1.25s, as before the mobile rewrite, so 合意目前！ reads in full.
-  const due=still?75*(j+1):185+j*140+(last&&reach?1250:0);
-  await waitMs(Math.max(0,start+due-performance.now()));
+  if(last&&reach&&!still)await waitMs(1250);
   if(!active())return;
   windows[j].innerHTML=resting(reels[j]);
   windows[j].className='window locked'+(reels[j]===7?' red':'');
   mix.lock(j);
   if(!still)fx.lock(windows[j],j);
-  if(j===g.width-2&&reach&&!still){
+  if(j===c+cols){mix.ping(c);countTo(live,before+Math.round(points*c/cols),before+Math.round(points*(c+1)/cols),160)}
+  if(j===2&&reach&&!still){
    machine.classList.add('reach');
    board.textContent='全員賛成まであと１人！';
    windows.at(-1).querySelector('.rollingStrip').getAnimations().forEach(a=>a.playbackRate=.35);
    mix.reach();buzz([20,50,20]);
    headline(g,'climax','合意目前！','あと１人！');useSiren(3,.61);
   }
+  }
  }
- g.reservable=false;
+ g.stopping=false;g.stopWait=null;g.stopQueued=false;
+ // With three taps a turn, a quick thumb may still be tapping while the answer lands:
+ // the next turn can be reserved until this one has finished.
  g.paying=true;
- if(!g.queue)turnAction(g,'判定中…',false);
+ if(!g.queue)turnAction(g,g.reservable?'次を予約':'判定中…',g.reservable);
  if(awaken){
   await wake21(g,i,hit);
   if(!active())return;
@@ -7502,7 +7537,8 @@ async function launch(g){
  root.classList.toggle('hot',g.boost>0);
  root.classList.remove('spinning');
  updateGoal(g);
- countTo($('.live strong'),oldScore,g.score,210);
+ // The columns already counted the score up a third at a time.
+ countTo($('.live strong'),g.score,g.score,0);
  root.querySelector('.srOnly').textContent=answer+'　'+label+'、'+points+'点。人事評価'+hr(g.score);
  if(tier>=2)buzz(24);
  if(!awaken)mix.award(hit,up,passed);
