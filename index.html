@@ -7,6 +7,18 @@
 <title>GDバトルロワイヤル | 発言スロット</title>
 <meta name="description" content="29卒の精鋭たちとグループディスカッション！タップで神回答を引き当てろ。">
 <meta name="theme-color" content="#0b1230">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GDバトルロワイヤル">
+<meta property="og:title" content="GDバトルロワイヤル | 発言スロットで６社内定をつかめ！">
+<meta property="og:description" content="29卒の精鋭たちとグループディスカッション！タップで神回答を引き当てろ。あなたは全プレイヤーの上位何％？">
+<meta property="og:url" content="https://gd.gdbattle.workers.dev/">
+<meta property="og:image" content="https://gd.gdbattle.workers.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GDバトルロワイヤル | 発言スロットで６社内定をつかめ！">
+<meta name="twitter:description" content="タップで神回答を引き当てろ。あなたは全プレイヤーの上位何％？">
+<meta name="twitter:image" content="https://gd.gdbattle.workers.dev/og.jpg">
 <link rel="preload" href="src/fonts/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="src/fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="src/fonts/zen.woff2" as="font" type="font/woff2" crossorigin>
@@ -6725,6 +6737,13 @@ function caption10(r,url){
  }
  return intro+'\n'+score+'\n人事：'+r.comment+'\n称号「'+r.title+'」\n挑戦する？'+end
 }
+// 「Xで結果をシェア」 goes straight to X's post screen (user, 2026-12-18). The link in the text is the game's
+// page, whose og:image thumbnail X shows as a card.
+function tweet19(){
+ const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(post9());
+ const w=window.open(url,'_blank');
+ if(w)w.opener=null;else location.href=url;
+}
 function share19(){
  const g=game;
  modal('Xでシェア',`<div class="sharebox"><img id="photo19" alt="GDの結果画像" style="width:100%;max-height:34svh;object-fit:contain"><textarea id="copytext" readonly rows="7"></textarea><button class="btn primary" data-act="native19" hidden>画像と文章を共有 → Xを選択</button><p class="fine" id="info19">結果画像を準備中…</p><div class="sharing"><button class="btn" data-act="image">画像を保存</button><button class="btn x" data-act="tweet19">Xで投稿</button></div><button class="textlink" data-act="copy">投稿文をコピー</button></div>`);
@@ -8086,7 +8105,7 @@ const actions={library,cancelQueue,submit23,wakeList21,tryWake21,topicsList18,tr
  // Only the home screen already shows the お題. Playing again from anywhere else opens with the big お題 reveal (user, 2026-12-18).
  start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,screenName==='home'),hard:()=>begin(undefined,false,1,screenName==='home'),spin,
  again:()=>begin(game.code,false,game.difficulty,false),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
- x:share19,native19,tweet19:()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post9()),'_blank','noopener,noreferrer'),
+ x:tweet19,share19,native19,
  image:()=>resultImage().catch(()=>toast('画像を作成できませんでした。'))
 };
 document.addEventListener('click',event=>{
