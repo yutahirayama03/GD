@@ -844,11 +844,13 @@ const famous9=new Set(['Google','トヨタ自動車','任天堂','三菱商事',
 function offerRoll(g){
  const rating=+hr(g.score);
  if(g.score<g.target)return [];
- const top=Math.min(130,Math.floor(rating/5)*5);
+ // Offers reach one level (10 points of 人事評価) higher than the rating alone would, so big names turn up
+ // more often (user, 2026-12-18); still a higher rating never gets lower-ranked offers.
+ const top=Math.min(130,Math.floor((rating+10)/5)*5);
  const leading=g.stats.indexOf(Math.max(...g.stats));
  const affinity=[[0,1,9,13,15],[5,7,12,18,19],[2,6,8,11,16],[0,5,14,15,19],[3,4,7,10,12],[1,2,8,16,17]][leading];
  const selected=[];
- for(const [i,bound] of [top,top,top-5,top-5,top-10,top-10].entries()){
+ for(const [i,bound] of [top,top,top,top-5,top-5,top-10].entries()){
   const candidates=firms9.filter(f=>f.min===Math.max(80,bound)&&!selected.some(a=>a.sector===f.sector));
   const match=candidates.filter(f=>affinity.includes(f.sector));
   const pool=i===0&&match.length&&chance(3)!==0?match:candidates;
@@ -856,7 +858,7 @@ function offerRoll(g){
  }
  // At least one household name among the six, at the level the rating earns (user, 2026-12-18).
  if(!selected.some(f=>famous9.has(f.name))){
-  const bounds=[top,top,top-5,top-5,top-10,top-10].map(b=>Math.max(80,b));
+  const bounds=[top,top,top,top-5,top-5,top-10].map(b=>Math.max(80,b));
   const pool=firms9.filter(f=>famous9.has(f.name)&&bounds.includes(f.min));
   for(let n=0,at=chance(pool.length||1);n<pool.length;n++){
    const f=pool[(at+n)%pool.length];
