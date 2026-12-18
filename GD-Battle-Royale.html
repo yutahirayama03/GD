@@ -2687,6 +2687,45 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 @media(prefers-reduced-motion:reduce){.frost21 .rays21,.frost21 .flash21{display:none}.frost21 .triple21{opacity:1}}
 /* 地蔵ちゃん's win art has her face at ~35% of the picture: shift it so her face sits in the middle (user, 2026-12-18). */
 .crystal22 .portrait17{width:110%;left:11%}
+/* Fit to the visible height (user, 2026-12-18: the button was hidden when opened from X).
+   --app-h is the visual viewport's height, set from JS. In X's iPhone in-app browser the bar with
+   ×, the URL and reload floats over the bottom of the page, so html.xapp keeps that strip free.
+   html.short / html.tiny are set from the height left over, and squeeze the board like the
+   max-height rules above so the answer button stays on screen. */
+html.xapp{--bottom:calc(16px + env(safe-area-inset-bottom,0px) + 64px)}
+html.xapp .lobby{--bottom:calc(8px + env(safe-area-inset-bottom,0px) + 64px)}
+.tableStage.arcade.hard.six{min-height:var(--app-h,100dvh)}
+.lobby{min-height:var(--app-h,100dvh)}
+@supports (height:100dvh){
+ html.xapp .tableStage.arcade.hard.six{--playable:calc(var(--app-h,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 64px)}
+ html.short .tableStage.arcade.hard.six{--rollheight:clamp(26px,min(21vw,calc((var(--playable) - 470px)*.23)),100px)}
+ html.tiny .tableStage.arcade.hard.six{--rollheight:clamp(24px,min(21vw,calc((var(--playable) - 430px)*.23)),100px)}
+}
+html.short .tableStage.arcade.hard.six{gap:5px}
+html.short .tableStage .hud3{padding:5px 11px 8px;gap:2px}
+html.short .tableStage.six .exchange{min-height:64px;gap:10px}
+html.short .tableStage.six .actor{height:64px;width:16%}
+html.short .tableStage .exchange .bubble{padding:5px 10px}
+html.short .tableStage .exchange .bubble p{font-size:15px;margin-top:0}
+html.short .tableStage .board{height:26px}
+html.short .tableStage .turnControls{gap:6px}
+html.short .tableStage .turnNote{min-height:30px;font-size:13px}
+html.short .tableStage .phase11 .branch11 span b{display:none}
+html.tiny .tableStage.arcade.hard.six{gap:2px;padding-inline:11px}
+html.tiny .tableStage.six .exchange{min-height:52px}
+html.tiny .tableStage.six .actor{height:52px;width:14%}
+html.tiny .tableStage .exchange .bubble{padding:3px 9px;border-radius:12px}
+html.tiny .tableStage .exchange .bubble b{font-size:11px;line-height:1.25}
+html.tiny .tableStage .exchange .bubble p{font-size:14px;line-height:1.3}
+html.tiny .tableStage .board{height:22px;font-size:15px}
+html.tiny .tableStage .machine{padding:3px}
+html.tiny .tableStage .hud3{padding:3px 9px 5px}
+html.tiny .tableStage .live,html.tiny .tableStage .milestone{font-size:12px}
+html.tiny .tableStage .turnNote{min-height:24px;font-size:12px;line-height:1.25}
+html.tiny .tableStage.six .skill{height:19px}
+html.tiny .tableStage .turnControls .drive{height:52px}
+html.tiny .tableStage .phase11 .branch11 span{padding:0;border-width:2px}
+html.tiny .tableStage .phase11 .branch11 span small{font-size:11px}
 
 /* Human resources — keep the question in view while the answer lands. */
 .hrRound.ex11{
@@ -3038,6 +3077,23 @@ const songs={"battle": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAA
 'use strict';
 const $=s=>document.querySelector(s);
 const app=$('#app'),popup=$('#popup');
+// Fit the screen to what the player can actually see. X's iPhone in-app browser floats its
+// close/URL/reload bar over the bottom of the page, so that strip is kept free there.
+(()=>{
+ const root=document.documentElement,ua=navigator.userAgent;
+ const xApp=/Twitter/i.test(ua)&&!/Android/i.test(ua);
+ root.classList.toggle('xapp',xApp);
+ const fit=()=>{
+  const h=Math.round(window.visualViewport?.height||innerHeight);
+  root.style.setProperty('--app-h',h+'px');
+  const free=h-(xApp?64:0);
+  root.classList.toggle('short',free<880);
+  root.classList.toggle('tiny',free<660);
+ };
+ fit();
+ (window.visualViewport||window).addEventListener('resize',fit);
+ addEventListener('orientationchange',()=>setTimeout(fit,300));
+})();
 const icons={
  cup:'<path fill="#fc982a" d="M0 3h16v5h-2v2h-3V8h2V7h1V5H2v2h1v1h2v2H2V8H0zM7 9h2v4h3v2H4v-2h3z"/><path fill="#ffe037" d="M3 1h10v6h-1v2h-2v2H6V9H4V7H3zm3 11h4v1H6z"/><path fill="#fffbc2" d="M3 1h10v1H3zm2 2h2v4H5z"/>',
  mute:'<path fill="currentColor" d="M0 6h3l4-4h1v12H7l-4-4H0zm10-1h2v1h2V5h2v2h-1v2h1v2h-2v-1h-2v1h-2V9h1V7h-1z"/>',
