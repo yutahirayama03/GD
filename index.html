@@ -6696,24 +6696,24 @@ function highlight22(g,title){
  const turns=log.map((h,i)=>i).filter(i=>log[i].tier===tier&&log[i].points===best);
  return turns[chance(turns.length)];
 }
-// 「上位〇〇％」 (user, 2026-12-18): share of players at or above this score. The body of the curve comes from
-// autoplayed games on the current build; above ~1%, it falls off exponentially down to 0.001%.
-const topKnots27=[[0,100],[300,99.4],[500,97],[600,95],[700,89],[750,82],[800,73],[900,72],[1000,70],[1050,64],[1100,54],[1150,41],[1200,28.6],[1250,16.3],[1300,11],[1350,5.6],[1400,1.2],[1500,.15],[1600,.02],[1750,.001]];
-function topPct27(score){
- const k=topKnots27,s=Math.max(0,+score||0);
- if(s>=k.at(-1)[0])return .001;
- const j=k.findIndex(([x])=>x>s),[x0,p0]=k[j-1],[x1,p1]=k[j];
- return Math.max(.001,Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(s-x0)/(x1-x0)));
+// 「上位〇〇％」 (user, 2026-12-18), read off the 人事評価. Everyone who gets 6社内定 lands in the top 30%
+// (user: offers should read like a top result); above that it climbs to 0.001% at 140.0.
+const topKnots27=[[0,99],[50,95],[60,88],[70,70],[80,30],[85,18],[90,10],[95,5],[100,2.5],[105,1.2],[110,.6],[115,.25],[120,.1],[125,.03],[130,.01],[135,.003],[140,.001]];
+function topPct27(r){
+ const k=topKnots27,x=Math.max(0,+r.rating||0);
+ let p=.001;
+ if(x<k.at(-1)[0]){const j=k.findIndex(([v])=>v>x),[x0,p0]=k[j-1],[x1,p1]=k[j];p=Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(x-x0)/(x1-x0))}
+ return Math.max(.001,r.pass?Math.min(30,p):Math.max(35,p));
 }
-function top27(score){
- const p=Math.min(99,topPct27(score));
+function top27(r){
+ const p=Math.min(99,topPct27(r));
  return '上位'+(p>=10?Math.round(p):p>=1?+p.toFixed(1):p>=.1?+p.toFixed(2):+p.toFixed(3))+'%';
 }
 function caption10(r,url){
  const firm=firmName9(r.firm);
  const intro=r.pass?'GDバトルロワイヤルで'+firm+'に内定しました！':r.firm!=null?'GDバトルロワイヤルで'+firm+'の1社しか受からなかった…！':'GDバトルロワイヤルで選考敗退…！';
  const end='\n#GDバトルロワイヤル\n#グループディスカッション'+(url||'\n卓コード '+r.code);
- const score='人事評価 '+r.rating+'／'+r.rank+'【'+top27(r.score)+'】\nIQ '+r.iq+'　EQ '+r.eq;
+ const score='人事評価 '+r.rating+'／'+r.rank+'【'+top27(r)+'】\nIQ '+r.iq+'　EQ '+r.eq;
  const line='人事からのひとこと：'+r.comment+'\n称号「'+r.title+'」';
  const ask='あなたはこのメンツのGD、突破できますか？？';
  const weight=t=>Array.from(t).reduce((n,c)=>n+(c.codePointAt(0)<4352?1:2),0);
@@ -7904,7 +7904,7 @@ function finish(){
   </div>
   <div class="rating9"><small>人事評価</small><strong>${r.rating}</strong><span>${+r.rating>=130?'MAX突破':r.rank+'ランク'}</span></div>
  </div>
- <div class="top27${topPct27(r.score)<1?' elite27':''}"><small>全プレイヤー中</small><b>${top27(r.score)}</b></div>
+ <div class="top27${topPct27(r)<1?' elite27':''}"><small>全プレイヤー中</small><b>${top27(r)}</b></div>
  <div class="sharing top9"><p>結果をシェアして拡散しよう！</p><button class="btn x" data-act="x"><svg width="17" height="17" viewBox="0 0 20 20"><path fill="currentColor" d="M1 1h5.8L19 19h-5.8zM3.7 2.5l10.4 15h2.2l-10.4-15z" fill-rule="evenodd"/><path stroke="currentColor" stroke-width="1.8" d="M2 19L9 11M11 9L18 1"/></svg>で結果をシェア</button><button class="btn" data-act="image">結果画像を保存</button></div>
  <div class="moment9">
   <div class="title9"><div>${sprite(0)}</div><div><small>${fresh?'NEW！　':''}あなたの称号</small><h2>${r.title}</h2></div></div>
@@ -8028,7 +8028,7 @@ async function resultImage(asFile=false){
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  c.drawImage(imgs[0],0,0,1200,900);rect(0,0,1200,900,'#0b09344d');
  text('GDバトルロワイヤル',55,82,47,yellow,'Dela','left');text('GD #'+r.code,1145,79,28,white,'Pixel','right');
- {const t=top27(r.score);c.font='54px Dela';const w=Math.min(300,c.measureText(t).width)+40;rect(715-w/2,33,w,68,pink);rect(720-w/2,38,w-10,58,ink);text(t,715,88,54,yellow,'Dela','center',300)}
+ {const t=top27(r);c.font='54px Dela';const w=Math.min(300,c.measureText(t).width)+40;rect(715-w/2,33,w,68,pink);rect(720-w/2,38,w-10,58,ink);text(t,715,88,54,yellow,'Dela','center',300)}
  if(r.pass){
  const glow=c.createLinearGradient(0,0,1200,600);
  ['#ff5598','#fff762','#63fff6','#c178ff','#fff88e'].forEach((col,i)=>glow.addColorStop(i/4,col));
