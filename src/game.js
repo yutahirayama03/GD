@@ -2128,8 +2128,11 @@ async function spectacle11(g,hit,index,passed,assist){
   if(up)headline(g,'levelup',letters[gradeOf(g.score)]+' 昇格！','RANK UP');
   else if(tier>=3)headline(g,'streakup',hit.combo>1?hit.combo+'連続！':'会心の発言！','＋'+hit.points+'点');
  }
- if(up||tier>=3){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
- sparkle11(machine,tier);
+ // After 満場一致 / 覚醒 the table comes back quietly: no shake or sparkles on top of the cut's exit (user, 2026-12-18: freeze after 満場一致).
+ if(!jackpot&&!awaken){
+  if(up||tier>=3){root.classList.remove('quake');void root.offsetWidth;root.classList.add('quake')}
+  sparkle11(machine,tier);
+ }
  // The word barrage mostly comes with キレキレ, now and then with 好印象; never on 満場一致.
  // A ninth of the original rate; the score-only cut-in is gone from the table (user, 2026-12-17).
  const barrage=!jackpot&&(tier>=3||tier===2&&Math.random()<.25)&&Math.random()<1/9;
@@ -3729,6 +3732,8 @@ async function playCut(g,el,ms,render){
   function finish(){
    cancelAnimationFrame(raf);
    if(g.speedCut===onSkip)g.speedCut=null;
+   // Free full-screen canvas memory now rather than in a later garbage-collection pause.
+   el.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});
    el.remove();
    if(g===game){
     mix.stop('barrage8');
@@ -4685,6 +4690,9 @@ async function launch(g){
  root.querySelector('.callout.climax')?.remove();
  if(jackpot){
   await unanimous17(g,winData17(g,'slot',i,answer,points));
+  if(!active())return;
+  // Let the table paint once on its own before the next work starts.
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   if(!active())return;
  }
  if(g.demo){
