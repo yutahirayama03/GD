@@ -6722,19 +6722,22 @@ function top27(r){
  const p=Math.min(99,topPct27(r));
  return '上位'+(p>=10?Math.round(p):p>=1?+p.toFixed(1):p>=.1?+p.toFixed(2):+p.toFixed(3))+'%';
 }
+// X share text. The whole post stays well under X's 280 limit, so nothing up to 「突破できますか？？」 is ever
+// folded away (user, 2026-12-18): drop IQ/EQ, then 称号, then 人事のひとこと, then blank lines, until it fits.
 function caption10(r,url){
  const firm=firmName9(r.firm);
  const intro=r.pass?'GDバトルロワイヤルで'+firm+'に内定しました！':r.firm!=null?'GDバトルロワイヤルで'+firm+'の1社しか受からなかった…！':'GDバトルロワイヤルで選考敗退…！';
- const end='\n#GDバトルロワイヤル\n#グループディスカッション'+(url||'\n卓コード '+r.code);
- const score='人事評価 '+r.rating+'／'+r.rank+'【'+top27(r)+'】\nIQ '+r.iq+'　EQ '+r.eq;
- const line='人事からのひとこと：'+r.comment+'\n称号「'+r.title+'」';
+ const end='\n#GDバトルロワイヤル #グループディスカッション'+(url||'\n卓コード '+r.code);
+ const rating='人事評価 '+r.rating+'／'+r.rank+'【'+top27(r)+'】';
  const ask='あなたはこのメンツのGD、突破できますか？？';
  const weight=t=>Array.from(t).reduce((n,c)=>n+(c.codePointAt(0)<4352?1:2),0);
- for(const [first,stats,question] of [[intro,score,ask],[intro,score,'このメンツのGD、突破できる？'],[intro,score,'GD突破できる？']]){
-  const t=first+'\n\n'+stats+'\n'+line+'\n\n'+question+end;
-  if(weight(url?t.slice(0,-url.length):t)+(url?24:0)<=280)return t
+ const fits=t=>weight(url?t.slice(0,-url.length):t)+(url?24:0)<=260;
+ const iq='IQ '+r.iq+'　EQ '+r.eq,said='人事からのひとこと：'+r.comment,title='称号「'+r.title+'」';
+ for(const [lines,gap] of [[[rating,iq,said,title],'\n\n'],[[rating,said,title],'\n\n'],[[rating,said],'\n\n'],[[rating],'\n\n'],[[rating],'\n']]){
+  const t=intro+gap+lines.join('\n')+gap+ask+end;
+  if(fits(t))return t
  }
- return intro+'\n'+score+'\n人事：'+r.comment+'\n称号「'+r.title+'」\n挑戦する？'+end
+ return intro+'\n'+rating+'\n'+ask+end
 }
 // 「Xで結果をシェア」 goes straight to X's post screen (user, 2026-12-18). The link in the text is the game's
 // page, whose og:image thumbnail X shows as a card.
