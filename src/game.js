@@ -1153,13 +1153,15 @@ const panels18=[
 function shards18(){
  return `<div class="ripple18" aria-hidden="true"><i></i><i></i><i></i></div><div class="foil18" aria-hidden="true">${Array.from({length:18},(_,i)=>`<b style="--angle:${20*i}deg;--size:${i%2?1:.58}"></b>`).join('')}</div>`
 }
+// 地蔵ちゃん is never shown laughing (user rule): her big scenes use the cool, sharp arts (user, 2026-12-18).
+function leadArt22(g,k){const l=lead22(g);return l.art==='jizo'?['jizo4','jizo5','jizo3'][k]:l.art+k}
 async function topic18(g,practice=false){
  const id=g.caseId,parts=panels18[id],quiet=reduce(),el=document.createElement('section');
  const hue=['#ff684a','#ffbf2e','#43f5fc','#fb63d9','#4bebef','#ffad38'][id];
  const hero=[1,0,1,0,1,0][id];
  screen('topic18','');
  el.className='cinematic18 topic18'+(hero?'':' pair22')+(quiet?' still18':'');
- el.style.setProperty('--hero','url('+art[lead22(g).art+hero]+')');el.style.setProperty('--tint',hue);
+ el.style.setProperty('--hero','url('+art[leadArt22(g,hero)]+')');el.style.setProperty('--tint',hue);
  el.setAttribute('aria-label',lead22(g).name+'　今回のお題　'+cases11[id].title);
  el.innerHTML=`<div class="back18"></div><div class="panel18"><div class="scene18"></div>
  <div class="notice18"><b>今回のお題</b></div>${tag22(g)}
@@ -1197,7 +1199,7 @@ async function reveal18(g,offers,chosen=null){
  screen(signed?'decision18':'honors18','');
  fx.clear();mix.stop();mix.duck(0,2);mix.cue('tube',.91);buzz(20);
  el.className='cinematic18 prize18 '+(max?'max18 ':'')+(signed?'chosen18 ':'')+(quiet?'still18':'');
- el.style.setProperty('--hero','url('+art[lead22(g).art+2]+')');el.style.setProperty('--tint',max?'#ff75fa':'#ffb826');
+ el.style.setProperty('--hero','url('+art[leadArt22(g,2)]+')');el.style.setProperty('--tint',max?'#ff75fa':'#ffb826');
  el.innerHTML=`<div class="award18">
  <div class="back18"></div><div class="panel18"><div class="scene18"></div>
  <div class="notice18"><b>${signed?'入社先決定':max?'人事評価　限界突破':'超難関枠　解放'}</b></div>
@@ -2668,7 +2670,7 @@ function showFinish(g,taps,bonus,force){
  }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
  const next=g.exPreview?'練習一覧へ':g.practice?'演出一覧へ':(g.score>=g.target?'内定通知を開く':'総合結果を見る');
- screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[lead22(g).art+st]})">
+ screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[leadArt22(g,st)]})">
  <div class="finishArt"></div>
  <canvas></canvas>
  <canvas class="chapter9"></canvas><div class="finishShell"><div class="gag9">${def[1]}</div>
