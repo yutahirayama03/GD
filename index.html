@@ -3480,7 +3480,6 @@ function stage17(data){
  const hand='<svg viewBox="0 0 60 200" aria-hidden="true"><path d="M14 200V104c-6-4-10-12-10-22V40c0-5 7-5 7 0v30h2V18c0-6 8-6 8 0v50h2V10c0-6 8-6 8 0v58h2V16c0-6 8-6 8 0v58l6-14c3-6 10-3 8 3l-9 33c-2 8-5 13-10 16v88z" fill="#ffd9b8" stroke="#3a1426" stroke-width="3"/><path d="M8 132h44v68H8z" fill="#1c2340" stroke="#3a1426" stroke-width="3"/><path d="M8 132h44v10H8z" fill="#fff"/></svg>';
  const extra=v==='b'?`<div class="agree17" aria-hidden="true">${ids.slice(0,5).map((id,i)=>`<div style="--i:${i}"><p>${lines[i]}</p><figure>${sprite(id)}</figure></div>`).join('')}</div>`:
   v==='c'?`<div class="hands17" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i style="--i:${i}">${hand}</i>`).join('')}</div>`:
-  v==='d'?`<div class="paper17" aria-hidden="true"><small>議事録</small></div><div class="seal17" aria-hidden="true"><span>満場<br>一致</span></div>`:
   v==='e'?`<div class="rare17" aria-hidden="true">激レア</div>`:'';
  return `<div class="wash17" aria-hidden="true"></div><div class="stage17">${extra}
  <div class="hero17" aria-hidden="true"><div class="portrait17"><i></i></div></div>
