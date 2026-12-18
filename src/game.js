@@ -4497,17 +4497,20 @@ function feed11(g,from,score,gain){
  }
 }
 // A different, quick effect each time a column stops. It never holds the game (user, 2026-12-17).
-const pops11=['キュイン！','ドン！','ズバッ！','論破！','ナイス！','冴えてる！','いいね！','それな！','キレてる！','刺さった！'];
-function reelFx11(top,bottom,red,force){
+// GD words, not pachislot words (user, 2026-12-18): good answers get praise, weak ones get a jab.
+const pops11=['論点ドンピシャ！','核心突破！','ロジカル！','ナイス要約！','視野が広い！','ファシリ神！','合意形成！','具体的！','鋭い指摘！','説得力！'];
+const flops11=['クラッシャー','支離滅裂','論点ズレ','飛躍しすぎ','空気が凍った','話が長い','根拠ゼロ','ポエム化','結論どこ？','手段の目的化'];
+function reelFx11(top,bottom,red,force,weak){
  if(reduce()||!top)return;
  const a=top.getBoundingClientRect(),b=(bottom||top).getBoundingClientRect();
- const el=document.createElement('div'),kind=red?'gold':force||['pop','ring','stars','bolt','stamp','rainbow','zoom'][chance(7)];
+ const el=document.createElement('div'),kind=red?'gold':force||(weak?['flop','crack','drip'][chance(3)]:['pop','ring','stars','bolt','stamp','rainbow','zoom'][chance(7)]);
  el.className='rfx11 rfx11-'+kind;el.setAttribute('aria-hidden','true');
  el.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${b.bottom-a.top}px;--r:${(Math.random()*24-12).toFixed(1)}deg`;
- const word=red?'キタ！':pops11[chance(pops11.length)];
+ const word=red?'全員うなずいた！':(weak?flops11:pops11)[chance(10)];
  el.innerHTML=kind==='stars'?Array.from({length:8},(_,i)=>`<i style="--i:${i}">★</i>`).join('')+`<b>${word}</b>`:kind==='ring'||kind==='rainbow'?'<i></i><i></i><b>'+word+'</b>':'<b>'+word+'</b>';
  document.body.append(el);setTimeout(()=>el.remove(),kind==='stamp'?900:760);
  if(kind==='bolt'||red)mix.cue('lock2',.35,0,'effect',1.6);
+ if(weak)mix.cue('miss',.25,0,'effect',1.3);
 }
 function updateGoal(g){
  const next=[g.target,1417,1500].find(n=>g.score<n);
@@ -4619,7 +4622,7 @@ async function launch(g){
    const from=before+Math.round(points*c/cols),to=before+Math.round(points*(c+1)/cols);
    mix.ping(c);countTo(live,from,to,420);
    feed11(g,windows[c],to,+hr(to)-+hr(from)>0?(+hr(to)-+hr(from)).toFixed(1):0);
-   if(!still&&!(c===cols-1&&jackpot))reelFx11(windows[c],windows[j],reels[c]===7&&reels[j]===7);
+   if(!still&&!(c===cols-1&&jackpot))reelFx11(windows[c],windows[j],tier>=2&&reels[c]===7&&reels[j]===7,null,tier<=1);
   }
   if(j===2&&reach&&!still){
    machine.classList.add('reach');
