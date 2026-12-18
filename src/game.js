@@ -4297,7 +4297,7 @@ function help(){
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
  <div>${symbols[0]}<span>６発言目以降、直近５発言の合計が150点以下なら一度だけ地蔵覚醒！ 全０が全８に変わり、次の発言は２倍。連打点は判定外。</span></div></div>
- 好回答は出目の合計27以上。２〜14発言目の回転中にタップすると次の１回を予約できます。取消や議事録の表示で予約を解除できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
+ 好回答は出目の合計27以上。２〜14発言目の回転中にタップすると次の１回を予約できます。議事録を開くと予約を解除できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
  </div>${screenName==='home'?codeForm():''}<p class="fine">架空の選考を題材にした１人用ゲームです。実際の採用評価とは関係ありません。</p>${privatePreview()&&location.protocol!=="file:"?'<a class="textlink center" href="./GD-Battle-Royale.html" download="GD-Battle-Royale.html">ゲーム本体を保存（HTML）</a>':''}`);
 }
 function history(){

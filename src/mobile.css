@@ -479,3 +479,5 @@ html.tiny .tableStage.six .skill{height:19px}
 html.tiny .tableStage .turnControls .drive{height:52px}
 html.tiny .tableStage .phase11 .branch11 span{padding:0;border-width:2px}
 html.tiny .tableStage .phase11 .branch11 span small{font-size:11px}
+/* No 取消 or 結果を見る labels on screen (user, 2026-12-18). */
+.skipScene,.cancelQueue{display:none!important}
