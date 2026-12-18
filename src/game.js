@@ -813,6 +813,17 @@ const bands9=[
 function band9(v){return v>=130?4:v>=120?3:v>=110?2:v>=100?1:0}
 function firmName9(id){return firms9[id]?.name||''}
 const offerNote='ゲーム内の架空の選考です。企業名は通称・旧称を含み、必要評価や内定は実際の採用とは無関係です。';
+const famous9=new Set(['Google','トヨタ自動車','任天堂','三菱商事','ファーストリテイリング','電通','サントリーホールディングス','三井不動産',
+ 'Apple','本田技研工業','ソニーグループ','メルカリ','博報堂','味の素','日本生命保険',
+ 'Microsoft','NVIDIA','オリエンタルランド','フジテレビジョン','日本テレビ放送網','全日本空輸','ニトリ','資生堂','花王','アサヒビール','キリンビール','ソフトバンク','KDDI',
+ 'Amazon','Meta','日本航空','JR東海','日清食品','明治','ポケモン','スクウェア・エニックス','イオン','セブン‐イレブン・ジャパン','楽天グループ','TBSテレビ','テレビ朝日',
+ 'Netflix','OpenAI','JR東日本','JR西日本','カプコン','テレビ東京','集英社','サッポロビール','江崎グリコ','アシックス','スズキ',
+ 'Adobe','講談社','小学館','セガ','パナソニック ホールディングス','東京メトロ','カゴメ','キッコーマン','マツダ','SUBARU',
+ '野村證券','三菱UFJ銀行','ヤクルト本社','ロッテ','森永製菓','サンリオ','ローソン','ファミリーマート','キヤノン','富士フイルム','東宝','Visa','ブリヂストン',
+ '三井住友銀行','みずほ銀行','カルビー','ZOZO','PayPay','タカラトミー','ヨドバシカメラ','ビックカメラ','ハウス食品','キユーピー','ワークマン',
+ 'しまむら','積水ハウス','森永乳業','雪印メグミルク','オムロン','松竹','JR九州','楽天カード',
+ 'ヤマト運輸','バンダイ','ドン・キホーテ','日本ハム','エイチ・アイ・エス','リコー','楽天証券',
+ '伊藤園','山崎製パン','佐川急便','日本郵便','シャープ','アパホテル','ニッスイ','エービーシー・マート']);
 function offerRoll(g){
  const rating=+hr(g.score);
  if(g.score<g.target)return [];
@@ -825,6 +836,16 @@ function offerRoll(g){
   const match=candidates.filter(f=>affinity.includes(f.sector));
   const pool=i===0&&match.length&&chance(3)!==0?match:candidates;
   selected.push(pool[chance(pool.length)])
+ }
+ // At least one household name among the six, at the level the rating earns (user, 2026-12-18).
+ if(!selected.some(f=>famous9.has(f.name))){
+  const bounds=[top,top,top-5,top-5,top-10,top-10].map(b=>Math.max(80,b));
+  const pool=firms9.filter(f=>famous9.has(f.name)&&bounds.includes(f.min));
+  for(let n=0,at=chance(pool.length||1);n<pool.length;n++){
+   const f=pool[(at+n)%pool.length];
+   const slot=[5,4,3,2,1,0].find(i=>bounds[i]===f.min&&!selected.some((a,k)=>k!==i&&a.sector===f.sector));
+   if(slot!==undefined){selected[slot]=f;break}
+  }
  }
  return selected
 }
