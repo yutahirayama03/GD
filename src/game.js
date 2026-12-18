@@ -1,6 +1,23 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const app=$('#app'),popup=$('#popup');
+// Fit the screen to what the player can actually see. X's iPhone in-app browser floats its
+// close/URL/reload bar over the bottom of the page, so that strip is kept free there.
+(()=>{
+ const root=document.documentElement,ua=navigator.userAgent;
+ const xApp=/Twitter/i.test(ua)&&!/Android/i.test(ua);
+ root.classList.toggle('xapp',xApp);
+ const fit=()=>{
+  const h=Math.round(window.visualViewport?.height||innerHeight);
+  root.style.setProperty('--app-h',h+'px');
+  const free=h-(xApp?64:0);
+  root.classList.toggle('short',free<880);
+  root.classList.toggle('tiny',free<660);
+ };
+ fit();
+ (window.visualViewport||window).addEventListener('resize',fit);
+ addEventListener('orientationchange',()=>setTimeout(fit,300));
+})();
 const icons={
  cup:'<path fill="#fc982a" d="M0 3h16v5h-2v2h-3V8h2V7h1V5H2v2h1v1h2v2H2V8H0zM7 9h2v4h3v2H4v-2h3z"/><path fill="#ffe037" d="M3 1h10v6h-1v2h-2v2H6V9H4V7H3zm3 11h4v1H6z"/><path fill="#fffbc2" d="M3 1h10v1H3zm2 2h2v4H5z"/>',
  mute:'<path fill="currentColor" d="M0 6h3l4-4h1v12H7l-4-4H0zm10-1h2v1h2V5h2v2h-1v2h1v2h-2v-1h-2v1h-2V9h1V7h-1z"/>',
