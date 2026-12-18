@@ -1291,8 +1291,9 @@ function judge11(g,h,i){
   g.crashed=true;move='クラッシャー戦略';bonus=judges11[g.judge][5];iq+=10;eq*=.15
  }
  const base=Math.round((iq*ratio+eq*(1-ratio))*1.5);
- const points=Math.max(0,base+bonus);
- return {...h,points,move,delta:points-base,axes:[Math.round(iq/2),Math.round(eq/2)]}
+ // 地蔵覚醒 pays three times as much (user, 2026-12-18).
+ const raw=Math.max(0,base+bonus),points=raw*(h.awaken?3:1);
+ return {...h,points,move,delta:raw-base,axes:[Math.round(iq/2),Math.round(eq/2)]}
 }
 // Rivals go by their 二つ名 only (no first names).
 const nameOf23=id=>cast[id]?.[0]??'';
@@ -4323,13 +4324,15 @@ async function wake21(g,i,hit){
  el.className='cinematic18 frost21 '+lead22(g).theme+(quiet?' still18':'');
  el.setAttribute('aria-label',lead22(g).name+'、地蔵覚醒！ '+line+' ＋'+hit.points+'点');
  el.style.setProperty('--ice','url('+art[lead22(g).closeup]+')');
- el.innerHTML=`<div class="thaw21"><div class="aura21"></div>
+ // Louder than before (user, 2026-12-18): rays, triple flash, a 得点×3 slam, coins.
+ el.innerHTML=`<div class="thaw21"><div class="aura21"></div><div class="rays21" aria-hidden="true"></div><div class="flash21" aria-hidden="true"></div>
  <div class="portraitBox21">
  <div class="streaks21"><div class="hero21"><i></i></div></div>
  <div class="punch21">${specialLogo17('地蔵覚醒')}</div>
  <div class="iceReels21" aria-label="全リール８">${hit.digits.map((n,k)=>`<i style="--k:${k}">${numeral(n)}</i>`).join('')}</div>
  <div class="speech21"><small>${stages11[Math.floor(i/5)]}　／　${lead22(g).name}の発言</small><b style="--size:${line.length<=18?9.1:line.length<29?7.25:6.3}">${spoken8(line)}</b></div>
  <div class="pay21">＋<em>${hit.points}</em>点</div>
+ <div class="triple21" aria-hidden="true"><small>得点３倍！</small><b>×３</b></div>
  </div>${shards18()}<canvas></canvas><div class="wipe18"></div></div>${speedLabel}`;
  mix.stop();mix.duck(0,.51);fx.clear();
  if(!quiet){mix.cue('tube',.95);buzz(18)}
@@ -4343,14 +4346,15 @@ async function wake21(g,i,hit){
    mix.mood('rush');
    if(quiet){mix.cue('vAwake',.82);return}
    mix.sting(2);mix.cue('glass12',.86);mix.cue('boom12',.73);
-   mix.cue('vAwake',1,.03);useSiren(10,.62,.12);buzz([70,33,45])
+   mix.cue('vAwake',1,.03);useSiren(10,.62,.12);buzz([70,33,45]);fx.strike()
   }
   if(quiet)return;
   if(time-last>=28){draw(time+230);last=time}
   if(lock<hit.digits.length&&time>=260+lock*78){
    mix.cue('lock'+lock%3,.5,0,'reward',1+lock*.08);lock++
   }
-  if(time>=1080&&!paid){paid=true;mix.cue('winCoins',.68);mix.cue('gilded',.58);buzz(47)}
+  if(time>=1080&&!paid){paid=true;mix.cue('winCoins',.68);mix.cue('gilded',.58);buzz(47);fx.finale(true)}
+  if(time>=1500&&!el.dataset.triple){el.dataset.triple=1;el.classList.add('tripled21');mix.cue('boom12',.85);mix.cue('jack',.7,.05,'reward');mix.cue('winCoins',.75,.15);useSiren(5,.5);fx.finale(true);buzz([60,40,80])}
  });
  if(g===game){mix.stop('sting');mix.duck(1,0)}
 }
@@ -4907,8 +4911,9 @@ const actions={library,cancelQueue,submit23,wakeList21,tryWake21,topicsList18,tr
 },
  sound:mix.toggle,demo,settings,gallery,backGallery,advance,guestDemo,practice:()=>previewBonus(),pulseDemo:()=>previewBonus(0,false,true),voteMax:()=>previewBonus(0,false,false,true),showEnd:id=>previewBonus(id,true),preview:id=>previewOne(id),previewAll:()=>previewOne(0,true),audition:n=>{if(!sound)mix.toggle();mix.stop();mix.duck(.29,n===10?2:n===20?2.8:4);if(n)useSiren(n,.78);else mix.cue('barrage',.86,0,'audition')},sample:()=>{if(!sound)mix.toggle();mix.stop();mix.cue('climb',.72);mix.cue('vHeat',1,.14)},
  titles:showTitles,home:leave,quit:()=>{popup.close();home()},help,history,collection,detail,close:()=>popup.close(),
- start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,true),hard:()=>begin(undefined,false,1,true),spin,
- again:()=>begin(game.code,false,game.difficulty,true),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
+ // Only the home screen already shows the お題. Playing again from anywhere else opens with the big お題 reveal (user, 2026-12-18).
+ start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,screenName==='home'),hard:()=>begin(undefined,false,1,screenName==='home'),spin,
+ again:()=>begin(game.code,false,game.difficulty,false),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
  x:share19,native19,tweet19:()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post9()),'_blank','noopener,noreferrer'),
  image:()=>resultImage().catch(()=>toast('画像を作成できませんでした。'))
 };

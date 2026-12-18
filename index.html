@@ -2671,6 +2671,24 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .rfx11-drip b{color:#8fc7ff;box-shadow:0 0 0 3px #2f6fd6,0 4px 0 3px #0008;animation:rfxDrip .85s ease-in both}
 @keyframes rfxDrip{0%{opacity:0;transform:scaleY(.4)}20%{opacity:1;transform:scaleY(1.1)}35%{transform:none}80%{opacity:1;transform:translateY(8px) scaleY(1.05)}100%{opacity:0;transform:translateY(34px) scaleY(1.3)}}
 
+/* 地蔵覚醒, louder (user, 2026-12-18). */
+.frost21 .rays21{position:absolute;inset:-60%;z-index:0;background:repeating-conic-gradient(from 0deg,#64ffff55 0 5deg,transparent 5deg 12deg,#ffffff40 12deg 15deg,transparent 15deg 24deg);animation:rays21 4s linear infinite;mask-image:radial-gradient(circle,#000 15%,transparent 60%);pointer-events:none}
+.frost21.bolt22 .rays21{background:repeating-conic-gradient(#ffd84d55 0 5deg,transparent 5deg 12deg,#fff4 12deg 15deg,transparent 15deg 24deg)}
+@keyframes rays21{to{rotate:360deg}}
+.frost21 .flash21{position:absolute;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none}
+.frost21.lit21 .flash21{animation:flash21 1s ease-out both}
+@keyframes flash21{0%{opacity:1}12%{opacity:0}25%{opacity:.85}37%{opacity:0}52%{opacity:.6}70%,100%{opacity:0}}
+.frost21.lit21{animation:shake21 .7s .05s}
+@keyframes shake21{10%{translate:-10px 6px}20%{translate:9px -7px}30%{translate:-7px -4px}40%{translate:6px 6px}55%{translate:-4px 2px}70%{translate:3px -2px}}
+.frost21 .triple21{position:absolute;left:82%;top:80%;z-index:25;translate:-50% -50%;display:grid;justify-items:center;gap:2px;opacity:0;pointer-events:none}
+.frost21 .triple21 small{white-space:nowrap;font-weight:900;font-size:clamp(13px,3.8vw,20px);color:#fff;background:#e11d48;padding:.15em .8em;border-radius:99px;box-shadow:0 0 0 3px #fff36b}
+.frost21 .triple21 b{white-space:nowrap;font-weight:900;font-size:clamp(46px,14vw,80px);line-height:1;color:#fff36b;-webkit-text-stroke:.09em #2a0a3d;paint-order:stroke fill;text-shadow:0 .08em #d7440d,0 0 .4em #ffb300;transform:skew(-8deg)}
+.frost21.tripled21 .triple21{animation:triple21 .5s cubic-bezier(.2,1.7,.4,1) forwards}
+@keyframes triple21{0%{opacity:0;transform:scale(3.5) rotate(-12deg)}60%{opacity:1;transform:scale(.92) rotate(-5deg)}100%{opacity:1;transform:scale(1) rotate(-5deg)}}
+.frost21.tripled21 .pay21{animation:payPulse21 .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes payPulse21{0%{scale:1.5;filter:brightness(2)}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.frost21 .rays21,.frost21 .flash21{display:none}.frost21 .triple21{opacity:1}}
+
 /* Human resources — keep the question in view while the answer lands. */
 .hrRound.ex11{
  width:min(93%,540px);margin:auto;min-height:100svh;
@@ -4311,8 +4329,9 @@ function judge11(g,h,i){
   g.crashed=true;move='クラッシャー戦略';bonus=judges11[g.judge][5];iq+=10;eq*=.15
  }
  const base=Math.round((iq*ratio+eq*(1-ratio))*1.5);
- const points=Math.max(0,base+bonus);
- return {...h,points,move,delta:points-base,axes:[Math.round(iq/2),Math.round(eq/2)]}
+ // 地蔵覚醒 pays three times as much (user, 2026-12-18).
+ const raw=Math.max(0,base+bonus),points=raw*(h.awaken?3:1);
+ return {...h,points,move,delta:raw-base,axes:[Math.round(iq/2),Math.round(eq/2)]}
 }
 // Rivals go by their 二つ名 only (no first names).
 const nameOf23=id=>cast[id]?.[0]??'';
@@ -7343,13 +7362,15 @@ async function wake21(g,i,hit){
  el.className='cinematic18 frost21 '+lead22(g).theme+(quiet?' still18':'');
  el.setAttribute('aria-label',lead22(g).name+'、地蔵覚醒！ '+line+' ＋'+hit.points+'点');
  el.style.setProperty('--ice','url('+art[lead22(g).closeup]+')');
- el.innerHTML=`<div class="thaw21"><div class="aura21"></div>
+ // Louder than before (user, 2026-12-18): rays, triple flash, a 得点×3 slam, coins.
+ el.innerHTML=`<div class="thaw21"><div class="aura21"></div><div class="rays21" aria-hidden="true"></div><div class="flash21" aria-hidden="true"></div>
  <div class="portraitBox21">
  <div class="streaks21"><div class="hero21"><i></i></div></div>
  <div class="punch21">${specialLogo17('地蔵覚醒')}</div>
  <div class="iceReels21" aria-label="全リール８">${hit.digits.map((n,k)=>`<i style="--k:${k}">${numeral(n)}</i>`).join('')}</div>
  <div class="speech21"><small>${stages11[Math.floor(i/5)]}　／　${lead22(g).name}の発言</small><b style="--size:${line.length<=18?9.1:line.length<29?7.25:6.3}">${spoken8(line)}</b></div>
  <div class="pay21">＋<em>${hit.points}</em>点</div>
+ <div class="triple21" aria-hidden="true"><small>得点３倍！</small><b>×３</b></div>
  </div>${shards18()}<canvas></canvas><div class="wipe18"></div></div>${speedLabel}`;
  mix.stop();mix.duck(0,.51);fx.clear();
  if(!quiet){mix.cue('tube',.95);buzz(18)}
@@ -7363,14 +7384,15 @@ async function wake21(g,i,hit){
    mix.mood('rush');
    if(quiet){mix.cue('vAwake',.82);return}
    mix.sting(2);mix.cue('glass12',.86);mix.cue('boom12',.73);
-   mix.cue('vAwake',1,.03);useSiren(10,.62,.12);buzz([70,33,45])
+   mix.cue('vAwake',1,.03);useSiren(10,.62,.12);buzz([70,33,45]);fx.strike()
   }
   if(quiet)return;
   if(time-last>=28){draw(time+230);last=time}
   if(lock<hit.digits.length&&time>=260+lock*78){
    mix.cue('lock'+lock%3,.5,0,'reward',1+lock*.08);lock++
   }
-  if(time>=1080&&!paid){paid=true;mix.cue('winCoins',.68);mix.cue('gilded',.58);buzz(47)}
+  if(time>=1080&&!paid){paid=true;mix.cue('winCoins',.68);mix.cue('gilded',.58);buzz(47);fx.finale(true)}
+  if(time>=1500&&!el.dataset.triple){el.dataset.triple=1;el.classList.add('tripled21');mix.cue('boom12',.85);mix.cue('jack',.7,.05,'reward');mix.cue('winCoins',.75,.15);useSiren(5,.5);fx.finale(true);buzz([60,40,80])}
  });
  if(g===game){mix.stop('sting');mix.duck(1,0)}
 }
@@ -7927,8 +7949,9 @@ const actions={library,cancelQueue,submit23,wakeList21,tryWake21,topicsList18,tr
 },
  sound:mix.toggle,demo,settings,gallery,backGallery,advance,guestDemo,practice:()=>previewBonus(),pulseDemo:()=>previewBonus(0,false,true),voteMax:()=>previewBonus(0,false,false,true),showEnd:id=>previewBonus(id,true),preview:id=>previewOne(id),previewAll:()=>previewOne(0,true),audition:n=>{if(!sound)mix.toggle();mix.stop();mix.duck(.29,n===10?2:n===20?2.8:4);if(n)useSiren(n,.78);else mix.cue('barrage',.86,0,'audition')},sample:()=>{if(!sound)mix.toggle();mix.stop();mix.cue('climb',.72);mix.cue('vHeat',1,.14)},
  titles:showTitles,home:leave,quit:()=>{popup.close();home()},help,history,collection,detail,close:()=>popup.close(),
- start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,true),hard:()=>begin(undefined,false,1,true),spin,
- again:()=>begin(game.code,false,game.difficulty,true),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
+ // Only the home screen already shows the お題. Playing again from anywhere else opens with the big お題 reveal (user, 2026-12-18).
+ start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,screenName==='home'),hard:()=>begin(undefined,false,1,screenName==='home'),spin,
+ again:()=>begin(game.code,false,game.difficulty,false),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
  x:share19,native19,tweet19:()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post9()),'_blank','noopener,noreferrer'),
  image:()=>resultImage().catch(()=>toast('画像を作成できませんでした。'))
 };
