@@ -6564,10 +6564,16 @@ cases11.forEach(({title,rows})=>rows.forEach(({scene},i)=>{
  const [quiet,gag,basic,good,great,alt,wake]=notes22[title][i];
  review22.set(scene,{grades:[[quiet],[gag],[basic],[good],[great,alt]],wake});
 }));
+const general22=[
+ ['沈黙も戦略…ですが、次は一言を。','まずは一回、手を挙げてみましょう。','聞く力はありそう。次は話す番です。','緊張が伝わってきました。次こそ！'],
+ ['発想はユニーク。あとは根拠を一つ。','場を和ませる力はありますね。','結論から話すと、もっと伝わります。','次は論点を意識してみましょう。'],
+ ['要所でしっかり存在感がありました。','チームを前に進める発言でした。','周りの意見をよく聞けていました。','安定感のある議論でした。'],
+ ['一緒に働きたいと思わせる発言でした。','議論の流れを変えられる人ですね。','場をまとめる力が光っていました。','面接でまた会いたいです。']
+];
 function feedback22(g,index){
  const {scene,id}=g.rounds[index],hit=g.log[index];
- const row=review22.get(scene);
- const choices=hit.awaken&&row.wake?[row.wake]:row.grades[hit.tier];
+ // General one-liners only: people seeing the post on X don't know this GD's topic (user, 2026-12-18).
+ const choices=general22[hit.awaken||hit.tier>=3?3:hit.tier];
  const prev=read('recent22',[]);
  const comment=choices.find(t=>!prev.includes(t))??choices.at(0);
  if(!g.demo)save('recent22',[comment,...prev.filter(t=>!choices.includes(t))].slice(0,12));
