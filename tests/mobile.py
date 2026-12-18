@@ -246,8 +246,12 @@ def complete(page, win):
     if win:
         assert page.evaluate("game.result.firm === game.offers[1].id")
         assert page.evaluate("read('offerBook9',[]).length") == 6
-    # Even with the rankings service unavailable, a single tap restarts the same table.
+    # Even with the rankings service unavailable, a single tap restarts the same table,
+    # opening with the big お題 reveal (user, 2026-12-18), then one tap plays the first turn.
     tap(page, "[data-act=again]")
+    page.wait_for_function("screenName === 'topic18'")
+    page.wait_for_function("screenName === 'battle' && !game.busy", timeout=15000)
+    page.locator(".arcade").evaluate("b => b.click()")
     settled(page, 1)
     assert page.evaluate("game.code") == code
     assert page.evaluate("read('plays',0)") == 1
