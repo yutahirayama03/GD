@@ -1850,7 +1850,7 @@ body:has(.film15) header{visibility:hidden}
 .boss15 .cap15{top:1%;z-index:2}
 .boss15 .hero15{top:13%}
 .halo16{position:absolute;z-index:0;width:92%;aspect-ratio:1;top:10%;left:4%;border:1.4em double #fff685;border-radius:50%;box-shadow:0 0 8em var(--tone3),inset 0 0 5em var(--tone3);animation:spinHalo 13s linear infinite}
-.halo16 i{position:absolute;display:grid;place-items:center;width:12em;height:12em;top:50%;left:50%;transform:translate(-50%,-50%) rotate(calc(30deg * var(--i))) translateY(-45em);color:#fff3a5;text-shadow:0 0 6px gold;font-style:normal;text-indent:-9999em}
+.halo16 i{position:absolute;display:grid;place-items:center;width:12em;height:12em;top:50%;left:50%;transform:translate(-50%,-50%) rotate(calc(30deg * var(--i))) translateY(-45em);color:transparent;font-style:normal;user-select:none}
 .halo16 i:after{content:"";width:5em;height:5em;background:linear-gradient(135deg,#fff,#ffdc23 60%,#ff8314);border:.5em solid #fffad7;rotate:45deg;position:absolute;box-shadow:0 0 4em orange}
 .gate16{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between}
 .gate16 i{height:100%;width:13%;background:linear-gradient(90deg,transparent,#ffa100,#fff9b6,transparent);filter:blur(1.6em);opacity:.6;transform:skew(-16deg);animation:pillars16 .63s ease-out both}

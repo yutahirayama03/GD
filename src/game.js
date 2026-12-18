@@ -47,7 +47,8 @@ const mix=(()=>{
  function preload(){
  if(ready)return ready;
  ready=(async()=>{
- const offline=new OfflineAudioContext(2,48000,48000);
+ // Phones decode at half rate: the sound stays in memory for the whole session, and phone speakers lose little.
+ const offline=new OfflineAudioContext(2,48000,matchMedia('(pointer: coarse)').matches?24000:48000);
  await Promise.all(Object.keys(songs).map(async k=>buffers[k]=await offline.decodeAudioData(await load(songs[k]))));
  return true;
  })().catch(()=>{ready=null;return false});

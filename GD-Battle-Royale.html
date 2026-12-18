@@ -1863,7 +1863,7 @@ body:has(.film15) header{visibility:hidden}
 .boss15 .cap15{top:1%;z-index:2}
 .boss15 .hero15{top:13%}
 .halo16{position:absolute;z-index:0;width:92%;aspect-ratio:1;top:10%;left:4%;border:1.4em double #fff685;border-radius:50%;box-shadow:0 0 8em var(--tone3),inset 0 0 5em var(--tone3);animation:spinHalo 13s linear infinite}
-.halo16 i{position:absolute;display:grid;place-items:center;width:12em;height:12em;top:50%;left:50%;transform:translate(-50%,-50%) rotate(calc(30deg * var(--i))) translateY(-45em);color:#fff3a5;text-shadow:0 0 6px gold;font-style:normal;text-indent:-9999em}
+.halo16 i{position:absolute;display:grid;place-items:center;width:12em;height:12em;top:50%;left:50%;transform:translate(-50%,-50%) rotate(calc(30deg * var(--i))) translateY(-45em);color:transparent;font-style:normal;user-select:none}
 .halo16 i:after{content:"";width:5em;height:5em;background:linear-gradient(135deg,#fff,#ffdc23 60%,#ff8314);border:.5em solid #fffad7;rotate:45deg;position:absolute;box-shadow:0 0 4em orange}
 .gate16{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between}
 .gate16 i{height:100%;width:13%;background:linear-gradient(90deg,transparent,#ffa100,#fff9b6,transparent);filter:blur(1.6em);opacity:.6;transform:skew(-16deg);animation:pillars16 .63s ease-out both}
@@ -2688,6 +2688,20 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 /* 地蔵ちゃん's win art has her face at ~35% of the picture: shift it so her face sits in the middle (user, 2026-12-18). */
 .crystal22 .portrait17{width:110%;left:11%}
 
+/* Phones: huge rotating light layers cost tens of MB of GPU memory each at DPR 3.
+   Keep them, but just big enough to cover the screen while turning (user, 2026-12-18: lighter so it never crashes). */
+@media (pointer: coarse){
+ .rays:before,.rays:after{width:112vmax;height:112vmax;will-change:auto}
+ .rays:after{display:none}
+ .aura21:before,.signing9 .rings9{width:112vmax;height:112vmax}
+ .slashBand{width:118vmax}
+ .inkSpeed,.wave8{width:100vmax}
+ .poster:after,.v17-e .sweep17,.frost21 .rays21,.mega9:before{inset:-22%}
+ .beatBox.gear20 .orb:before{inset:-20%}
+ .sun9:before{inset:auto;left:50%;top:50%;width:112vmax;height:112vmax;translate:-50% -50%}
+ .question8 .arc8{inset:auto;left:50%;top:50%;width:112vmax;height:112vmax;translate:-50% -50%}
+}
+
 /* Human resources — keep the question in view while the answer lands. */
 .hrRound.ex11{
  width:min(93%,540px);margin:auto;min-height:100svh;
@@ -3084,7 +3098,8 @@ const mix=(()=>{
  function preload(){
  if(ready)return ready;
  ready=(async()=>{
- const offline=new OfflineAudioContext(2,48000,48000);
+ // Phones decode at half rate: the sound stays in memory for the whole session, and phone speakers lose little.
+ const offline=new OfflineAudioContext(2,48000,matchMedia('(pointer: coarse)').matches?24000:48000);
  await Promise.all(Object.keys(songs).map(async k=>buffers[k]=await offline.decodeAudioData(await load(songs[k]))));
  return true;
  })().catch(()=>{ready=null;return false});
