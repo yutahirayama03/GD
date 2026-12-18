@@ -64,7 +64,8 @@ const mix=(()=>{
  function preload(){
  if(ready)return ready;
  ready=(async()=>{
- const offline=new OfflineAudioContext(2,48000,48000);
+ // Phones decode at half rate: the sound stays in memory for the whole session, and phone speakers lose little.
+ const offline=new OfflineAudioContext(2,48000,matchMedia('(pointer: coarse)').matches?24000:48000);
  await Promise.all(Object.keys(songs).map(async k=>buffers[k]=await offline.decodeAudioData(await load(songs[k]))));
  return true;
  })().catch(()=>{ready=null;return false});
@@ -1170,13 +1171,15 @@ const panels18=[
 function shards18(){
  return `<div class="ripple18" aria-hidden="true"><i></i><i></i><i></i></div><div class="foil18" aria-hidden="true">${Array.from({length:18},(_,i)=>`<b style="--angle:${20*i}deg;--size:${i%2?1:.58}"></b>`).join('')}</div>`
 }
+// 地蔵ちゃん is never shown laughing (user rule): her big scenes use the cool, sharp arts (user, 2026-12-18).
+function leadArt22(g,k){const l=lead22(g);return l.art==='jizo'?['jizo4','jizo5','jizo3'][k]:l.art+k}
 async function topic18(g,practice=false){
  const id=g.caseId,parts=panels18[id],quiet=reduce(),el=document.createElement('section');
  const hue=['#ff684a','#ffbf2e','#43f5fc','#fb63d9','#4bebef','#ffad38'][id];
  const hero=[1,0,1,0,1,0][id];
  screen('topic18','');
  el.className='cinematic18 topic18'+(hero?'':' pair22')+(quiet?' still18':'');
- el.style.setProperty('--hero','url('+art[lead22(g).art+hero]+')');el.style.setProperty('--tint',hue);
+ el.style.setProperty('--hero','url('+art[leadArt22(g,hero)]+')');el.style.setProperty('--tint',hue);
  el.setAttribute('aria-label',lead22(g).name+'　今回のお題　'+cases11[id].title);
  el.innerHTML=`<div class="back18"></div><div class="panel18"><div class="scene18"></div>
  <div class="notice18"><b>今回のお題</b></div>${tag22(g)}
@@ -1214,7 +1217,7 @@ async function reveal18(g,offers,chosen=null){
  screen(signed?'decision18':'honors18','');
  fx.clear();mix.stop();mix.duck(0,2);mix.cue('tube',.91);buzz(20);
  el.className='cinematic18 prize18 '+(max?'max18 ':'')+(signed?'chosen18 ':'')+(quiet?'still18':'');
- el.style.setProperty('--hero','url('+art[lead22(g).art+2]+')');el.style.setProperty('--tint',max?'#ff75fa':'#ffb826');
+ el.style.setProperty('--hero','url('+art[leadArt22(g,2)]+')');el.style.setProperty('--tint',max?'#ff75fa':'#ffb826');
  el.innerHTML=`<div class="award18">
  <div class="back18"></div><div class="panel18"><div class="scene18"></div>
  <div class="notice18"><b>${signed?'入社先決定':max?'人事評価　限界突破':'超難関枠　解放'}</b></div>
@@ -2685,7 +2688,7 @@ function showFinish(g,taps,bonus,force){
  }
  fx.clear();mix.stop();mix.mood('rush');mix.duck(.25,1.35);
  const next=g.exPreview?'練習一覧へ':g.practice?'演出一覧へ':(g.score>=g.target?'内定通知を開く':'総合結果を見る');
- screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[lead22(g).art+st]})">
+ screen('recap',`<section class="recap recap${st}" style="--key:${shot.a};--art:url(${art[leadArt22(g,st)]})">
  <div class="finishArt"></div>
  <canvas></canvas>
  <canvas class="chapter9"></canvas><div class="finishShell"><div class="gag9">${def[1]}</div>
@@ -3592,11 +3595,24 @@ function highlight22(g,title){
  const turns=log.map((h,i)=>i).filter(i=>log[i].tier===tier&&log[i].points===best);
  return turns[chance(turns.length)];
 }
+// 「上位〇〇％」 (user, 2026-12-18), read off the 人事評価. Everyone who gets 6社内定 lands in the top 30%
+// (user: offers should read like a top result); above that it climbs to 0.001% at 140.0.
+const topKnots27=[[0,99],[50,95],[60,88],[70,70],[80,30],[85,18],[90,10],[95,5],[100,2.5],[105,1.2],[110,.6],[115,.25],[120,.1],[125,.03],[130,.01],[135,.003],[140,.001]];
+function topPct27(r){
+ const k=topKnots27,x=Math.max(0,+r.rating||0);
+ let p=.001;
+ if(x<k.at(-1)[0]){const j=k.findIndex(([v])=>v>x),[x0,p0]=k[j-1],[x1,p1]=k[j];p=Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(x-x0)/(x1-x0))}
+ return Math.max(.001,r.pass?Math.min(30,p):Math.max(35,p));
+}
+function top27(r){
+ const p=Math.min(99,topPct27(r));
+ return '上位'+(p>=10?Math.round(p):p>=1?+p.toFixed(1):p>=.1?+p.toFixed(2):+p.toFixed(3))+'%';
+}
 function caption10(r,url){
  const firm=firmName9(r.firm);
  const intro=r.pass?'GDバトルロワイヤルで'+firm+'に内定しました！':r.firm!=null?'GDバトルロワイヤルで'+firm+'の1社しか受からなかった…！':'GDバトルロワイヤルで選考敗退…！';
  const end='\n#GDバトルロワイヤル\n#グループディスカッション'+(url||'\n卓コード '+r.code);
- const score='人事評価 '+r.rating+'／'+r.rank+'\nIQ '+r.iq+'　EQ '+r.eq;
+ const score='人事評価 '+r.rating+'／'+r.rank+'【'+top27(r)+'】\nIQ '+r.iq+'　EQ '+r.eq;
  const line='人事からのひとこと：'+r.comment+'\n称号「'+r.title+'」';
  const ask='あなたはこのメンツのGD、突破できますか？？';
  const weight=t=>Array.from(t).reduce((n,c)=>n+(c.codePointAt(0)<4352?1:2),0);
@@ -3605,6 +3621,13 @@ function caption10(r,url){
   if(weight(url?t.slice(0,-url.length):t)+(url?24:0)<=280)return t
  }
  return intro+'\n'+score+'\n人事：'+r.comment+'\n称号「'+r.title+'」\n挑戦する？'+end
+}
+// 「Xで結果をシェア」 goes straight to X's post screen (user, 2026-12-18). The link in the text is the game's
+// page, whose og:image thumbnail X shows as a card.
+function tweet19(){
+ const url='https://twitter.com/intent/tweet?text='+encodeURIComponent(post9());
+ const w=window.open(url,'_blank');
+ if(w)w.opener=null;else location.href=url;
 }
 function share19(){
  const g=game;
@@ -4281,7 +4304,7 @@ function help(){
  <div class="pay"><div>${symbols[4]}<span>全て７で今回と次の２回が２倍</span></div>
  <div>${symbols[3]}<span>好回答３連続ごとに次の１回が２倍</span></div>
  <div>${symbols[0]}<span>６発言目以降、直近５発言の合計が150点以下なら一度だけ地蔵覚醒！ 全０が全８に変わり、次の発言は２倍。連打点は判定外。</span></div></div>
- 好回答は出目の合計27以上。２〜14発言目の回転中にタップすると次の１回を予約できます。取消や議事録の表示で予約を解除できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
+ 好回答は出目の合計27以上。２〜14発言目の回転中にタップすると次の１回を予約できます。議事録を開くと予約を解除できます。好回答は名発言集から読めます。得点倍率は最大２倍。全７の確率は通常５％、各卓の最後は10％！
  </div>${screenName==='home'?codeForm():''}<p class="fine">架空の選考を題材にした１人用ゲームです。実際の採用評価とは関係ありません。</p>${privatePreview()&&location.protocol!=="file:"?'<a class="textlink center" href="./GD-Battle-Royale.html" download="GD-Battle-Royale.html">ゲーム本体を保存（HTML）</a>':''}`);
 }
 function history(){
@@ -4787,6 +4810,7 @@ function finish(){
   </div>
   <div class="rating9"><small>人事評価</small><strong>${r.rating}</strong><span>${+r.rating>=130?'MAX突破':r.rank+'ランク'}</span></div>
  </div>
+ <div class="top27${topPct27(r)<1?' elite27':''}"><small>全プレイヤー中</small><b>${top27(r)}</b></div>
  <div class="sharing top9"><p>結果をシェアして拡散しよう！</p><button class="btn x" data-act="x"><svg width="17" height="17" viewBox="0 0 20 20"><path fill="currentColor" d="M1 1h5.8L19 19h-5.8zM3.7 2.5l10.4 15h2.2l-10.4-15z" fill-rule="evenodd"/><path stroke="currentColor" stroke-width="1.8" d="M2 19L9 11M11 9L18 1"/></svg>で結果をシェア</button><button class="btn" data-act="image">結果画像を保存</button></div>
  <div class="moment9">
   <div class="title9"><div>${sprite(0)}</div><div><small>${fresh?'NEW！　':''}あなたの称号</small><h2>${r.title}</h2></div></div>
@@ -4910,6 +4934,7 @@ async function resultImage(asFile=false){
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  c.drawImage(imgs[0],0,0,1200,900);rect(0,0,1200,900,'#0b09344d');
  text('GDバトルロワイヤル',55,82,47,yellow,'Dela','left');text('GD #'+r.code,1145,79,28,white,'Pixel','right');
+ {const t=top27(r);c.font='54px Dela';const w=Math.min(300,c.measureText(t).width)+40;rect(715-w/2,33,w,68,pink);rect(720-w/2,38,w-10,58,ink);text(t,715,88,54,yellow,'Dela','center',300)}
  if(r.pass){
  const glow=c.createLinearGradient(0,0,1200,600);
  ['#ff5598','#fff762','#63fff6','#c178ff','#fff88e'].forEach((col,i)=>glow.addColorStop(i/4,col));
@@ -4965,7 +4990,7 @@ const actions={library,cancelQueue,submit23,wakeList21,tryWake21,topicsList18,tr
  // Only the home screen already shows the お題. Playing again from anywhere else opens with the big お題 reveal (user, 2026-12-18).
  start:()=>begin(screenName==='home'?homeCode23:undefined,false,0,screenName==='home'),hard:()=>begin(undefined,false,1,screenName==='home'),spin,
  again:()=>begin(game.code,false,game.difficulty,false),replay:id=>begin(codeOf(id%10000),false,Number(id>=10000)),invite,copy:copyText,
- x:share19,native19,tweet19:()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(post9()),'_blank','noopener,noreferrer'),
+ x:tweet19,share19,native19,
  image:()=>resultImage().catch(()=>toast('画像を作成できませんでした。'))
 };
 document.addEventListener('click',event=>{

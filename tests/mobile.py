@@ -103,8 +103,9 @@ def reservations(page):
         page.touchscreen.tap(x, y)
         assert page.evaluate("!!game.queue")
 
+    # No 取消 button on screen (user, 2026-12-18); leaving or opening details still clears a reservation.
     reserve()
-    tap(page, "[data-act=cancelQueue]")
+    page.evaluate("cancelQueue()")
     settled(page, 2)
 
     reserve()
@@ -130,19 +131,10 @@ def reservations(page):
     reserve()
     page.evaluate("window.dispatchEvent(new Event('pagehide'))")
     settled(page, 6)
-    # A dedicated skip button cannot count as an input for the next spin.
+    # Cuts have no 結果を見る skip button (user, 2026-12-18): a jackpot turn plays out by itself.
     page.evaluate("() => {Math.random = () => 0.01}")
     tap(page, ".drive")
-    # Tap the actual hit target as soon as it appears. Locator.tap's stability
-    # wait can outlive a short cut on a software renderer.
-    x, y = page.wait_for_function("""() => {
-        const el = document.querySelector('.skipScene:not([hidden])');
-        if (!el) return false;
-        const r = el.getBoundingClientRect();
-        const x = r.x + r.width / 2, y = r.y + r.height / 2;
-        return document.elementFromPoint(x, y) === el && [x, y];
-    }""").json_value()
-    page.touchscreen.tap(x, y)
+    assert page.evaluate("!document.querySelector('.skipScene:not([hidden])') || getComputedStyle(document.querySelector('.skipScene')).display === 'none'")
     settled(page, 7)
     assert page.evaluate("game.log.at(-1).jackpot && game.boost === 2")
     expect(page.locator(".self-line p")).not_to_be_empty()

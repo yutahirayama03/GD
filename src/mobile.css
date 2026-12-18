@@ -426,6 +426,20 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 @media(prefers-reduced-motion:reduce){.frost21 .rays21,.frost21 .flash21{display:none}.frost21 .triple21{opacity:1}}
 /* 地蔵ちゃん's win art has her face at ~35% of the picture: shift it so her face sits in the middle (user, 2026-12-18). */
 .crystal22 .portrait17{width:110%;left:11%}
+
+/* Phones: huge rotating light layers cost tens of MB of GPU memory each at DPR 3.
+   Keep them, but just big enough to cover the screen while turning (user, 2026-12-18: lighter so it never crashes). */
+@media (pointer: coarse){
+ .rays:before,.rays:after{width:112vmax;height:112vmax;will-change:auto}
+ .rays:after{display:none}
+ .aura21:before,.signing9 .rings9{width:112vmax;height:112vmax}
+ .slashBand{width:118vmax}
+ .inkSpeed,.wave8{width:100vmax}
+ .poster:after,.v17-e .sweep17,.frost21 .rays21,.mega9:before{inset:-22%}
+ .beatBox.gear20 .orb:before{inset:-20%}
+ .sun9:before{inset:auto;left:50%;top:50%;width:112vmax;height:112vmax;translate:-50% -50%}
+ .question8 .arc8{inset:auto;left:50%;top:50%;width:112vmax;height:112vmax;translate:-50% -50%}
+}
 /* Fit to the visible height (user, 2026-12-18: the button was hidden when opened from X).
    --app-h is the visual viewport's height, set from JS. In X's iPhone in-app browser the bar with
    ×, the URL and reload floats over the bottom of the page, so html.xapp keeps that strip free.
@@ -465,3 +479,5 @@ html.tiny .tableStage.six .skill{height:19px}
 html.tiny .tableStage .turnControls .drive{height:52px}
 html.tiny .tableStage .phase11 .branch11 span{padding:0;border-width:2px}
 html.tiny .tableStage .phase11 .branch11 span small{font-size:11px}
+/* No 取消 or 結果を見る labels on screen (user, 2026-12-18). */
+.skipScene,.cancelQueue{display:none!important}

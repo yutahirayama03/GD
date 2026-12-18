@@ -152,3 +152,11 @@ body:has(.review9) .finalSky10 {opacity:.25}
 .mega9on{animation:megaShake9 .5s .02s}
 @keyframes megaShake9{20%{translate:-8px 5px}40%{translate:7px -6px}60%{translate:-5px -3px}80%{translate:4px 4px}}
 @media(prefers-reduced-motion:reduce){.mega9{display:none}.six9 i{opacity:1;transform:none}}
+/* 上位〇〇％ (user, 2026-12-18): big and bright, right under the verdict, so it shows in screenshots too. */
+.top27{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:8px auto 4px;padding:6px 18px;width:fit-content;border:2px solid #ff799a;border-radius:999px;background:#100e35d9;box-shadow:0 0 18px #ff799a66}
+.top27 small{font-size:13px;color:#d6d1ff}
+.top27 b{font:400 clamp(26px,8vw,40px)/1.15 var(--display);color:#ffe137;text-shadow:0 2px 0 #7a2a00}
+.top27.elite27{border-color:#ffe137;box-shadow:0 0 24px #ffe137aa;animation:elite27 1.6s ease-in-out infinite}
+@keyframes elite27{50%{box-shadow:0 0 38px #ffe137}}
+@media (prefers-reduced-motion:reduce){.top27.elite27{animation:none}}
+@media (max-height:740px){.top27{margin:2px auto 0;padding:1px 14px}.top27 b{font-size:24px}.top27 small{font-size:11px}}
