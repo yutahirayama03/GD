@@ -3960,19 +3960,23 @@ function offerRoll(g){
  if(g.score<g.target)return [];
  // Offers reach one level (10 points of 人事評価) higher than the rating alone would, so big names turn up
  // more often (user, 2026-12-18); still a higher rating never gets lower-ranked offers.
- const top=Math.min(130,Math.floor((rating+10)/5)*5);
+ // A player's first game reaches one more level, and 地蔵覚醒 lands among the top-ranked firms (120+) almost
+ // every time (user, 2026-12-18). Higher ratings still never get lower-ranked offers within the same case.
+ const first=read('plays',0)===0,awake=g.log.some(h=>h.awaken);
+ let top=Math.min(130,Math.floor((rating+(first?20:10))/5)*5);
+ if(awake)top=Math.max(top,120+5*chance(3));
+ const steps=awake?[0,0,0,0,5,5]:[0,0,0,5,5,10],bounds=steps.map(d=>Math.max(80,Math.min(130,top)-d));
  const leading=g.stats.indexOf(Math.max(...g.stats));
  const affinity=[[0,1,9,13,15],[5,7,12,18,19],[2,6,8,11,16],[0,5,14,15,19],[3,4,7,10,12],[1,2,8,16,17]][leading];
  const selected=[];
- for(const [i,bound] of [top,top,top,top-5,top-5,top-10].entries()){
-  const candidates=firms9.filter(f=>f.min===Math.max(80,bound)&&!selected.some(a=>a.sector===f.sector));
+ for(const [i,bound] of bounds.entries()){
+  const candidates=firms9.filter(f=>f.min===bound&&!selected.some(a=>a.sector===f.sector));
   const match=candidates.filter(f=>affinity.includes(f.sector));
   const pool=i===0&&match.length&&chance(3)!==0?match:candidates;
   selected.push(pool[chance(pool.length)])
  }
  // At least one household name among the six, at the level the rating earns (user, 2026-12-18).
  if(!selected.some(f=>famous9.has(f.name))){
-  const bounds=[top,top,top,top-5,top-5,top-10].map(b=>Math.max(80,b));
   const pool=firms9.filter(f=>famous9.has(f.name)&&bounds.includes(f.min));
   for(let n=0,at=chance(pool.length||1);n<pool.length;n++){
    const f=pool[(at+n)%pool.length];
